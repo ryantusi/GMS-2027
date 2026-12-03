@@ -3,17 +3,10 @@ import {
   useEffect,
   useRef,
   useState,
-  type ComponentType,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import {
-  ArrowRight,
-  Clock,
-  Coins,
-  GlobeHemisphereWest,
-  SealCheck,
-} from '@phosphor-icons/react';
+import { ArrowRight } from '@phosphor-icons/react';
 import { gsap, useGSAP, MOTION } from '../../lib/scroll';
 import { scrollToTarget } from '../../lib/lenis';
 import whyData from '../../content/why.json';
@@ -25,23 +18,15 @@ interface WhyItem {
   id: string;
   variant: CardVariant;
   span: CardSpan;
-  icon: string;
+  video: string;
   href: string;
   feature: string;
   description: string;
 }
 
-const ICON_MAP: Record<
-  string,
-  ComponentType<{ size?: number; weight?: 'regular' | 'duotone' | 'bold'; className?: string }>
-> = {
-  quality: SealCheck,
-  clock: Clock,
-  pricing: Coins,
-  network: GlobeHemisphereWest,
-};
-
-const FLIP_HOLD_SECONDS = 6;
+const FLIP_HOLD_SECONDS = 8;
+const BASE_PLAYBACK_RATE = 1.0;
+const HOVER_PLAYBACK_RATE = 2.0;
 
 interface WhyFlipTiltCardProps {
   item: WhyItem;
@@ -55,11 +40,11 @@ interface WhyFlipTiltCardProps {
 /**
  * Interactive 3D Flip + 3D Hover Tilt Card:
  * - Outer slot provides clean CSS `perspective: 1200px` (never rotated or overflow-clipped)
- * - Middle `tiltRef` handles Hero bento-style pointer 3D tilt & subtle hover lift
+ * - Middle `tiltRef` handles Hero bento-style pointer 3D tilt, subtle hover lift, and 2.0x hover video boost
  * - Inner `flipRef` rotates `rotateY: 0 <-> 180deg` on click with `preserve-3d`
- * - Front (`rotateY(0deg) translateZ(1px)`) and Back (`rotateY(180deg) translateZ(1px)`)
- *   use `backface-visibility: hidden` + `overflow-hidden` strictly per-face so content
- *   never mirrors and swaps crisply mid-flip without requiring mouse movement.
+ * - Front (`rotateY(0deg) translateZ(1px)`): full-bleed native looping MP4 background, black bottom-to-top
+ *   gradient scrim, and crisp bottom-aligned title (no border, no icons)
+ * - Back (`rotateY(180deg) translateZ(1px)`): full description, "Learn More" CTA, and timed progress bar
  */
 function WhyFlipTiltCard({
   item,
@@ -69,34 +54,108 @@ function WhyFlipTiltCard({
   className = '',
   maxTilt = 4,
 }: WhyFlipTiltCardProps) {
+  const cardSlotRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const flipRef = useRef<HTMLDivElement>(null);
   const frontFaceRef = useRef<HTMLDivElement>(null);
   const backFaceRef = useRef<HTMLDivElement>(null);
   const frontGlareRef = useRef<HTMLDivElement>(null);
   const backGlareRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const progressBarRef = useRef<HTMLSpanElement>(null);
   const progressTweenRef = useRef<gsap.core.Tween | null>(null);
   const onFlipToFrontRef = useRef(onFlipToFront);
   onFlipToFrontRef.current = onFlipToFront;
 
-  const IconComp = ICON_MAP[item.icon] ?? SealCheck;
+  const [isInViewport, setIsInViewport] = useState(false);
+  const [isHoveredOrFocused, setIsHoveredOrFocused] = useState(false);
+  const targetRateRef = useRef(BASE_PLAYBACK_RATE);
+
   const isDarkVariant = item.variant === 'dark' || item.variant === 'blue';
 
-  const restShadow = isDarkVariant
+  const frontRestShadow =
+    '0 20px 40px -12px rgba(0, 0, 0, 0.26), 0 6px 16px -4px rgba(0, 0, 0, 0.14)';
+
+  const backRestShadow = isDarkVariant
     ? '0 20px 40px -12px rgba(8, 20, 32, 0.28), 0 6px 16px -4px rgba(8, 20, 32, 0.16)'
     : '0 20px 40px -12px rgba(8, 20, 32, 0.12), 0 6px 16px -4px rgba(14, 34, 51, 0.06)';
 
-  const surfaceClasses =
+  const backSurfaceClasses =
     item.variant === 'dark'
       ? 'bg-night-port text-sea-salt border border-white/10'
       : item.variant === 'blue'
         ? 'bg-[#0B4168] text-sea-salt border border-white/12'
         : 'bg-white text-deep-hull border border-deep-hull/10';
 
-  const iconBadgeClasses = isDarkVariant
-    ? 'bg-white/10 border border-white/15 text-sonar-cyan'
-    : 'bg-harbour-mist/55 border border-signal-blue/12 text-signal-blue';
+  // Observe card viewport visibility so offscreen background videos pause cleanly
+  useEffect(() => {
+    const el = cardSlotRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsInViewport(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setIsInViewport(entry.isIntersecting);
+        }
+      },
+      { rootMargin: '140px 0px', threshold: 0.05 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Update playbackRate smoothly when hovering/focusing (+50% -> 1.5x)
+  useEffect(() => {
+    const video = videoRef.current;
+    const targetRate = isHoveredOrFocused ? HOVER_PLAYBACK_RATE : BASE_PLAYBACK_RATE;
+    targetRateRef.current = targetRate;
+    if (!video) return;
+
+    video.defaultPlaybackRate = targetRate;
+    const rateObj = { rate: video.playbackRate || BASE_PLAYBACK_RATE };
+
+    const tween = gsap.to(rateObj, {
+      rate: targetRate,
+      duration: 0.25,
+      ease: 'power2.out',
+      onUpdate: () => {
+        if (videoRef.current) {
+          videoRef.current.playbackRate = rateObj.rate;
+        }
+      },
+    });
+
+    return () => {
+      tween.kill();
+    };
+  }, [isHoveredOrFocused]);
+
+  // Play/pause ambient video cleanly based on viewport visibility and card flip state
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || !isInViewport || isFlipped) {
+      video.pause();
+      return;
+    }
+
+    video.playbackRate = targetRateRef.current;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // Autoplay may be deferred until interaction in strict browsers; safe noop
+      });
+    }
+  }, [isInViewport, isFlipped]);
 
   // Smooth 3D flip animation driven strictly by `rotateY` inside outer `perspective: 1200px`
   useGSAP(
@@ -159,6 +218,12 @@ function WhyFlipTiltCard({
     };
   }, [isFlipped]);
 
+  const handlePointerEnter = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'touch') {
+      setIsHoveredOrFocused(true);
+    }
+  };
+
   const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'touch') return;
     if (
@@ -193,9 +258,10 @@ function WhyFlipTiltCard({
       overwrite: 'auto',
     });
 
-    const activeShadow = isDarkVariant
-      ? `${shadowX.toFixed(1)}px ${shadowY.toFixed(1)}px 48px -10px rgba(8, 20, 32, 0.42), 0 12px 24px -6px rgba(8, 20, 32, 0.24)`
-      : `${shadowX.toFixed(1)}px ${shadowY.toFixed(1)}px 48px -10px rgba(8, 20, 32, 0.22), 0 12px 24px -6px rgba(14, 34, 51, 0.11)`;
+    const activeShadow =
+      isFlipped && !isDarkVariant
+        ? `${shadowX.toFixed(1)}px ${shadowY.toFixed(1)}px 48px -10px rgba(8, 20, 32, 0.22), 0 12px 24px -6px rgba(14, 34, 51, 0.11)`
+        : `${shadowX.toFixed(1)}px ${shadowY.toFixed(1)}px 48px -10px rgba(8, 20, 32, 0.42), 0 12px 24px -6px rgba(8, 20, 32, 0.24)`;
 
     const activeFace = isFlipped ? backFaceRef.current : frontFaceRef.current;
     if (activeFace) {
@@ -207,9 +273,11 @@ function WhyFlipTiltCard({
     const activeGlare = isFlipped ? backGlareRef.current : frontGlareRef.current;
 
     if (activeGlare) {
-      activeGlare.style.background = isDarkVariant
-        ? `radial-gradient(420px circle at ${pctX.toFixed(1)}% ${pctY.toFixed(1)}%, rgba(3, 197, 236, 0.18), rgba(255, 255, 255, 0.08) 42%, transparent 72%)`
-        : `radial-gradient(420px circle at ${pctX.toFixed(1)}% ${pctY.toFixed(1)}%, rgba(255, 255, 255, 0.9), rgba(224, 242, 254, 0.24) 42%, transparent 72%)`;
+      activeGlare.style.background = !isFlipped
+        ? `radial-gradient(420px circle at ${pctX.toFixed(1)}% ${pctY.toFixed(1)}%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08) 42%, transparent 72%)`
+        : !isDarkVariant
+          ? `radial-gradient(420px circle at ${pctX.toFixed(1)}% ${pctY.toFixed(1)}%, rgba(255, 255, 255, 0.9), rgba(224, 242, 254, 0.24) 42%, transparent 72%)`
+          : `radial-gradient(420px circle at ${pctX.toFixed(1)}% ${pctY.toFixed(1)}%, rgba(3, 197, 236, 0.22), rgba(255, 255, 255, 0.1) 42%, transparent 72%)`;
       gsap.to(activeGlare, {
         autoAlpha: 1,
         duration: 0.25,
@@ -220,6 +288,8 @@ function WhyFlipTiltCard({
   };
 
   const handlePointerLeave = () => {
+    setIsHoveredOrFocused(false);
+
     const el = tiltRef.current;
     if (el) {
       gsap.to(el, {
@@ -232,8 +302,8 @@ function WhyFlipTiltCard({
         overwrite: 'auto',
       });
     }
-    if (frontFaceRef.current) frontFaceRef.current.style.boxShadow = restShadow;
-    if (backFaceRef.current) backFaceRef.current.style.boxShadow = restShadow;
+    if (frontFaceRef.current) frontFaceRef.current.style.boxShadow = frontRestShadow;
+    if (backFaceRef.current) backFaceRef.current.style.boxShadow = backRestShadow;
 
     [frontGlareRef.current, backGlareRef.current].forEach((glareEl) => {
       if (glareEl) {
@@ -256,6 +326,7 @@ function WhyFlipTiltCard({
 
   return (
     <div
+      ref={cardSlotRef}
       style={{ perspective: '1200px' }}
       className={`why-card relative h-[195px] sm:h-[200px] lg:h-[210px] ${className}`}
     >
@@ -269,8 +340,11 @@ function WhyFlipTiltCard({
         data-cursor="view"
         onClick={onToggleFlip}
         onKeyDown={handleKeyDown}
+        onPointerEnter={handlePointerEnter}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
+        onFocus={() => setIsHoveredOrFocused(true)}
+        onBlur={() => setIsHoveredOrFocused(false)}
         style={{ transformStyle: 'preserve-3d' }}
         className="group relative h-full w-full rounded-3xl cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-sonar-cyan focus-visible:ring-offset-2 will-change-transform"
       >
@@ -280,37 +354,49 @@ function WhyFlipTiltCard({
           style={{ transformStyle: 'preserve-3d' }}
           className="relative h-full w-full will-change-transform"
         >
-          {/* Front Face: Icon + Title Only */}
+          {/* Front Face: Native Looping Background Video + Black Bottom-Top Gradient + Bottom Title (No Border, No Icons) */}
           <div
             ref={frontFaceRef}
             style={{
               transform: 'rotateY(0deg) translateZ(1px)',
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
-              boxShadow: restShadow,
+              boxShadow: frontRestShadow,
             }}
-            className={`absolute inset-0 overflow-hidden rounded-3xl p-6 md:p-7 flex flex-col justify-between ${surfaceClasses} ${
+            className={`absolute inset-0 overflow-hidden rounded-3xl p-6 md:p-7 flex flex-col justify-end bg-black text-sea-salt ${
               isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
             }`}
           >
-            <span
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconBadgeClasses}`}
-            >
-              <IconComp size={22} weight="duotone" />
-            </span>
+            {/* Background Ambient Video Layer */}
+            <video
+              ref={videoRef}
+              src={item.video}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover scale-[1.01] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            />
 
-            <h3
-              className={`font-display text-[length:clamp(1.25rem,1.75vw,1.6rem)] font-normal tracking-[-0.015em] leading-snug text-balance ${
-                isDarkVariant ? 'text-sea-salt' : 'text-deep-hull'
-              }`}
-            >
+            {/* Bottom-to-Top Black Gradient Scrim for Title Contrast */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-black/10"
+            />
+
+            {/* Bottom-Aligned Card Title */}
+            <h3 className="relative z-20 font-display text-[length:clamp(1.25rem,1.75vw,1.6rem)] font-normal tracking-[-0.015em] leading-snug text-balance text-sea-salt drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
               {item.feature}
             </h3>
 
+            {/* Cursor-Tracking Hover Glare */}
             <div
               ref={frontGlareRef}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-20 opacity-0 mix-blend-soft-light"
+              className="pointer-events-none absolute inset-0 z-30 opacity-0 mix-blend-soft-light"
             />
           </div>
 
@@ -321,9 +407,9 @@ function WhyFlipTiltCard({
               transform: 'rotateY(180deg) translateZ(1px)',
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
-              boxShadow: restShadow,
+              boxShadow: backRestShadow,
             }}
-            className={`absolute inset-0 overflow-hidden rounded-3xl p-5 sm:p-6 md:p-7 flex flex-col justify-between gap-3 ${surfaceClasses} ${
+            className={`absolute inset-0 overflow-hidden rounded-3xl p-5 sm:p-6 md:p-7 flex flex-col justify-between gap-3 ${backSurfaceClasses} ${
               isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
@@ -390,10 +476,10 @@ function WhyFlipTiltCard({
  * Section 7: Why Choose Us
  * - Uniform Sea Salt (`--sea-salt`) single-frame showcase (`min-h-[100dvh]`, `data-nav-theme="light"`).
  * - Mirrored diagonal 4-card bento grid (7/5 top row + 5/7 bottom row) fitting completely in one viewport:
- *   - Front face: icon + heading only
+ *   - Front face: ambient looping video with dark loop fade + bottom-to-top gradient scrim + bottom heading (no icons)
+ *   - Hover: accelerates video playback speed by 50% (1.5x) alongside Bento-style 3D perspective tilt, shadow lift, and glare
  *   - Click toggles smooth 3D card flip (`rotateY: 180deg`) to reveal description + "Learn More" button
  *   - Click again flips smoothly back to front
- *   - Pointer hover adds Bento-style 3D perspective tilt and glare
  */
 export function WhyUs() {
   const sectionRef = useRef<HTMLElement>(null);

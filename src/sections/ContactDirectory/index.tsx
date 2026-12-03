@@ -17,6 +17,7 @@ import { useAppStore } from '../../lib/store';
 import { scrollToLocations } from '../../lib/lenis';
 import { Dialog } from '../../components/Dialog';
 import { CopyField } from '../../components/CopyField';
+import { SmoothCollapse } from '../../components/SmoothCollapse';
 import {
   NETWORK_DATA,
   getLocalTimeAtLongitude,
@@ -120,6 +121,10 @@ export function ContactDirectory() {
     }, 80);
   };
 
+  const handleClose = useCallback(() => {
+    setActiveDialog(null);
+  }, [setActiveDialog]);
+
   return (
     <>
       {/* Context-Aware Floating Glassmorphism Contact Pill */}
@@ -160,173 +165,197 @@ export function ContactDirectory() {
       {/* Shared Dialog: Centered Wide Contact Directory Modal */}
       <Dialog
         isOpen={isOpen}
-        onClose={() => setActiveDialog(null)}
+        onClose={handleClose}
         title={dirCopy?.title ?? 'Contact directory'}
         triggerEl={pillRef.current}
         variant="modal"
         hideHeader
+        hideCloseButton
         maxWidthClassName="md:max-w-3xl"
         hashId="contact-directory"
       >
-        <div className="flex flex-col gap-7 pb-4">
-          {/* Top Centered GMS Logo & Title */}
-          <div className="flex flex-col items-center text-center gap-2.5 border-b border-harbour-mist pb-5 pt-1 px-8">
-            <img
-              src="/logos/logo-trans.png"
-              alt={companyName}
-              draggable={false}
-              className="h-11 sm:h-12 w-auto object-contain select-none"
-            />
-            <h3 className="font-display text-2xl sm:text-[28px] font-normal text-deep-hull leading-tight">
+        <div className="flex flex-col gap-7 pb-2">
+          {/* Single-Row Header: Title Left, GMS Logo & Close Button Right */}
+          <header className="flex items-center justify-between gap-4 border-b border-deep-hull/10 pb-4">
+            <h3 className="font-display text-2xl sm:text-[26px] font-normal tracking-[-0.01em] text-deep-hull leading-tight">
               {dirCopy?.title ?? 'Contact directory'}
             </h3>
-          </div>
 
-          {/* 1. Main Contacts (Structured to match the Contact section) */}
+            <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+              <img
+                src="/logos/GMS-Icon.png"
+                alt={companyName}
+                draggable={false}
+                className="h-9 sm:h-10 w-auto object-contain select-none"
+              />
+              <span
+                aria-hidden="true"
+                className="hidden sm:block h-5 w-px bg-deep-hull/12"
+              />
+              <button
+                type="button"
+                onClick={handleClose}
+                aria-label="Close dialog"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-deep-hull/12 text-deep-hull/65 transition-colors duration-200 hover:border-deep-teal/55 hover:text-deep-teal cursor-pointer"
+              >
+                <X size={17} weight="regular" />
+              </button>
+            </div>
+          </header>
+
+          {/* 1. Main Contacts (Unboxed hairline layout, unified regular-weight typography, hover-only copy icons) */}
           <section aria-label={dirCopy?.main_contacts_heading ?? 'Main contacts'}>
-            <h4 className="font-sans text-xs font-semibold uppercase tracking-[0.08em] text-deep-hull/55">
+            <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.09em] text-deep-hull/50">
               {dirCopy?.main_contacts_heading ?? 'Main contacts'}
             </h4>
 
-            <div className="mt-3 rounded-[var(--radius-md)] border border-deep-hull/10 bg-harbour-mist/30 p-5 sm:p-6 flex flex-col gap-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
-                {/* Office Address */}
-                <div className="flex items-start gap-3.5">
-                  <span
-                    aria-hidden="true"
-                    className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-deep-hull text-sea-salt shadow-hull"
-                  >
-                    <MapPin size={18} weight="regular" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h5 className="font-sans text-[13.5px] font-semibold text-deep-hull">
-                      {bandCopy?.col3_title ?? 'Office Address'}
-                    </h5>
-                    <div className="mt-1 flex items-start justify-between gap-2.5">
-                      <p className="font-sans text-[13.5px] leading-relaxed text-deep-hull/80">
-                        {headOffice?.address}
-                      </p>
-                      {headOffice?.address && (
-                        <button
-                          type="button"
-                          onClick={handleCopyAddress}
-                          aria-label={`Copy ${headOffice.address}`}
-                          className="shrink-0 inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-deep-hull/15 px-2 py-1 text-xs text-deep-hull/75 transition-colors duration-300 ease-out hover:border-[#00A9CE]/65 hover:text-[#00A9CE] min-h-[30px] cursor-pointer"
-                        >
-                          {addressCopied ? (
-                            <>
-                              <Check size={13} weight="bold" className="text-[#00A9CE]" />
-                              <span className="text-[#00A9CE]">Copied</span>
-                            </>
-                          ) : (
-                            <Copy size={13} weight="regular" />
-                          )}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Phone Lines */}
-                <div className="flex items-start gap-3.5">
-                  <span
-                    aria-hidden="true"
-                    className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-deep-hull text-sea-salt shadow-hull"
-                  >
-                    <Phone size={18} weight="regular" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h5 className="font-sans text-[13.5px] font-semibold text-deep-hull">
-                      {bandCopy?.col1_title ?? 'Phone Lines'}
-                    </h5>
-                    <div className="mt-1 flex flex-col gap-1.5">
-                      {phones.map((phone) => (
-                        <CopyField
-                          key={phone}
-                          value={phone}
-                          href={`tel:${phone.replace(/\s+/g, '')}`}
-                          theme="light"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* International Line */}
-                <div className="flex items-start gap-3.5">
-                  <span
-                    aria-hidden="true"
-                    className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-deep-hull text-sea-salt shadow-hull"
-                  >
-                    <InternationalPhoneIcon size={20} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h5 className="font-sans text-[13.5px] font-semibold text-deep-hull">
-                      {bandCopy?.international_title ?? 'International Line'}
-                    </h5>
-                    <div className="mt-1">
-                      <CopyField
-                        value={internationalLine}
-                        href={`tel:${internationalLine.replace(/\s+/g, '')}`}
-                        theme="light"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Email Addresses */}
-                <div className="flex items-start gap-3.5">
-                  <span
-                    aria-hidden="true"
-                    className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-deep-hull text-sea-salt shadow-hull"
-                  >
-                    <At size={18} weight="regular" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h5 className="font-sans text-[13.5px] font-semibold text-deep-hull">
-                      {bandCopy?.col2_title ?? 'Email Addresses'}
-                    </h5>
-                    <div className="mt-1 flex flex-col gap-1.5">
-                      {emails.map((email) => (
-                        <CopyField
-                          key={email}
-                          value={email}
-                          href={`mailto:${email}`}
-                          theme="light"
-                        />
-                      ))}
-                    </div>
+            <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
+              {/* Office Address */}
+              <div className="flex items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-deep-hull text-sea-salt shadow-hull"
+                >
+                  <MapPin size={17} weight="regular" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h5 className="font-sans text-[13px] font-semibold text-deep-hull">
+                    {bandCopy?.col3_title ?? 'Office Address'}
+                  </h5>
+                  <div className="group/copy mt-1 flex items-start gap-1.5">
+                    <p className="font-sans text-[13.5px] font-normal leading-relaxed text-deep-hull/80">
+                      {headOffice?.address}
+                    </p>
+                    {headOffice?.address && (
+                      <button
+                        type="button"
+                        onClick={handleCopyAddress}
+                        aria-label={`Copy ${headOffice.address}`}
+                        className={`mt-[3px] inline-flex shrink-0 items-center gap-1 rounded px-1 py-0.5 text-[11px] leading-none transition-opacity duration-150 cursor-pointer focus-visible:opacity-100 [@media(hover:none)]:opacity-60 ${
+                          addressCopied
+                            ? 'opacity-100 text-[#00A9CE]'
+                            : 'opacity-0 group-hover/copy:opacity-100 group-focus-within/copy:opacity-100 text-deep-hull/45 hover:text-[#00A9CE]'
+                        }`}
+                      >
+                        {addressCopied ? (
+                          <>
+                            <Check size={12} weight="bold" className="text-[#00A9CE]" />
+                            <span className="font-medium text-[#00A9CE]">Copied</span>
+                          </>
+                        ) : (
+                          <Copy size={13} weight="regular" />
+                        )}
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
 
-              {dirCopy?.whatsapp_url && (
-                <div className="border-t border-deep-hull/10 pt-4">
-                  <a
-                    href={dirCopy.whatsapp_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-signal-blue px-4 py-2.5 font-sans text-xs font-semibold uppercase tracking-[0.06em] text-sea-salt transition-colors duration-300 ease-out hover:bg-[#00A9CE]"
-                  >
-                    <WhatsappLogo size={16} weight="fill" />
-                    <span>{dirCopy.whatsapp_label ?? 'WhatsApp us'}</span>
-                  </a>
+              {/* Phone Lines */}
+              <div className="flex items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-deep-hull text-sea-salt shadow-hull"
+                >
+                  <Phone size={17} weight="regular" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h5 className="font-sans text-[13px] font-semibold text-deep-hull">
+                    {bandCopy?.col1_title ?? 'Phone Lines'}
+                  </h5>
+                  <div className="mt-1 flex flex-col gap-1">
+                    {phones.map((phone) => (
+                      <CopyField
+                        key={phone}
+                        value={phone}
+                        href={`tel:${phone.replace(/\s+/g, '')}`}
+                        theme="light"
+                        variant="minimal"
+                      />
+                    ))}
+                  </div>
                 </div>
-              )}
+              </div>
+
+              {/* International Line */}
+              <div className="flex items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-deep-hull text-sea-salt shadow-hull"
+                >
+                  <InternationalPhoneIcon size={18} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h5 className="font-sans text-[13px] font-semibold text-deep-hull">
+                    {bandCopy?.international_title ?? 'International Line'}
+                  </h5>
+                  <div className="mt-1">
+                    <CopyField
+                      value={internationalLine}
+                      href={`tel:${internationalLine.replace(/\s+/g, '')}`}
+                      theme="light"
+                      variant="minimal"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Email Addresses */}
+              <div className="flex items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-deep-hull text-sea-salt shadow-hull"
+                >
+                  <At size={17} weight="regular" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h5 className="font-sans text-[13px] font-semibold text-deep-hull">
+                    {bandCopy?.col2_title ?? 'Email Addresses'}
+                  </h5>
+                  <div className="mt-1 flex flex-col gap-1">
+                    {emails.map((email) => (
+                      <CopyField
+                        key={email}
+                        value={email}
+                        href={`mailto:${email}`}
+                        theme="light"
+                        variant="minimal"
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
+
+            {dirCopy?.whatsapp_url && (
+              <div className="mt-6 border-t border-deep-hull/10 pt-5">
+                <a
+                  href={dirCopy.whatsapp_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-deep-hull/15 bg-harbour-mist/20 px-4 py-2.5 min-h-[42px] font-sans text-[13px] font-medium text-deep-hull transition-colors duration-200 hover:border-signal-blue hover:bg-signal-blue hover:text-sea-salt"
+                >
+                  <WhatsappLogo size={16} weight="regular" />
+                  <span>{dirCopy.whatsapp_label ?? 'WhatsApp us'}</span>
+                </a>
+              </div>
+            )}
           </section>
 
-          {/* 2. By Country (Collapsed by default, Search + Continent Accordions + Country Flags & Local Times) */}
-          <section aria-label={dirCopy?.countries_heading ?? 'By country'}>
-            <h4 className="font-sans text-xs font-semibold uppercase tracking-[0.08em] text-deep-hull/55">
+          {/* 2. By Country (Hairline-divided minimal accordions & search) */}
+          <section
+            aria-label={dirCopy?.countries_heading ?? 'By country'}
+            className="border-t border-deep-hull/10 pt-6"
+          >
+            <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.09em] text-deep-hull/50">
               {dirCopy?.countries_heading ?? 'By country'}
             </h4>
 
             {/* Instant Search Field */}
             <div className="relative mt-3">
               <MagnifyingGlass
-                size={16}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-deep-hull/45"
+                size={15}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-deep-hull/40"
               />
               <input
                 type="search"
@@ -334,22 +363,22 @@ export function ContactDirectory() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search a country..."
                 aria-label="Search a country..."
-                className="w-full rounded-full border border-deep-hull/15 bg-sea-salt py-2.5 pl-10 pr-9 font-sans text-sm text-deep-hull placeholder:text-deep-hull/45 transition-colors duration-300 ease-out focus:border-[#00A9CE] focus:outline-none"
+                className="w-full rounded-[10px] border border-deep-hull/12 bg-white/75 py-2.5 pl-10 pr-9 font-sans text-sm text-deep-hull placeholder:text-deep-hull/45 transition-colors duration-200 focus:border-[#00A9CE] focus:bg-white focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-deep-hull/50 transition-colors duration-300 ease-out hover:text-[#00A9CE] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-deep-hull/50 transition-colors duration-200 hover:text-[#00A9CE] cursor-pointer"
                 >
                   <X size={14} weight="bold" />
                 </button>
               )}
             </div>
 
-            {/* Continent Accordions (Closed by default) */}
-            <div className="mt-3 flex flex-col divide-y divide-deep-hull/10 rounded-[var(--radius-md)] border border-deep-hull/10 bg-sea-salt overflow-hidden">
+            {/* Continent Accordions */}
+            <div className="mt-4 flex flex-col divide-y divide-deep-hull/10 border-y border-deep-hull/10">
               {filteredGroups.map((group) => {
                 const isExpanded =
                   Boolean(trimmedQuery) || openContinent === group.continent;
@@ -360,33 +389,33 @@ export function ContactDirectory() {
                       type="button"
                       onClick={() => toggleContinent(group.continent)}
                       aria-expanded={isExpanded}
-                      className="flex w-full items-center justify-between bg-harbour-mist/25 px-4 py-3 text-left transition-colors duration-300 ease-out hover:bg-harbour-mist/45 cursor-pointer"
+                      className="flex w-full items-center justify-between px-2 py-3.5 text-left transition-colors duration-200 hover:bg-harbour-mist/25 cursor-pointer"
                     >
-                      <span className="font-display text-base font-medium text-deep-hull">
+                      <span className="font-display text-base font-normal text-deep-hull">
                         {group.continent}
                       </span>
-                      <div className="flex items-center gap-2">
-                        <span className="font-sans text-xs tabular-nums text-deep-hull/55">
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-sans text-xs tabular-nums text-deep-hull/50">
                           {group.locations.length}
                         </span>
                         <CaretDown
                           size={14}
-                          weight="bold"
-                          className={`text-deep-hull/60 transition-transform duration-200 ${
+                          weight="regular"
+                          className={`text-deep-hull/55 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                             isExpanded ? 'rotate-180' : 'rotate-0'
                           }`}
                         />
                       </div>
                     </button>
 
-                    {isExpanded && (
-                      <div className="flex flex-col divide-y divide-deep-hull/8 px-4">
+                    <SmoothCollapse isOpen={isExpanded}>
+                      <div className="flex flex-col divide-y divide-deep-hull/8 px-2 pb-1">
                         {group.locations.map((loc) => {
                           const isOffice = loc.type === 'office';
                           return (
                             <div
                               key={loc.id}
-                              className="py-3.5 flex flex-col gap-2"
+                              className="py-3.5 flex flex-col gap-1.5"
                             >
                               {/* Country Flag + Name + Current Local Time */}
                               <div className="flex items-center justify-between gap-3">
@@ -407,23 +436,25 @@ export function ContactDirectory() {
                                   </span>
                                 </div>
 
-                                <span className="shrink-0 font-sans text-xs tabular-nums text-deep-hull/55">
+                                <span className="shrink-0 font-sans text-xs tabular-nums text-deep-hull/50">
                                   {getLocalTimeAtLongitude(loc.longitude)}
                                 </span>
                               </div>
 
                               {isOffice && loc.address && (
-                                <p className="pl-[28px] font-sans text-xs text-deep-hull/70 leading-relaxed">
+                                <p className="pl-[28px] font-sans text-[13px] font-normal text-deep-hull/75 leading-relaxed">
                                   {loc.address}
                                 </p>
                               )}
 
-                              <div className="pl-[28px] flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                              <div className="pl-[28px] flex flex-wrap items-center gap-x-5 gap-y-1">
                                 {loc.phone && (
                                   <CopyField
                                     value={loc.phone}
                                     href={`tel:${loc.phone.replace(/\s+/g, '')}`}
                                     theme="light"
+                                    variant="minimal"
+                                    textClassName="text-[13px] text-deep-hull/75"
                                   />
                                 )}
                                 {loc.email && (
@@ -431,6 +462,8 @@ export function ContactDirectory() {
                                     value={loc.email}
                                     href={`mailto:${loc.email}`}
                                     theme="light"
+                                    variant="minimal"
+                                    textClassName="text-[13px] text-deep-hull/75"
                                   />
                                 )}
                               </div>
@@ -439,9 +472,9 @@ export function ContactDirectory() {
                                 <button
                                   type="button"
                                   onClick={() => handleShowOnGlobe(loc)}
-                                  className="inline-flex items-center gap-1.5 rounded-full border border-signal-blue/30 bg-signal-blue/5 px-3 py-1 font-sans text-[11px] font-semibold text-signal-blue transition-colors duration-300 ease-out hover:border-[#00A9CE] hover:bg-[#00A9CE] hover:text-sea-salt cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 py-1 font-sans text-xs font-medium text-signal-blue transition-colors duration-200 hover:text-[#00A9CE] cursor-pointer"
                                 >
-                                  <GlobeHemisphereWest size={13} weight="duotone" />
+                                  <GlobeHemisphereWest size={14} weight="regular" />
                                   <span>
                                     {dirCopy?.show_on_globe_label ?? 'Show on globe'}
                                   </span>
@@ -451,7 +484,7 @@ export function ContactDirectory() {
                           );
                         })}
                       </div>
-                    )}
+                    </SmoothCollapse>
                   </div>
                 );
               })}

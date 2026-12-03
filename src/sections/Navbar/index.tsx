@@ -9,10 +9,18 @@ import {
   CaretDown,
 } from '@phosphor-icons/react';
 import { gsap, ScrollTrigger, useGSAP, MOTION } from '../../lib/scroll';
-import { getLenis, scrollToTarget, scrollToLocations, stopLenis, startLenis } from '../../lib/lenis';
+import {
+  getLenis,
+  scrollToTarget,
+  scrollToLocations,
+  scrollToServices,
+  stopLenis,
+  startLenis,
+} from '../../lib/lenis';
 import { useAppStore } from '../../lib/store';
 import siteData from '../../content/site.json';
 import storesData from '../../content/stores.json';
+import servicesData from '../../content/services.json';
 
 // SVG paths for the mobile menu wave reveal (MorphSVG: flat at bottom -> rising wave -> full screen)
 const WAVE_FLAT_BOTTOM = 'M 0 100 Q 50 100 100 100 L 100 100 L 0 100 Z';
@@ -54,13 +62,17 @@ export function Navbar() {
   const isMobileMenuOpen = useAppStore((s) => s.isMobileMenuOpen);
   const setMobileMenuOpen = useAppStore((s) => s.setMobileMenuOpen);
   const setSelectedStoreFilter = useAppStore((s) => s.setSelectedStoreFilter);
+  const setSelectedServiceFilter = useAppStore((s) => s.setSelectedServiceFilter);
 
   const [isHiddenOnScroll, setIsHiddenOnScroll] = useState(false);
   const [isStoresDropdownOpen, setIsStoresDropdownOpen] = useState(false);
   const [isMobileStoresExpanded, setIsMobileStoresExpanded] = useState(false);
+  const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false);
+  const [isMobileServicesExpanded, setIsMobileServicesExpanded] = useState(false);
   const lastScrollYRef = useRef(0);
   const hasFormedOnceRef = useRef(false);
   const storesCloseTimerRef = useRef<number | null>(null);
+  const servicesCloseTimerRef = useRef<number | null>(null);
 
   const isDark = navTheme === 'dark';
   const companyName = siteData?.website_info?.company_name ?? '';
@@ -73,6 +85,15 @@ export function Navbar() {
           (item as { id?: string }).id ??
           item.store_name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         name: item.store_name,
+      })),
+    []
+  );
+  const serviceItems = useMemo(
+    () =>
+      (servicesData?.ship_services?.items ?? []).map((item, idx) => ({
+        id: item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        name: item.name,
+        index: idx,
       })),
     []
   );
@@ -185,9 +206,14 @@ export function Navbar() {
     () => {
       if (!headerRef.current) return;
       const shouldHide =
-        !isHeroPinned && isHiddenOnScroll && !isMobileMenuOpen && !isStoresDropdownOpen;
+        !isHeroPinned &&
+        isHiddenOnScroll &&
+        !isMobileMenuOpen &&
+        !isStoresDropdownOpen &&
+        !isServicesDropdownOpen;
       if (shouldHide) {
         setIsStoresDropdownOpen(false);
+        setIsServicesDropdownOpen(false);
       }
       gsap.to(headerRef.current, {
         yPercent: shouldHide ? -100 : 0,
@@ -198,7 +224,13 @@ export function Navbar() {
     },
     {
       scope: headerRef,
-      dependencies: [isHiddenOnScroll, isHeroPinned, isMobileMenuOpen, isStoresDropdownOpen],
+      dependencies: [
+        isHiddenOnScroll,
+        isHeroPinned,
+        isMobileMenuOpen,
+        isStoresDropdownOpen,
+        isServicesDropdownOpen,
+      ],
     }
   );
 
@@ -378,10 +410,11 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isMobileMenuOpen, setMobileMenuOpen]);
 
-  // Collapse mobile stores drawer & clear hover close timer on cleanup
+  // Collapse mobile drawers & clear hover close timers on cleanup
   useEffect(() => {
     if (!isMobileMenuOpen) {
       setIsMobileStoresExpanded(false);
+      setIsMobileServicesExpanded(false);
     }
   }, [isMobileMenuOpen]);
 
@@ -389,6 +422,9 @@ export function Navbar() {
     return () => {
       if (storesCloseTimerRef.current !== null) {
         window.clearTimeout(storesCloseTimerRef.current);
+      }
+      if (servicesCloseTimerRef.current !== null) {
+        window.clearTimeout(servicesCloseTimerRef.current);
       }
     };
   }, []);
@@ -398,6 +434,11 @@ export function Navbar() {
       window.clearTimeout(storesCloseTimerRef.current);
       storesCloseTimerRef.current = null;
     }
+    if (servicesCloseTimerRef.current !== null) {
+      window.clearTimeout(servicesCloseTimerRef.current);
+      servicesCloseTimerRef.current = null;
+    }
+    setIsServicesDropdownOpen(false);
     setIsStoresDropdownOpen(true);
   };
 
@@ -408,6 +449,29 @@ export function Navbar() {
     storesCloseTimerRef.current = window.setTimeout(() => {
       setIsStoresDropdownOpen(false);
       storesCloseTimerRef.current = null;
+    }, 120);
+  };
+
+  const openServicesDropdown = () => {
+    if (servicesCloseTimerRef.current !== null) {
+      window.clearTimeout(servicesCloseTimerRef.current);
+      servicesCloseTimerRef.current = null;
+    }
+    if (storesCloseTimerRef.current !== null) {
+      window.clearTimeout(storesCloseTimerRef.current);
+      storesCloseTimerRef.current = null;
+    }
+    setIsStoresDropdownOpen(false);
+    setIsServicesDropdownOpen(true);
+  };
+
+  const scheduleCloseServicesDropdown = () => {
+    if (servicesCloseTimerRef.current !== null) {
+      window.clearTimeout(servicesCloseTimerRef.current);
+    }
+    servicesCloseTimerRef.current = window.setTimeout(() => {
+      setIsServicesDropdownOpen(false);
+      servicesCloseTimerRef.current = null;
     }, 120);
   };
 
@@ -434,17 +498,8 @@ export function Navbar() {
       }
 
       if (sectionId === 'services') {
-        const servicesEl = document.getElementById('services');
-        const servicesTrigger = servicesEl
-          ? ScrollTrigger.getAll().find((st) => st.trigger === servicesEl && st.vars.pin)
-          : null;
-
-        if (servicesTrigger) {
-          const targetY =
-            servicesTrigger.start + (servicesTrigger.end - servicesTrigger.start) * 0.16;
-          scrollToTarget(targetY, { offset: 0 });
-          return;
-        }
+        scrollToServices(0.99);
+        return;
       }
 
       if (sectionId === 'network') {
@@ -461,6 +516,7 @@ export function Navbar() {
     };
 
     setIsStoresDropdownOpen(false);
+    setIsServicesDropdownOpen(false);
 
     if (isMobileMenuOpen) {
       setMobileMenuOpen(false);
@@ -473,6 +529,26 @@ export function Navbar() {
   const handleStoreSelect = (storeId: string) => {
     setSelectedStoreFilter(storeId);
     handleNavClick('stores');
+  };
+
+  const handleServiceSelect = (serviceName: string, index: number) => {
+    setSelectedServiceFilter(serviceName);
+    setIsStoresDropdownOpen(false);
+    setIsServicesDropdownOpen(false);
+
+    const targetProgress =
+      window.innerWidth >= 768
+        ? Math.min(0.99, (80 + index * 2.1 + 2.0) / 100)
+        : 0.99;
+
+    if (isMobileMenuOpen) {
+      setMobileMenuOpen(false);
+      window.setTimeout(() => {
+        scrollToServices(targetProgress);
+      }, 320);
+    } else {
+      scrollToServices(targetProgress);
+    }
   };
 
   const handleRequestQuote = (e: React.MouseEvent) => {
@@ -610,6 +686,88 @@ export function Navbar() {
                               }`}
                             >
                               {store.name}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
+              if (link.id === 'services') {
+                return (
+                  <div
+                    key={link.id}
+                    className="relative"
+                    onMouseEnter={openServicesDropdown}
+                    onMouseLeave={scheduleCloseServicesDropdown}
+                    onBlur={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                        setIsServicesDropdownOpen(false);
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        setIsServicesDropdownOpen(false);
+                      }
+                    }}
+                  >
+                    <a
+                      ref={(el) => {
+                        linkRefs.current[link.id] = el;
+                      }}
+                      href={`#${link.id}`}
+                      data-nav-stagger
+                      aria-haspopup="true"
+                      aria-expanded={isServicesDropdownOpen}
+                      onFocus={openServicesDropdown}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavClick(link.id);
+                      }}
+                      className={`inline-flex items-center py-1.5 transition-colors duration-300 whitespace-nowrap shrink-0 drop-shadow-sm font-semibold tracking-wide ${
+                        isDark
+                          ? 'text-sea-salt/90 hover:text-sonar-cyan'
+                          : 'text-deep-hull/85 hover:text-[#00A8CC]'
+                      }`}
+                    >
+                      {link.label}
+                    </a>
+
+                    {/* Minimal 2-Column Glass Hover Card (9 Technical Services) */}
+                    <div
+                      aria-hidden={!isServicesDropdownOpen}
+                      className={`absolute left-1/2 top-full -translate-x-1/2 pt-3 z-50 transition-all duration-200 ease-out ${
+                        isServicesDropdownOpen
+                          ? 'opacity-100 translate-y-0 pointer-events-auto'
+                          : 'opacity-0 translate-y-1.5 pointer-events-none'
+                      }`}
+                    >
+                      <div
+                        role="menu"
+                        aria-label="Ship service offerings"
+                        className={`w-[508px] max-w-[90vw] rounded-2xl border p-2.5 backdrop-blur-xl transition-colors duration-300 ${
+                          isDark
+                            ? 'bg-night-port/92 border-white/15 text-sea-salt shadow-[0_20px_44px_-12px_rgba(4,12,20,0.72)]'
+                            : 'bg-sea-salt/95 border-deep-hull/12 text-deep-hull shadow-hull-lg'
+                        }`}
+                      >
+                        <div className="grid grid-cols-2 gap-1">
+                          {serviceItems.map((service) => (
+                            <button
+                              key={service.id}
+                              type="button"
+                              role="menuitem"
+                              tabIndex={isServicesDropdownOpen ? 0 : -1}
+                              onClick={() => handleServiceSelect(service.name, service.index)}
+                              className={`w-full rounded-lg px-3 py-2 text-left font-sans text-[13px] font-medium leading-snug transition-colors duration-150 cursor-pointer ${
+                                isDark
+                                  ? 'text-sea-salt/85 hover:bg-white/10 hover:text-sonar-cyan'
+                                  : 'text-deep-hull/85 hover:bg-harbour-mist/55 hover:text-[#008CAE]'
+                              }`}
+                            >
+                              {service.name}
                             </button>
                           ))}
                         </div>
@@ -862,6 +1020,55 @@ export function Navbar() {
                             className="py-1.5 text-left font-sans text-sm font-medium text-deep-hull/75 hover:text-[#008CAE] transition-colors truncate"
                           >
                             {store.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
+              if (link.id === 'services') {
+                return (
+                  <div key={link.id} data-mobile-link className="flex flex-col">
+                    <div className="flex items-center justify-between">
+                      <a
+                        href={`#${link.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNavClick(link.id);
+                        }}
+                        className="font-display text-4xl leading-tight text-deep-hull hover:text-[#00A8CC] transition-colors duration-300"
+                      >
+                        {link.label}
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setIsMobileServicesExpanded((prev) => !prev)}
+                        aria-expanded={isMobileServicesExpanded}
+                        aria-label="Toggle service items"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-deep-hull/70 hover:text-deep-hull transition-colors"
+                      >
+                        <CaretDown
+                          size={22}
+                          weight="bold"
+                          className={`transition-transform duration-200 ${
+                            isMobileServicesExpanded ? 'rotate-180' : 'rotate-0'
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    {isMobileServicesExpanded && (
+                      <div className="mt-2.5 mb-1 grid grid-cols-2 gap-x-3 gap-y-2 pl-1">
+                        {serviceItems.map((service) => (
+                          <button
+                            key={service.id}
+                            type="button"
+                            onClick={() => handleServiceSelect(service.name, service.index)}
+                            className="py-1 text-left font-sans text-[13px] font-medium leading-snug text-deep-hull/75 hover:text-[#008CAE] transition-colors"
+                          >
+                            {service.name}
                           </button>
                         ))}
                       </div>

@@ -702,6 +702,9 @@ export function Services() {
   const [activeServiceIdx, setActiveServiceIdx] = useState<number | null>(null);
   const [showAllMobileServices, setShowAllMobileServices] = useState(false);
 
+  const selectedServiceFilter = useAppStore((s) => s.selectedServiceFilter);
+  const setSelectedServiceFilter = useAppStore((s) => s.setSelectedServiceFilter);
+
   const servicesCopy = servicesData?.ship_services;
   const mediaCfg = servicesCopy?.media;
   const photoSrc = mediaCfg?.photo ?? '/services/ship.png';
@@ -724,6 +727,22 @@ export function Services() {
       hullY: 48,
     }));
   }, [servicesCopy]);
+
+  // Listen to Navbar service dropdown selection (`selectedServiceFilter` in Zustand store)
+  useEffect(() => {
+    if (!selectedServiceFilter || serviceItems.length === 0) return;
+
+    const matchIdx = serviceItems.findIndex(
+      (item) => item.name.toLowerCase() === selectedServiceFilter.toLowerCase()
+    );
+    if (matchIdx >= 0) {
+      setActiveServiceIdx(matchIdx);
+      if (matchIdx >= 4) {
+        setShowAllMobileServices(true);
+      }
+    }
+    setSelectedServiceFilter(null);
+  }, [selectedServiceFilter, serviceItems, setSelectedServiceFilter]);
 
   // Probe whether `/services/ship.png` and `/services/blueprint.png` are valid non-empty images
   useEffect(() => {
@@ -1026,7 +1045,7 @@ export function Services() {
             );
           }
 
-          // 80–100%: With the blueprint complete and scan line faded, service boxes appear in a stagger
+          // 80–98.7%: With the blueprint complete and scan line faded, service boxes appear in sequential stagger
           if (boxElements && boxElements.length > 0) {
             tl.to(
               boxElements,
@@ -1034,13 +1053,16 @@ export function Services() {
                 autoAlpha: 1,
                 y: 0,
                 scale: 1,
-                stagger: 1.6,
-                duration: 12,
+                stagger: 2.1,
+                duration: 1.9,
                 ease: 'power2.out',
               },
               80
             );
           }
+
+          // Hold final all-cards frame cleanly to 100.0 so scrollToServices(0.99) stays pinned with all cards open
+          tl.to({}, { duration: 1.3 }, 98.7);
           return () => {
             titleSplit?.revert();
           };

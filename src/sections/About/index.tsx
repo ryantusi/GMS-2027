@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { gsap, useGSAP, MOTION } from '../../lib/scroll';
+import { scrollToLocations, scrollToSectors } from '../../lib/lenis';
 import { Counter } from '../../components/Counter';
 import aboutData from '../../content/about.json';
 
@@ -105,6 +106,15 @@ export function About() {
     { scope: sectionRef }
   );
 
+  const handleCounterClick = (label: string) => {
+    const lower = label.toLowerCase();
+    if (lower.includes('vessel') || lower.includes('sector')) {
+      scrollToSectors();
+      return;
+    }
+    scrollToLocations();
+  };
+
   return (
     <section
       ref={sectionRef}
@@ -124,53 +134,61 @@ export function About() {
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-3">
-            {counters.map((item, idx) => (
-              <div
-                key={item.text}
-                className="arch-stat-col group relative flex flex-col items-start sm:items-center sm:text-center px-4 py-9 sm:px-6 md:px-10 md:py-14 transition-colors duration-300 hover:bg-harbour-mist/25"
-              >
-                {/* Vertical Architectural Divider (desktop/tablet columns 2 & 3) */}
-                {idx > 0 && (
+            {counters.map((item, idx) => {
+              const isVessels = item.text.toLowerCase().includes('vessel');
+              return (
+                <button
+                  key={item.text}
+                  type="button"
+                  onClick={() => handleCounterClick(item.text)}
+                  aria-label={`${item.count}${item.suffix ?? '+'} ${item.text} — ${
+                    isVessels ? 'Explore Sectors We Serve' : 'Explore Worldwide Locations'
+                  }`}
+                  className="arch-stat-col group relative flex w-full flex-col items-start sm:items-center text-left sm:text-center px-4 py-9 sm:px-6 md:px-10 md:py-14 transition-colors duration-300 hover:bg-harbour-mist/25 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-signal-blue focus-visible:ring-inset"
+                >
+                  {/* Vertical Architectural Divider (desktop/tablet columns 2 & 3) */}
+                  {idx > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="arch-divider-y hidden sm:block absolute left-0 top-7 bottom-7 w-px bg-gradient-to-b from-transparent via-deep-hull/18 to-transparent"
+                    />
+                  )}
+
+                  {/* Horizontal Divider for stacked mobile view */}
+                  {idx > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="arch-rule-x sm:hidden absolute top-0 inset-x-2 h-px bg-deep-hull/12"
+                    />
+                  )}
+
+                  {/* Subtle top aqua tick hover highlight */}
                   <span
                     aria-hidden="true"
-                    className="arch-divider-y hidden sm:block absolute left-0 top-7 bottom-7 w-px bg-gradient-to-b from-transparent via-deep-hull/18 to-transparent"
+                    className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[2px] w-0 bg-gradient-to-r from-deep-teal to-sonar-cyan transition-all duration-500 ease-out group-hover:w-20"
                   />
-                )}
 
-                {/* Horizontal Divider for stacked mobile view */}
-                {idx > 0 && (
+                  <div className="font-display text-[length:clamp(2.85rem,4.5vw,4.5rem)] font-normal tracking-[-0.03em] text-deep-hull leading-none transition-colors duration-300 group-hover:text-signal-blue">
+                    <Counter
+                      value={item.count}
+                      suffix={item.suffix ?? '+'}
+                      duration={3}
+                      ease="power2.out"
+                    />
+                  </div>
+
+                  {/* Precision architectural aqua accent rule */}
                   <span
                     aria-hidden="true"
-                    className="arch-rule-x sm:hidden absolute top-0 inset-x-2 h-px bg-deep-hull/12"
+                    className="arch-accent-tick mt-5 h-[1.5px] w-9 bg-gradient-to-r from-deep-teal to-sonar-cyan transition-all duration-300 group-hover:w-14"
                   />
-                )}
 
-                {/* Subtle top aqua tick hover highlight */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[2px] w-0 bg-gradient-to-r from-deep-teal to-sonar-cyan transition-all duration-500 ease-out group-hover:w-20"
-                />
-
-                <div className="font-display text-[length:clamp(2.85rem,4.5vw,4.5rem)] font-normal tracking-[-0.03em] text-deep-hull leading-none transition-colors duration-300 group-hover:text-signal-blue">
-                  <Counter
-                    value={item.count}
-                    suffix={item.suffix ?? '+'}
-                    duration={3}
-                    ease="power2.out"
-                  />
-                </div>
-
-                {/* Precision architectural aqua accent rule */}
-                <span
-                  aria-hidden="true"
-                  className="arch-accent-tick mt-5 h-[1.5px] w-9 bg-gradient-to-r from-deep-teal to-sonar-cyan transition-all duration-300 group-hover:w-14"
-                />
-
-                <p className="mt-3.5 font-sans text-xs md:text-[13px] font-semibold uppercase tracking-[0.16em] text-deep-hull/70">
-                  {item.text}
-                </p>
-              </div>
-            ))}
+                  <p className="mt-3.5 font-sans text-xs md:text-[13px] font-semibold uppercase tracking-[0.16em] text-deep-hull/70">
+                    {item.text}
+                  </p>
+                </button>
+              );
+            })}
           </div>
 
           {/* Bottom Hairline Rule */}

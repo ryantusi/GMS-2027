@@ -69,6 +69,46 @@ export function scrollToLocations(): void {
   scrollToTarget('#network', { offset });
 }
 
+/** Navigates directly to the Sectors (`#sectors`) view where all sector cards are revealed. */
+export function scrollToSectors(): void {
+  const sectorsEl = document.getElementById('sectors');
+  const sectorsTrigger = sectorsEl
+    ? ScrollTrigger.getAll().find((st) => st.trigger === sectorsEl && st.vars.pin)
+    : null;
+
+  if (sectorsTrigger) {
+    const targetY =
+      sectorsTrigger.start + (sectorsTrigger.end - sectorsTrigger.start) * 0.65;
+    scrollToTarget(targetY, { offset: 0 });
+    return;
+  }
+
+  scrollToTarget('#sectors', { offset: 0 });
+}
+
+/**
+ * Navigates to the pinned `#services` sequence.
+ * Defaults to `0.99` where all 9 service cards are revealed, or a specific progress
+ * so scrolling opens up through the chosen service card.
+ */
+export function scrollToServices(targetProgress = 0.99): void {
+  const servicesEl = document.getElementById('services');
+  const servicesTrigger = servicesEl
+    ? ScrollTrigger.getAll().find((st) => st.trigger === servicesEl && st.vars.pin)
+    : null;
+
+  if (servicesTrigger) {
+    const clampedProgress = Math.max(0, Math.min(0.995, targetProgress));
+    const targetY =
+      servicesTrigger.start +
+      (servicesTrigger.end - servicesTrigger.start) * clampedProgress;
+    scrollToTarget(targetY, { offset: 0 });
+    return;
+  }
+
+  scrollToTarget('#services', { offset: 0 });
+}
+
 export const scrollToSection = scrollToTarget;
 
 export function destroyLenis(): void {

@@ -710,13 +710,21 @@ export function Hero() {
           {pillItems.length > 0 && (
             <div
               ref={pillRef}
-              className="mt-4 sm:mt-5 inline-flex flex-nowrap items-center justify-start gap-1.5 sm:gap-2 md:gap-2.5 rounded-2xl bg-white shadow-xl border border-white px-4 sm:px-5 py-2 sm:py-2.5"
+              className="mt-4 sm:mt-5 inline-flex flex-nowrap items-center justify-start gap-1 sm:gap-1.5 rounded-2xl bg-white shadow-xl border border-white px-3.5 sm:px-4 py-2"
             >
               {pillItems.map((item) => {
                 const showTextFallback = !item.logo || failedLogos[item.name];
-                const isShipServe = item.name.toLowerCase().includes('ship') || (item.logo && item.logo.includes('Ship-Serve'));
+                const lowerName = item.name.toLowerCase();
+                const isShipServe = lowerName.includes('ship') || (item.logo && item.logo.includes('Ship-Serve'));
+                const isIssa = lowerName.includes('issa');
+                const isProcureship = lowerName.includes('procureship');
+                const trimClass = isIssa
+                  ? '-mx-1.5 sm:-mx-2'
+                  : isProcureship
+                  ? '-mx-0.5'
+                  : '';
                 return (
-                  <span key={item.name} className="inline-flex items-center shrink-0 px-0.5">
+                  <span key={item.name} className={`inline-flex items-center shrink-0 ${trimClass}`}>
                     {showTextFallback ? (
                       <span className="font-sans text-xs sm:text-sm font-semibold tracking-wide text-deep-hull whitespace-nowrap">
                         {item.name}

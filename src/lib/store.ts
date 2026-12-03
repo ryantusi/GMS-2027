@@ -41,6 +41,7 @@ export interface AppState {
   /* Shared Selection & Cross-Section Links */
   selectedCountryId: string | null;
   selectedStoreFilter: string | null;
+  selectedServiceFilter: string | null;
   prefilledStoreEnquiry: string | null;
 
   /* Shared Dialog State */
@@ -61,6 +62,7 @@ export interface AppState {
   setMobileMenuOpen: (open: boolean) => void;
   setSelectedCountryId: (countryId: string | null) => void;
   setSelectedStoreFilter: (storeName: string | null) => void;
+  setSelectedServiceFilter: (serviceName: string | null) => void;
   setPrefilledStoreEnquiry: (storeName: string | null) => void;
   setActiveDialog: (dialog: DialogType) => void;
   openDialog: (
@@ -91,6 +93,7 @@ export const useAppStore = create<AppState>((set) => ({
 
   selectedCountryId: null,
   selectedStoreFilter: null,
+  selectedServiceFilter: null,
   prefilledStoreEnquiry: null,
 
   activeDialog: null,
@@ -118,6 +121,7 @@ export const useAppStore = create<AppState>((set) => ({
   setMobileMenuOpen: (open) => set({ isMobileMenuOpen: open }),
   setSelectedCountryId: (countryId) => set({ selectedCountryId: countryId }),
   setSelectedStoreFilter: (storeName) => set({ selectedStoreFilter: storeName }),
+  setSelectedServiceFilter: (serviceName) => set({ selectedServiceFilter: serviceName }),
   setPrefilledStoreEnquiry: (storeName) => set({ prefilledStoreEnquiry: storeName }),
   setActiveDialog: (dialog) => set({ activeDialog: dialog }),
   openDialog: (type, payload = null, triggerEl = null) =>

@@ -11,6 +11,7 @@ export interface DialogProps {
   variant?: 'modal' | 'drawer';
   hashId?: string;
   hideHeader?: boolean;
+  hideCloseButton?: boolean;
   maxWidthClassName?: string;
   children?: ReactNode;
 }
@@ -33,6 +34,7 @@ export function Dialog({
   variant = 'modal',
   hashId = 'dialog',
   hideHeader = false,
+  hideCloseButton = false,
   maxWidthClassName = 'md:max-w-4xl',
   children,
 }: DialogProps) {
@@ -40,6 +42,8 @@ export function Dialog({
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const dragStartYRef = useRef<number | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   // Stop/start Lenis & manage URL hash so browser Back closes the Dialog
   useEffect(() => {
@@ -54,13 +58,13 @@ export function Dialog({
     }
 
     const handlePopState = () => {
-      onClose();
+      onCloseRef.current();
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -85,7 +89,7 @@ export function Dialog({
     window.addEventListener('popstate', handlePopState);
     window.addEventListener('keydown', handleKeyDown);
 
-    // Focus first focusable control inside the dialog
+    // Focus first focusable control inside the dialog on initial open only
     const focusTimer = window.setTimeout(() => {
       const firstControl = panelRef.current?.querySelector<HTMLElement>(
         'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
@@ -109,7 +113,7 @@ export function Dialog({
 
       previousFocus?.focus?.();
     };
-  }, [isOpen, onClose, hashId]);
+  }, [isOpen, hashId]);
 
   // Entrance animation (GSAP Flip from triggerEl if visible in viewport, else fade/slide up)
   useGSAP(
@@ -252,16 +256,18 @@ export function Dialog({
           <span className="h-1.5 w-12 rounded-full bg-deep-hull/20" />
         </div>
 
-        {/* Header (or minimal top-right close button when hideHeader is enabled) */}
+        {/* Header (or minimal top-right close button when hideHeader is enabled unless hideCloseButton is set) */}
         {hideHeader ? (
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="absolute top-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-deep-hull/15 bg-sea-salt/90 text-deep-hull/75 hover:border-deep-teal hover:text-deep-teal transition-colors backdrop-blur-sm"
-          >
-            <X size={17} weight="regular" />
-          </button>
+          !hideCloseButton && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close dialog"
+              className="absolute top-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-deep-hull/15 bg-sea-salt/90 text-deep-hull/75 hover:border-deep-teal hover:text-deep-teal transition-colors backdrop-blur-sm"
+            >
+              <X size={17} weight="regular" />
+            </button>
+          )
         ) : (
           <div className="flex items-center justify-between border-b border-harbour-mist px-6 py-4">
             <h3 className="font-display text-xl font-medium text-deep-hull">

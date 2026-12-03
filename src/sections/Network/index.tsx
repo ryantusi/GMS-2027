@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -19,6 +20,7 @@ import {
   type LocationNode,
 } from '../../lib/locations';
 import { MediaPlaceholder } from '../../components/MediaPlaceholder';
+import { SmoothCollapse } from '../../components/SmoothCollapse';
 import { GlobeBase } from '../../engines/GlobeBase';
 import siteData from '../../content/site.json';
 
@@ -53,6 +55,8 @@ export function Network() {
   const listContainerRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const interactiveStateRef = useRef<boolean>(false);
+  const prevSearchQueryRef = useRef<string>('');
+  const lastScrolledSelectionRef = useRef<string | null>(null);
 
   const selectedCountryId = useAppStore((s) => s.selectedCountryId);
   const setSelectedCountryId = useAppStore((s) => s.setSelectedCountryId);
@@ -348,45 +352,6 @@ export function Network() {
     { scope: sectionRef }
   );
 
-  // When selectedCountryId changes (e.g. from clicking a globe pointer or "Show on globe" in ContactDirectory),
-  // automatically open its continent accordion and scroll the list row into view.
-  useEffect(() => {
-    if (!selectedCountryId) return;
-    const node = NETWORK_DATA.byId.get(selectedCountryId);
-    if (!node) return;
-
-    setOpenContinent(node.continent);
-
-    const timer = window.setTimeout(() => {
-      const rowEl = rowRefs.current[selectedCountryId];
-      const listEl = listContainerRef.current;
-      if (rowEl && listEl) {
-        const listRect = listEl.getBoundingClientRect();
-        const rowRect = rowEl.getBoundingClientRect();
-        const offsetTop =
-          rowRect.top - listRect.top + listEl.scrollTop - listRect.height / 2 + rowRect.height / 2;
-        listEl.scrollTo({
-          top: Math.max(0, offsetTop),
-          behavior: reduceMotion ? 'auto' : 'smooth',
-        });
-      }
-    }, 80);
-
-    return () => window.clearTimeout(timer);
-  }, [selectedCountryId, reduceMotion]);
-
-  // Escape key clears selection
-  useEffect(() => {
-    if (!selectedCountryId) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSelectedCountryId(null);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedCountryId, setSelectedCountryId]);
-
   // Filter continent groups by search query
   const filteredGroups = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -408,8 +373,92 @@ export function Network() {
       .filter((group) => group.locations.length > 0);
   }, [searchQuery]);
 
-  // Auto-select when a search narrows results down to a single country
+  // Clear stale search filter on direct globe marker selection (non-null), while keeping
+  // search text intact when dismissing/closing a marker tooltip (null).
+  const handleGlobeCountrySelect = useCallback(
+    (countryId: string | null) => {
+      if (countryId !== null) {
+        setSearchQuery('');
+      }
+      setSelectedCountryId(countryId);
+    },
+    [setSelectedCountryId]
+  );
+
+  // Sync selectedCountryId with right-hand continent accordion & clear stale search if triggered externally
   useEffect(() => {
+    if (!selectedCountryId) {
+      lastScrolledSelectionRef.current = null;
+      return;
+    }
+
+    const node = NETWORK_DATA.byId.get(selectedCountryId);
+    if (!node) return;
+
+    setOpenContinent(node.continent);
+
+    const isPresentInFiltered = filteredGroups.some((group) =>
+      group.locations.some((loc) => loc.id === selectedCountryId)
+    );
+    if (!isPresentInFiltered && searchQuery.trim()) {
+      setSearchQuery('');
+    }
+  }, [selectedCountryId, filteredGroups, searchQuery]);
+
+  // Scroll the selected country row into centered view once its continent & detail expansion settle
+  useEffect(() => {
+    if (!selectedCountryId || lastScrolledSelectionRef.current === selectedCountryId) {
+      return;
+    }
+
+    const settleMs = reduceMotion ? 20 : 340;
+    let timerId = 0;
+    const rafId = window.requestAnimationFrame(() => {
+      timerId = window.setTimeout(() => {
+        const rowEl = rowRefs.current[selectedCountryId];
+        const listEl = listContainerRef.current;
+        if (!rowEl || !listEl) return;
+
+        lastScrolledSelectionRef.current = selectedCountryId;
+        const listRect = listEl.getBoundingClientRect();
+        const rowRect = rowEl.getBoundingClientRect();
+        const offsetTop =
+          rowRect.top -
+          listRect.top +
+          listEl.scrollTop -
+          listRect.height / 2 +
+          rowRect.height / 2;
+
+        listEl.scrollTo({
+          top: Math.max(0, offsetTop),
+          behavior: reduceMotion ? 'auto' : 'smooth',
+        });
+      }, settleMs);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (timerId) window.clearTimeout(timerId);
+    };
+  }, [selectedCountryId, openContinent, filteredGroups, reduceMotion]);
+
+  // Escape key clears selection without wiping user search query
+  useEffect(() => {
+    if (!selectedCountryId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedCountryId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedCountryId, setSelectedCountryId]);
+
+  // Auto-select strictly when search query text changes and narrows results down to a single country
+  useEffect(() => {
+    if (searchQuery === prevSearchQueryRef.current) return;
+    prevSearchQueryRef.current = searchQuery;
+
     if (!searchQuery.trim()) return;
     const totalMatches = filteredGroups.reduce(
       (sum, group) => sum + group.locations.length,
@@ -476,7 +525,7 @@ export function Network() {
               {shouldMountGlobe ? (
                 <GlobeBase
                   selectedCountryId={selectedCountryId}
-                  onSelectCountry={setSelectedCountryId}
+                  onSelectCountry={handleGlobeCountrySelect}
                   reduceMotion={reduceMotion}
                   interactive={isGlobeInteractive}
                   className="w-full h-full"
@@ -626,7 +675,7 @@ export function Network() {
                         <div className="flex items-center gap-3">
                           <CaretDown
                             size={16}
-                            className={`text-deep-teal transition-transform duration-200 ${
+                            className={`text-deep-teal transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                               isExpanded ? 'rotate-0' : '-rotate-90'
                             }`}
                           />
@@ -639,7 +688,7 @@ export function Network() {
                         </span>
                       </button>
 
-                      {isExpanded && (
+                      <SmoothCollapse isOpen={isExpanded} reduceMotion={reduceMotion}>
                         <div className="divide-y divide-harbour-mist/60 bg-sea-salt/60 px-3 pb-3">
                           {group.locations.map((loc) => {
                             const isSelected = loc.id === selectedCountryId;
@@ -692,8 +741,11 @@ export function Network() {
                                   </span>
                                 </button>
 
-                                {/* Accessible Inline Detail Expansion (so keyboard & screen-reader users get 100% of information) */}
-                                {isSelected && (
+                                {/* Accessible Smooth Inline Detail Expansion */}
+                                <SmoothCollapse
+                                  isOpen={isSelected}
+                                  reduceMotion={reduceMotion}
+                                >
                                   <div className="px-8 pb-3.5 pt-1 text-xs text-deep-hull/80 space-y-2">
                                     {isOffice ? (
                                       <>
@@ -749,12 +801,12 @@ export function Network() {
                                       )
                                     )}
                                   </div>
-                                )}
+                                </SmoothCollapse>
                               </div>
                             );
                           })}
                         </div>
-                      )}
+                      </SmoothCollapse>
                     </div>
                   );
                 })

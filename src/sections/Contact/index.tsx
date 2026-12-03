@@ -16,6 +16,7 @@ import { gsap, useGSAP } from '../../lib/scroll';
 import { useAppStore } from '../../lib/store';
 import { Footer } from '../Footer';
 import siteData from '../../content/site.json';
+import heroData from '../../content/hero.json';
 
 type SubmitState = 'idle' | 'sending' | 'sent' | 'error';
 
@@ -103,14 +104,11 @@ const ACCEPTED_EXTENSIONS = /\.(pdf|xls|xlsx|csv|doc|docx|jpg|jpeg|png|webp)$/i;
 export function Contact() {
   const sectionRef = useRef<HTMLElement>(null);
   const formCardRef = useRef<HTMLDivElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
   const submitBtnRef = useRef<HTMLButtonElement>(null);
   const checkPathRef = useRef<SVGPathElement>(null);
 
   const emailInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const pendingIframeSubmitRef = useRef(false);
-  const iframeTimeoutRef = useRef<number | null>(null);
 
   const prefilledStoreEnquiry = useAppStore((s) => s.prefilledStoreEnquiry);
   const setPrefilledStoreEnquiry = useAppStore((s) => s.setPrefilledStoreEnquiry);
@@ -138,6 +136,7 @@ export function Contact() {
   const internationalLine = officesInfo?.international_line ?? '+1 945 9972408';
   const headOffice = officesInfo?.head_office;
   const opsEmail = emails[0] ?? 'info@globalmarinesupplies.com';
+  const membershipLogos = heroData?.hero_section?.pill_logos ?? [];
   const ajaxEndpoint =
     contactCopy?.form_endpoint?.trim() ||
     'https://formsubmit.co/ajax/info@globalmarinesupplies.com';
@@ -283,24 +282,6 @@ export function Contact() {
     );
   };
 
-  useEffect(() => {
-    return () => {
-      if (iframeTimeoutRef.current !== null) {
-        window.clearTimeout(iframeTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  const handleIframeLoad = () => {
-    if (!pendingIframeSubmitRef.current) return;
-    pendingIframeSubmitRef.current = false;
-    if (iframeTimeoutRef.current !== null) {
-      window.clearTimeout(iframeTimeoutRef.current);
-      iframeTimeoutRef.current = null;
-    }
-    setSubmitState('sent');
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (submitState === 'sending' || submitState === 'sent') return;
@@ -328,31 +309,9 @@ export function Contact() {
       return;
     }
 
-    // FormSubmit's /ajax/ endpoint drops file uploads; submit natively as multipart/form-data
-    // to the standard endpoint via a hidden iframe when an attachment is included.
-    if (attachment && formRef.current) {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        setSubmitState('error');
-        triggerErrorShake();
-        return;
-      }
-
-      if (iframeTimeoutRef.current !== null) {
-        window.clearTimeout(iframeTimeoutRef.current);
-      }
-
-      pendingIframeSubmitRef.current = true;
-      setSubmitState('sending');
-
-      iframeTimeoutRef.current = window.setTimeout(() => {
-        if (!pendingIframeSubmitRef.current) return;
-        pendingIframeSubmitRef.current = false;
-        iframeTimeoutRef.current = null;
-        setSubmitState('error');
-        triggerErrorShake();
-      }, 35000);
-
-      formRef.current.submit();
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setSubmitState('error');
+      triggerErrorShake();
       return;
     }
 
@@ -372,6 +331,29 @@ export function Contact() {
       formData.append('_template', 'table');
       formData.append('_captcha', 'false');
       formData.append('_honey', values.honeypot);
+
+      if (attachment) {
+        // FormSubmit's /ajax/ endpoint drops file uploads, so post multipart/form-data directly
+        // to the standard endpoint via fetch instead of a cross-origin iframe submit.
+        formData.append('attachment', attachment, attachment.name);
+
+        const response = await fetch(standardEndpoint, {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error('Submission failed');
+        }
+
+        const bodyText = await response.text().catch(() => '');
+        if (/unable to submit|make sure.*web server/i.test(bodyText)) {
+          throw new Error('Submission rejected');
+        }
+
+        setSubmitState('sent');
+        return;
+      }
 
       const response = await fetch(ajaxEndpoint, {
         method: 'POST',
@@ -407,11 +389,6 @@ export function Contact() {
   };
 
   const handleResetEnquiry = () => {
-    pendingIframeSubmitRef.current = false;
-    if (iframeTimeoutRef.current !== null) {
-      window.clearTimeout(iframeTimeoutRef.current);
-      iframeTimeoutRef.current = null;
-    }
     setValues({
       email: '',
       subject: '',
@@ -431,19 +408,20 @@ export function Contact() {
       data-nav-theme="light"
       className="relative w-full bg-sea-salt text-deep-hull border-t border-harbour-mist/80 lg:min-h-[100dvh] flex flex-col justify-between"
     >
-      <div className="flex-1 flex items-center pt-20 pb-3 lg:pt-[84px] lg:pb-4 px-6 md:px-12">
-        <div className="mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left Column: Editorial Heading & Structured Contact Channels */}
-          <div className="lg:col-span-6 flex flex-col justify-center">
-            <h2 className="font-display text-[clamp(2rem,2.9vw,2.75rem)] font-normal leading-[1.06] tracking-tight text-deep-hull text-balance">
-              {contactCopy?.heading ?? "Let's Connect"}
-            </h2>
-            <p className="mt-2.5 max-w-[46ch] font-sans text-[14px] leading-relaxed text-deep-hull/72">
-              {contactCopy?.reassurance}
-            </p>
+      <div className="flex-1 flex items-center pt-16 pb-3 lg:pt-[76px] lg:pb-3 px-6 md:px-12">
+        <div className="mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+          {/* Left Column: Editorial Heading, Structured Contact Channels & Company Logo */}
+          <div className="lg:col-span-6 flex flex-col justify-between">
+            <div>
+              <h2 className="font-display text-[clamp(2rem,2.9vw,2.75rem)] font-normal leading-[1.06] tracking-tight text-deep-hull text-balance">
+                {contactCopy?.heading ?? "Let's Connect"}
+              </h2>
+              <p className="mt-2 max-w-[46ch] font-sans text-[14px] leading-relaxed text-deep-hull/72">
+                {contactCopy?.reassurance}
+              </p>
 
-            {/* Structured Contact Channels */}
-            <div className="mt-5 space-y-3.5">
+              {/* Structured Contact Channels */}
+              <div className="mt-4 space-y-3">
               {/* 1. Office Address */}
               <div className="flex items-start gap-3.5">
                 <span
@@ -546,46 +524,62 @@ export function Contact() {
                 </div>
               </div>
             </div>
+            </div>
+
+            {/* Company Logo (Greyscale -> Color on Hover) & Membership Logos Row */}
+            <div className="mt-5 pt-4 border-t border-harbour-mist/70 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
+              <img
+                src="/logos/logo-trans.png"
+                alt={siteData?.website_info?.company_name ?? 'Global Marine Supplies'}
+                className="h-11 sm:h-12 w-auto object-contain grayscale opacity-75 transition-all duration-500 ease-out hover:grayscale-0 hover:opacity-100 select-none shrink-0"
+                draggable={false}
+              />
+
+              {membershipLogos.length > 0 && (
+                <div
+                  aria-label="Certifications and industry memberships"
+                  className="ml-auto flex flex-wrap sm:flex-nowrap items-center justify-end gap-2 sm:gap-2.5"
+                >
+                  {membershipLogos.map((item) => {
+                    const lower = item.name.toLowerCase();
+                    const isShipServe =
+                      lower.includes('ship') || item.logo.includes('Ship-Serve');
+                    const isIssa = lower.includes('issa');
+                    const trimClass = isIssa ? '-mx-1' : '';
+
+                    return (
+                      <img
+                        key={item.name}
+                        src={item.logo}
+                        alt={item.name}
+                        title={item.name}
+                        draggable={false}
+                        className={`${
+                          isShipServe ? 'h-4 sm:h-5' : 'h-6 sm:h-7'
+                        } w-auto object-contain select-none opacity-85 transition-opacity duration-300 hover:opacity-100 ${trimClass}`}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Right Column: Elevated White Enquiry Form Card */}
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-6 flex">
             <div
               ref={formCardRef}
-              className="w-full rounded-[20px] bg-white text-deep-hull p-5 sm:p-6 shadow-hull-lg border border-harbour-mist/90 flex flex-col"
+              className="w-full h-full rounded-[20px] bg-white text-deep-hull p-5 sm:p-6 shadow-hull-lg border border-harbour-mist/90 flex flex-col"
             >
               <h3 className="font-display text-[22px] lg:text-[26px] font-normal leading-tight tracking-tight text-deep-hull">
                 {contactCopy?.form_title ?? 'Send an enquiry'}
               </h3>
 
-              <iframe
-                name="gms-formsubmit-frame"
-                title="Form submission target"
-                onLoad={handleIframeLoad}
-                tabIndex={-1}
-                aria-hidden="true"
-                className="invisible fixed h-0 w-0 border-0 opacity-0 pointer-events-none"
-              />
-
               <form
-                ref={formRef}
-                action={standardEndpoint}
-                method="POST"
-                encType="multipart/form-data"
-                target="gms-formsubmit-frame"
                 onSubmit={handleSubmit}
                 noValidate
-                className="mt-3.5 flex flex-col gap-3"
+                className="mt-3.5 flex-1 flex flex-col gap-3"
               >
-                {/* FormSubmit Configuration Fields for Multipart Submission */}
-                <input
-                  type="hidden"
-                  name="_subject"
-                  value={`[GMS Website Enquiry] ${values.subject.trim()}`}
-                />
-                <input type="hidden" name="_replyto" value={values.email.trim()} />
-                <input type="hidden" name="_template" value="table" />
-                <input type="hidden" name="_captcha" value="false" />
 
                 {/* Hidden Honeypot Field */}
                 <div className="sr-only" aria-hidden="true">
@@ -680,7 +674,7 @@ export function Contact() {
                 </div>
 
                 {/* Row 2: Message / RFQ Details */}
-                <div>
+                <div className="flex-1 flex flex-col">
                   <label
                     htmlFor="contact-message"
                     className="block font-sans text-[12px] font-medium text-deep-hull/80 mb-1"
@@ -700,7 +694,7 @@ export function Contact() {
                     aria-describedby={
                       errors.message ? 'contact-message-error' : undefined
                     }
-                    className={`w-full min-h-[104px] rounded-[10px] border bg-sea-salt/70 px-3 py-2.5 font-sans text-[13.5px] text-deep-hull placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white resize-none ${
+                    className={`flex-1 w-full min-h-[112px] rounded-[10px] border bg-sea-salt/70 px-3 py-2.5 font-sans text-[13.5px] text-deep-hull placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white resize-none ${
                       errors.message
                         ? 'border-red-600'
                         : 'border-harbour-mist focus:border-signal-blue'
