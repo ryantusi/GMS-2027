@@ -892,7 +892,7 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* 2px full-width crisp aqua scroll progress bar along bottom edge */}
+        {/* 2px full-width GMS logo gradient scroll progress bar along bottom edge */}
         <div
           data-nav-progress
           className="pointer-events-none absolute bottom-0 inset-x-0 h-[2px] bg-transparent overflow-hidden opacity-0"
@@ -903,7 +903,7 @@ export function Navbar() {
               transform: 'scaleX(0)',
               transformOrigin: 'left center',
             }}
-            className="h-full w-full bg-sonar-cyan"
+            className="h-full w-full bg-[linear-gradient(90deg,#24599A_0%,#00B3CD_34%,#F3DA7B_68%,#C89B38_100%)]"
           />
         </div>
       </header>
