@@ -157,6 +157,9 @@ export function Hero() {
   const progBar1Ref = useRef<HTMLDivElement>(null);
   const progBar2Ref = useRef<HTMLDivElement>(null);
   const progBar3Ref = useRef<HTMLDivElement>(null);
+  const progNum1Ref = useRef<HTMLSpanElement>(null);
+  const progNum2Ref = useRef<HTMLSpanElement>(null);
+  const progNum3Ref = useRef<HTMLSpanElement>(null);
   const seaSaltVeilRef = useRef<HTMLDivElement>(null);
 
   const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
@@ -325,15 +328,16 @@ export function Hero() {
           window.addEventListener('resize', handleResize);
           context.add(() => window.removeEventListener('resize', handleResize));
 
-          // Master scrubbed timeline across 0 -> 100 units (pinned for 475% viewport height)
+          // Master scrubbed timeline across 0 -> 132.0 units
           const frameProxy = { progress: 0 };
+          const frame130Progress = 129 / 169;
 
           const tl = gsap.timeline({
             defaults: { ease: 'none' },
             scrollTrigger: {
               trigger: section,
               start: 'top top',
-              end: '+=580%',
+              end: '+=660%',
               pin: true,
               scrub: MOTION.scrub,
               invalidateOnRefresh: true,
@@ -345,14 +349,17 @@ export function Hero() {
                 if (progBar1Ref.current) gsap.set(progBar1Ref.current, { backgroundColor: '#0284c7' });
                 if (progBar2Ref.current) gsap.set(progBar2Ref.current, { backgroundColor: '#e2e8f0' });
                 if (progBar3Ref.current) gsap.set(progBar3Ref.current, { backgroundColor: '#e2e8f0' });
+                if (progNum1Ref.current) gsap.set(progNum1Ref.current, { autoAlpha: 1, y: 0 });
+                if (progNum2Ref.current) gsap.set(progNum2Ref.current, { autoAlpha: 0, y: 8 });
+                if (progNum3Ref.current) gsap.set(progNum3Ref.current, { autoAlpha: 0, y: 8 });
               },
               onUpdate: (self) => {
-                // Intro is active while main logo travels to navbar (0 -> ~32%)
-                const isIntro = self.progress < 0.32;
+                // Intro is active while main logo travels to navbar (0 -> t=32, ~24.2% of 132-unit timeline)
+                const isIntro = self.progress < 0.242;
                 setHeroPinned(isIntro);
 
-                // As soon as this About Us grid appears, activate the 'about' navlink immediately
-                if (self.progress >= 0.32) {
+                // As soon as this About Us grid appears at frame 130 (t=80.9, ~61.3%), activate the 'about' navlink
+                if (self.progress >= 0.613) {
                   if (useAppStore.getState().activeSection !== 'about') {
                     useAppStore.getState().setActiveSection('about');
                   }
@@ -373,21 +380,24 @@ export function Hero() {
             },
           });
 
+          // Keep Scroll to Explore visible until About Us cards start arriving at frame 130 (t=80.9)
           if (scrollCueRef.current) {
             tl.fromTo(
               scrollCueRef.current,
               { autoAlpha: 1 },
-              { autoAlpha: 0, duration: 8, ease: 'power1.out' },
-              18
+              { autoAlpha: 0, duration: 6, ease: 'power1.out' },
+              76
             );
           }
 
-          // 0 -> 95: Scrub frame sequence from first frame to final sunlit aqua frame
-          tl.to(
+          // 0 -> 80.9: Scrub frame sequence from first frame (1) to exact frame 130
+          tl.fromTo(
             frameProxy,
+            { progress: 0 },
             {
-              progress: 1,
-              duration: 95,
+              progress: frame130Progress,
+              duration: 80.9,
+              ease: 'none',
               onUpdate: () => {
                 frameEngineRef.current?.setProgress(frameProxy.progress);
               },
@@ -395,7 +405,23 @@ export function Hero() {
             0
           );
 
-          // 0 -> 32%: Single logo continuous journey from Hero anchor into docked Navbar slot
+          // 80.9 -> 121.0: Continue frames 130 -> 170 (reaching frame 160 at t=111.0) across Bento stages
+          tl.fromTo(
+            frameProxy,
+            { progress: frame130Progress },
+            {
+              progress: 1,
+              duration: 40.1,
+              ease: 'none',
+              immediateRender: false,
+              onUpdate: () => {
+                frameEngineRef.current?.setProgress(frameProxy.progress);
+              },
+            },
+            80.9
+          );
+
+          // 0 -> 32: Single logo continuous journey from Hero anchor into docked Navbar slot
           if (navLogoSlot && heroLogoAnchorRef.current) {
             tl.fromTo(
               navLogoSlot,
@@ -417,7 +443,7 @@ export function Hero() {
             );
           }
 
-          // 24 -> 36%: Navbar background & progress bar slowly form after logo docks
+          // 24 -> 36: Navbar background & progress bar slowly form after logo docks
           if (navbarBgLayer) {
             tl.fromTo(
               navbarBgLayer,
@@ -437,7 +463,7 @@ export function Hero() {
             );
           }
 
-          // 0 -> 18%: Hero copy and badges fade out gently and drift slightly upward
+          // 0 -> 18: Hero copy and badges fade out gently and drift slightly upward
           const heroContentGroup = [
             titleLockupRef.current,
             buttonsRowRef.current,
@@ -458,107 +484,128 @@ export function Hero() {
             );
           }
 
-          // Initial state of progress indicators
+          // Initial state of progress indicators & numerical part labels
           if (progBar1Ref.current) tl.set(progBar1Ref.current, { backgroundColor: '#0284c7' }, 0);
           if (progBar2Ref.current) tl.set(progBar2Ref.current, { backgroundColor: '#e2e8f0' }, 0);
           if (progBar3Ref.current) tl.set(progBar3Ref.current, { backgroundColor: '#e2e8f0' }, 0);
+          if (progNum1Ref.current) tl.set(progNum1Ref.current, { autoAlpha: 1, y: 0 }, 0);
+          if (progNum2Ref.current) tl.set(progNum2Ref.current, { autoAlpha: 0, y: 8 }, 0);
+          if (progNum3Ref.current) tl.set(progNum3Ref.current, { autoAlpha: 0, y: 8 }, 0);
 
-          // 32 -> 38%: Apple-style Bento Grid enters from bottom and fixes cleanly in center
+          // 80.9 -> 86.0: Bento Grid enters at frame 130 and settles in center
           if (bentoGridRef.current) {
             tl.fromTo(
               bentoGridRef.current,
               { autoAlpha: 0, yPercent: 110 },
-              { autoAlpha: 1, yPercent: 0, duration: 6, ease: 'power2.out' },
-              32
+              { autoAlpha: 1, yPercent: 0, duration: 5.1, ease: 'power2.out' },
+              80.9
             );
           }
 
-          // 38 -> 52%: Stage 1 holds (Part 1 + Image 1) in view
+          // 86.0 -> 95.5: Stage 1 holds (Part 1 + Image 1) in view
 
-          // 52 -> 60%: Fade in Image 2 (crossfade)
+          // 95.5 -> 99.5: Transition to Image 2 & Part 2
           if (carouselImg2Ref.current) {
             tl.fromTo(
               carouselImg2Ref.current,
               { autoAlpha: 0 },
-              { autoAlpha: 1, duration: 8, ease: 'power1.inOut' },
-              52
+              { autoAlpha: 1, duration: 4.0, ease: 'power1.inOut' },
+              95.5
             );
           }
           if (contentPara1Ref.current && contentPara2Ref.current) {
             tl.to(
               contentPara1Ref.current,
-              { autoAlpha: 0, y: -16, duration: 4, ease: 'power2.in' },
-              52
+              { autoAlpha: 0, y: -16, duration: 1.9, ease: 'power2.in' },
+              95.5
             ).fromTo(
               contentPara2Ref.current,
               { autoAlpha: 0, y: 16 },
-              { autoAlpha: 1, y: 0, duration: 5, ease: 'power2.out' },
-              56
+              { autoAlpha: 1, y: 0, duration: 2.0, ease: 'power2.out' },
+              97.5
             );
           }
           if (stageTag1Ref.current && stageTag2Ref.current) {
-            tl.to(stageTag1Ref.current, { autoAlpha: 0, y: -10, duration: 4 }, 52)
-              .fromTo(stageTag2Ref.current, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 5 }, 56);
+            tl.to(stageTag1Ref.current, { autoAlpha: 0, y: -10, duration: 1.9 }, 95.5)
+              .fromTo(stageTag2Ref.current, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 2.0 }, 97.5);
           }
           if (progBar1Ref.current && progBar2Ref.current) {
-            tl.to(progBar1Ref.current, { backgroundColor: '#e2e8f0', duration: 4 }, 52)
-              .to(progBar2Ref.current, { backgroundColor: '#0284c7', duration: 4 }, 55);
+            tl.to(progBar1Ref.current, { backgroundColor: '#e2e8f0', duration: 1.9 }, 95.5)
+              .to(progBar2Ref.current, { backgroundColor: '#0284c7', duration: 1.9 }, 97.2);
+          }
+          if (progNum1Ref.current && progNum2Ref.current) {
+            tl.to(progNum1Ref.current, { autoAlpha: 0, y: -8, duration: 1.9, ease: 'power2.in' }, 95.5)
+              .fromTo(
+                progNum2Ref.current,
+                { autoAlpha: 0, y: 8 },
+                { autoAlpha: 1, y: 0, duration: 2.0, ease: 'power2.out' },
+                97.5
+              );
           }
 
-          // 62 -> 74%: Stage 2 holds (Part 2 + Image 2) in view
+          // 99.5 -> 109.0: Stage 2 holds (Part 2 + Image 2) in view
 
-          // 74 -> 82%: Fade in Image 3 (crossfade)
+          // 109.0 -> 113.0: Transition to Image 3 & Part 3
           if (carouselImg3Ref.current) {
             tl.fromTo(
               carouselImg3Ref.current,
               { autoAlpha: 0 },
-              { autoAlpha: 1, duration: 8, ease: 'power1.inOut' },
-              74
+              { autoAlpha: 1, duration: 4.0, ease: 'power1.inOut' },
+              109.0
             );
           }
           if (contentPara2Ref.current && contentPara3Ref.current) {
             tl.to(
               contentPara2Ref.current,
-              { autoAlpha: 0, y: -16, duration: 4, ease: 'power2.in' },
-              74
+              { autoAlpha: 0, y: -16, duration: 1.9, ease: 'power2.in' },
+              109.0
             ).fromTo(
               contentPara3Ref.current,
               { autoAlpha: 0, y: 16 },
-              { autoAlpha: 1, y: 0, duration: 5, ease: 'power2.out' },
-              78
+              { autoAlpha: 1, y: 0, duration: 2.0, ease: 'power2.out' },
+              111.0
             );
           }
           if (stageTag2Ref.current && stageTag3Ref.current) {
-            tl.to(stageTag2Ref.current, { autoAlpha: 0, y: -10, duration: 4 }, 74)
-              .fromTo(stageTag3Ref.current, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 5 }, 78);
+            tl.to(stageTag2Ref.current, { autoAlpha: 0, y: -10, duration: 1.9 }, 109.0)
+              .fromTo(stageTag3Ref.current, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 2.0 }, 111.0);
           }
           if (progBar2Ref.current && progBar3Ref.current) {
-            tl.to(progBar2Ref.current, { backgroundColor: '#e2e8f0', duration: 4 }, 74)
-              .to(progBar3Ref.current, { backgroundColor: '#0284c7', duration: 4 }, 77);
+            tl.to(progBar2Ref.current, { backgroundColor: '#e2e8f0', duration: 1.9 }, 109.0)
+              .to(progBar3Ref.current, { backgroundColor: '#0284c7', duration: 1.9 }, 110.7);
+          }
+          if (progNum2Ref.current && progNum3Ref.current) {
+            tl.to(progNum2Ref.current, { autoAlpha: 0, y: -8, duration: 1.9, ease: 'power2.in' }, 109.0)
+              .fromTo(
+                progNum3Ref.current,
+                { autoAlpha: 0, y: 8 },
+                { autoAlpha: 1, y: 0, duration: 2.0, ease: 'power2.out' },
+                111.0
+              );
           }
 
-          // 75 -> 95%: Smooth continuous crossfade from background video/sequence to Sea Salt light background
+          // 111.0 -> 120.0: Smooth continuous dissolve beginning at frame 160 (t=111.0), reaching pure Sea Salt white by t=120.0
           if (seaSaltVeilRef.current && bgContainerRef.current) {
             tl.fromTo(
               seaSaltVeilRef.current,
               { autoAlpha: 0 },
-              { autoAlpha: 1, duration: 20, ease: 'power1.inOut' },
-              75
+              { autoAlpha: 1, duration: 9.0, ease: 'sine.inOut' },
+              111.0
             ).to(
               bgContainerRef.current,
-              { autoAlpha: 0, duration: 20, ease: 'power1.inOut' },
-              75
+              { autoAlpha: 0, duration: 3.5, ease: 'power1.out' },
+              116.5
             );
           }
 
-          // 84 -> 96%: Stage 3 holds (Part 3 + Image 3) in view while the background dissolves to pure white
+          // 113.0 -> 127.0: Stage 3 holds while ocean finishes dissolving to pure white (t=120.0) and rests on white before exit
 
-          // 96 -> 101%: Grid stays till background dissolves to white, then cleanly slides up and unfixes
+          // 127.0 -> 132.0: Grid cleanly slides up and unfixes over pure white background
           if (bentoGridRef.current) {
             tl.to(
               bentoGridRef.current,
-              { autoAlpha: 0, yPercent: -110, duration: 5, ease: 'power2.in' },
-              96
+              { autoAlpha: 0, yPercent: -110, duration: 5.0, ease: 'power2.in' },
+              127.0
             );
           }
 
@@ -586,6 +633,15 @@ export function Hero() {
             }
             if (progBar3Ref.current) {
               gsap.set(progBar3Ref.current, { clearProps: 'backgroundColor' });
+            }
+            if (progNum1Ref.current) {
+              gsap.set(progNum1Ref.current, { clearProps: 'opacity,visibility,transform' });
+            }
+            if (progNum2Ref.current) {
+              gsap.set(progNum2Ref.current, { clearProps: 'opacity,visibility,transform' });
+            }
+            if (progNum3Ref.current) {
+              gsap.set(progNum3Ref.current, { clearProps: 'opacity,visibility,transform' });
             }
           };
         }
@@ -850,8 +906,8 @@ export function Hero() {
               maxTilt={4.5}
               className="relative flex-1 h-1/2 rounded-2xl md:rounded-3xl bg-white p-5 sm:p-6 md:p-7 flex flex-col justify-between border border-slate-100/90 overflow-hidden"
             >
-              {/* Header: Content title without 01/03, and 3-Segment Progress bar */}
-              <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2.5 mb-2">
+              {/* Header: Content title and 3-Segment Progress bar with active muted part number */}
+              <div className="flex items-end justify-between gap-3 border-b border-slate-100 pb-2.5 mb-2">
                 <div className="relative h-5 overflow-hidden flex-1">
                   <div ref={stageTag1Ref} className="absolute inset-0 flex items-center font-mono text-[11px] sm:text-xs">
                     <span className="text-slate-600 uppercase tracking-wider font-semibold truncate">
@@ -870,10 +926,34 @@ export function Hero() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <div ref={progBar1Ref} className="h-1.5 w-6 sm:w-7 rounded-full bg-[#0284c7] transition-colors duration-300" />
-                  <div ref={progBar2Ref} className="h-1.5 w-6 sm:w-7 rounded-full bg-slate-200 transition-colors duration-300" />
-                  <div ref={progBar3Ref} className="h-1.5 w-6 sm:w-7 rounded-full bg-slate-200 transition-colors duration-300" />
+                <div className="flex items-end gap-1.5 shrink-0">
+                  <div className="flex flex-col items-center gap-1">
+                    <span
+                      ref={progNum1Ref}
+                      className="font-mono text-[9.5px] sm:text-[10px] leading-none text-slate-400 uppercase tracking-wider tabular-nums select-none"
+                    >
+                      01
+                    </span>
+                    <div ref={progBar1Ref} className="h-1.5 w-6 sm:w-7 rounded-full bg-[#0284c7] transition-colors duration-300" />
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <span
+                      ref={progNum2Ref}
+                      className="font-mono text-[9.5px] sm:text-[10px] leading-none text-slate-400 uppercase tracking-wider tabular-nums select-none opacity-0"
+                    >
+                      02
+                    </span>
+                    <div ref={progBar2Ref} className="h-1.5 w-6 sm:w-7 rounded-full bg-slate-200 transition-colors duration-300" />
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <span
+                      ref={progNum3Ref}
+                      className="font-mono text-[9.5px] sm:text-[10px] leading-none text-slate-400 uppercase tracking-wider tabular-nums select-none opacity-0"
+                    >
+                      03
+                    </span>
+                    <div ref={progBar3Ref} className="h-1.5 w-6 sm:w-7 rounded-full bg-slate-200 transition-colors duration-300" />
+                  </div>
                 </div>
               </div>
 

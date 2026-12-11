@@ -12,13 +12,25 @@ import {
   Paperclip,
   X,
 } from '@phosphor-icons/react';
-import { gsap, useGSAP } from '../../lib/scroll';
+import { gsap, useGSAP, MOTION } from '../../lib/scroll';
 import { useAppStore } from '../../lib/store';
+import {
+  formatFileSize,
+  isAcceptedAttachment,
+  isImageFile,
+  isWeb3FormsEndpoint,
+  prepareAttachmentFile,
+  resolveSubmitEndpoints,
+  submitTextEnquiry,
+  uploadEnquiryWithAttachment,
+  type PreparedAttachment,
+} from '../../lib/contactUpload';
 import { Footer } from '../Footer';
 import siteData from '../../content/site.json';
 import heroData from '../../content/hero.json';
 
 type SubmitState = 'idle' | 'sending' | 'sent' | 'error';
+type AttachmentStage = 'idle' | 'preparing' | 'ready' | 'uploading' | 'error';
 
 interface FormValues {
   email: string;
@@ -77,20 +89,6 @@ export function InternationalPhoneIcon({ size = 20 }: { size?: number }) {
   );
 }
 
-const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
-const ACCEPTED_MIME_TYPES = [
-  'application/pdf',
-  'application/vnd.ms-excel',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'text/csv',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-];
-const ACCEPTED_EXTENSIONS = /\.(pdf|xls|xlsx|csv|doc|docx|jpg|jpeg|png|webp)$/i;
-
 /**
  * Section 10: Contact & Footer (Light Editorial Split — Unified Single-Screen Layout)
  * - Theme: Light Sea Salt (`--sea-salt`), Deep Hull ink (`--deep-hull`), `data-nav-theme="light"`.
@@ -103,12 +101,15 @@ const ACCEPTED_EXTENSIONS = /\.(pdf|xls|xlsx|csv|doc|docx|jpg|jpeg|png|webp)$/i;
  */
 export function Contact() {
   const sectionRef = useRef<HTMLElement>(null);
+  const leftColRef = useRef<HTMLDivElement>(null);
+  const rightColRef = useRef<HTMLDivElement>(null);
   const formCardRef = useRef<HTMLDivElement>(null);
   const submitBtnRef = useRef<HTMLButtonElement>(null);
   const checkPathRef = useRef<SVGPathElement>(null);
 
   const emailInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const prepAbortRef = useRef<AbortController | null>(null);
 
   const prefilledStoreEnquiry = useAppStore((s) => s.prefilledStoreEnquiry);
   const setPrefilledStoreEnquiry = useAppStore((s) => s.setPrefilledStoreEnquiry);
@@ -122,8 +123,16 @@ export function Contact() {
   });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<FormErrors>({});
-  const [attachment, setAttachment] = useState<File | null>(null);
+  const [attachment, setAttachment] = useState<PreparedAttachment | null>(null);
+  const [pendingFileMeta, setPendingFileMeta] = useState<{
+    name: string;
+    isImage: boolean;
+  } | null>(null);
+  const [attachmentStage, setAttachmentStage] = useState<AttachmentStage>('idle');
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
+  const [isSlowRelay, setIsSlowRelay] = useState(false);
+  const [submitErrorDetail, setSubmitErrorDetail] = useState<string | null>(null);
   const [isPressed, setIsPressed] = useState(false);
 
   const contactCopy = siteData?.contact_section;
@@ -137,28 +146,131 @@ export function Contact() {
   const headOffice = officesInfo?.head_office;
   const opsEmail = emails[0] ?? 'info@globalmarinesupplies.com';
   const membershipLogos = heroData?.hero_section?.pill_logos ?? [];
-  const ajaxEndpoint =
+  const configuredEndpoint =
+    import.meta.env.VITE_CONTACT_ENDPOINT?.trim() ||
     contactCopy?.form_endpoint?.trim() ||
     'https://formsubmit.co/ajax/info@globalmarinesupplies.com';
-  const standardEndpoint = ajaxEndpoint.replace(/\/ajax\//i, '/');
+  const {
+    jsonEndpoint,
+    uploadEndpoint,
+    isFormSubmit,
+  } = resolveSubmitEndpoints(configuredEndpoint);
+  const web3FormsKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim() || '';
 
-  // Detect reduced motion preference via gsap.matchMedia()
+  // Entrance choreography & reduced-motion preference via gsap.matchMedia()
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(
         {
+          desktopMotion: '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+          mobileMotion: '(max-width: 1023px) and (prefers-reduced-motion: no-preference)',
           reduceMotion: '(prefers-reduced-motion: reduce)',
-          canAnimate: '(prefers-reduced-motion: no-preference)',
         },
         (context) => {
-          setReduceMotion(Boolean(context.conditions?.reduceMotion));
+          const { desktopMotion, mobileMotion, reduceMotion: isReduced } =
+            context.conditions ?? {};
+          setReduceMotion(Boolean(isReduced));
+
+          if (!leftColRef.current || !rightColRef.current) return;
+
+          if (isReduced) {
+            gsap.set([leftColRef.current, rightColRef.current], {
+              opacity: 1,
+              x: 0,
+              y: 0,
+            });
+            return;
+          }
+
+          if (desktopMotion) {
+            gsap.set(leftColRef.current, { opacity: 0, x: -44 });
+            gsap.set(rightColRef.current, { opacity: 0, x: 44 });
+
+            gsap
+              .timeline({
+                scrollTrigger: {
+                  trigger: sectionRef.current,
+                  start: 'top 82%',
+                  once: true,
+                },
+              })
+              .to(
+                leftColRef.current,
+                {
+                  opacity: 1,
+                  x: 0,
+                  duration: 0.85,
+                  ease: MOTION.easeOut,
+                  clearProps: 'transform,opacity',
+                },
+                0
+              )
+              .to(
+                rightColRef.current,
+                {
+                  opacity: 1,
+                  x: 0,
+                  duration: 0.85,
+                  ease: MOTION.easeOut,
+                  clearProps: 'transform,opacity',
+                },
+                0
+              );
+          } else if (mobileMotion) {
+            gsap.set([leftColRef.current, rightColRef.current], {
+              opacity: 0,
+              y: 22,
+            });
+
+            gsap
+              .timeline({
+                scrollTrigger: {
+                  trigger: sectionRef.current,
+                  start: 'top 85%',
+                  once: true,
+                },
+              })
+              .to(
+                [leftColRef.current, rightColRef.current],
+                {
+                  opacity: 1,
+                  y: 0,
+                  duration: 0.7,
+                  stagger: 0.1,
+                  ease: MOTION.easeOut,
+                  clearProps: 'transform,opacity',
+                },
+                0
+              );
+          }
         }
       );
       return () => mm.revert();
     },
     { scope: sectionRef }
   );
+
+  // Abort any in-flight attachment preparation on unmount
+  useEffect(() => {
+    return () => {
+      prepAbortRef.current?.abort();
+    };
+  }, []);
+
+  // Show calm waiting hint if external mail relay takes longer than 6 seconds
+  useEffect(() => {
+    if (submitState !== 'sending') {
+      setIsSlowRelay(false);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setIsSlowRelay(true);
+    }, 6000);
+
+    return () => window.clearTimeout(timer);
+  }, [submitState]);
 
   // Pre-fill subject and message and focus Email when visitor arrives from a Store's "Request" button
   useEffect(() => {
@@ -231,38 +343,89 @@ export function Contact() {
     }));
   };
 
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > MAX_FILE_SIZE_BYTES) {
-      setErrors((prev) => ({
-        ...prev,
-        attachment: fieldsCopy?.attachment_error_size,
-      }));
-      e.target.value = '';
-      return;
+    prepAbortRef.current?.abort();
+
+    if (submitState === 'error') {
+      setSubmitState('idle');
+      setSubmitErrorDetail(null);
     }
 
-    const isAcceptedType =
-      ACCEPTED_MIME_TYPES.includes(file.type) ||
-      ACCEPTED_EXTENSIONS.test(file.name);
-
-    if (!isAcceptedType) {
+    if (!isAcceptedAttachment(file)) {
       setErrors((prev) => ({
         ...prev,
         attachment: fieldsCopy?.attachment_error_type,
       }));
+      setAttachment(null);
+      setPendingFileMeta(null);
+      setAttachmentStage('error');
+      setUploadProgress(0);
       e.target.value = '';
       return;
     }
 
+    const controller = new AbortController();
+    prepAbortRef.current = controller;
+
     setErrors((prev) => ({ ...prev, attachment: undefined }));
-    setAttachment(file);
+    setAttachment(null);
+    setPendingFileMeta({
+      name: file.name,
+      isImage: isImageFile(file),
+    });
+    setAttachmentStage('preparing');
+    setUploadProgress(6);
+
+    try {
+      const prepared = await prepareAttachmentFile(
+        file,
+        (pct) => {
+          if (!controller.signal.aborted) {
+            setUploadProgress(pct);
+          }
+        },
+        controller.signal
+      );
+
+      if (controller.signal.aborted) return;
+
+      setAttachment(prepared);
+      setAttachmentStage('ready');
+      setUploadProgress(100);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      }
+
+      const reason =
+        err instanceof Error && err.message
+          ? err.message
+          : fieldsCopy?.attachment_error_size;
+
+      setErrors((prev) => ({
+        ...prev,
+        attachment: reason,
+      }));
+      setAttachment(null);
+      setPendingFileMeta(null);
+      setAttachmentStage('error');
+      setUploadProgress(0);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
   };
 
   const handleRemoveAttachment = () => {
+    prepAbortRef.current?.abort();
+    prepAbortRef.current = null;
     setAttachment(null);
+    setPendingFileMeta(null);
+    setAttachmentStage('idle');
+    setUploadProgress(0);
     setErrors((prev) => ({ ...prev, attachment: undefined }));
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -284,7 +447,13 @@ export function Contact() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (submitState === 'sending' || submitState === 'sent') return;
+    if (
+      submitState === 'sending' ||
+      submitState === 'sent' ||
+      attachmentStage === 'preparing'
+    ) {
+      return;
+    }
 
     // Honeypot check
     if (values.honeypot) return;
@@ -310,11 +479,15 @@ export function Contact() {
     }
 
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setSubmitErrorDetail(
+        'You appear to be offline. Reconnect to the internet and try again.'
+      );
       setSubmitState('error');
       triggerErrorShake();
       return;
     }
 
+    setSubmitErrorDetail(null);
     setSubmitState('sending');
 
     try {
@@ -326,63 +499,48 @@ export function Contact() {
       formData.append('email', cleanEmail);
       formData.append('subject', cleanSubject);
       formData.append('message', cleanMessage);
-      formData.append('_subject', `[GMS Website Enquiry] ${cleanSubject}`);
-      formData.append('_replyto', cleanEmail);
-      formData.append('_template', 'table');
-      formData.append('_captcha', 'false');
-      formData.append('_honey', values.honeypot);
+
+      if (isWeb3FormsEndpoint(jsonEndpoint)) {
+        if (web3FormsKey) {
+          formData.append('access_key', web3FormsKey);
+        }
+        formData.append('replyto', cleanEmail);
+        formData.append('from_name', cleanEmail);
+      } else {
+        formData.append('_subject', `[GMS Website Enquiry] ${cleanSubject}`);
+        formData.append('_replyto', cleanEmail);
+        if (isFormSubmit) {
+          formData.append('_template', 'table');
+          formData.append('_captcha', 'false');
+          formData.append('_honey', values.honeypot);
+        }
+      }
 
       if (attachment) {
-        // FormSubmit's /ajax/ endpoint drops file uploads, so post multipart/form-data directly
-        // to the standard endpoint via fetch instead of a cross-origin iframe submit.
-        formData.append('attachment', attachment, attachment.name);
+        formData.append('attachment', attachment.file, attachment.file.name);
+        setAttachmentStage('uploading');
+        setUploadProgress(4);
 
-        const response = await fetch(standardEndpoint, {
-          method: 'POST',
-          body: formData,
+        await uploadEnquiryWithAttachment(uploadEndpoint, formData, (pct) => {
+          setUploadProgress(pct);
         });
 
-        if (!response.ok) {
-          throw new Error('Submission failed');
-        }
-
-        const bodyText = await response.text().catch(() => '');
-        if (/unable to submit|make sure.*web server/i.test(bodyText)) {
-          throw new Error('Submission rejected');
-        }
-
+        setAttachmentStage('ready');
+        setUploadProgress(100);
         setSubmitState('sent');
         return;
       }
 
-      const response = await fetch(ajaxEndpoint, {
-        method: 'POST',
-        body: formData,
-        headers: {
-          Accept: 'application/json',
-        },
-      });
-
-      let result: { success?: boolean | string; message?: string } | null = null;
-      try {
-        result = (await response.json()) as {
-          success?: boolean | string;
-          message?: string;
-        };
-      } catch {
-        result = null;
-      }
-
-      const isConfirmed =
-        response.ok &&
-        (result?.success === true || result?.success === 'true');
-
-      if (!isConfirmed) {
-        throw new Error(result?.message || 'Submission failed');
-      }
-
+      await submitTextEnquiry(jsonEndpoint, formData);
       setSubmitState('sent');
-    } catch {
+    } catch (err) {
+      if (attachment) {
+        setAttachmentStage('ready');
+        setUploadProgress(100);
+      }
+      setSubmitErrorDetail(
+        err instanceof Error && err.message ? err.message : null
+      );
       setSubmitState('error');
       triggerErrorShake();
     }
@@ -397,21 +555,55 @@ export function Contact() {
     });
     setTouched({});
     setErrors({});
+    setSubmitErrorDetail(null);
     handleRemoveAttachment();
     setSubmitState('idle');
   };
+
+  const hasAttachmentBox = attachmentStage === 'preparing' || Boolean(attachment);
+  const isSendDisabled =
+    submitState === 'sending' ||
+    submitState === 'sent' ||
+    attachmentStage === 'preparing';
+
+  const attachmentStatusLabel =
+    attachmentStage === 'preparing'
+      ? pendingFileMeta?.isImage
+        ? 'Optimizing image...'
+        : 'Preparing attachment...'
+      : attachmentStage === 'uploading'
+        ? uploadProgress >= 95
+          ? 'Confirming delivery...'
+          : 'Uploading attachment...'
+        : 'Ready to send';
+
+  const mailtoSubject = encodeURIComponent(
+    values.subject.trim()
+      ? `[GMS Enquiry] ${values.subject.trim()}`
+      : 'Vessel Supply Enquiry'
+  );
+  const mailtoBodyLines = [
+    values.message.trim(),
+    values.email.trim() ? `\nReply to: ${values.email.trim()}` : '',
+    attachment ? `\nAttachment to include: ${attachment.file.name}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+  const prefilledMailtoHref = `mailto:${opsEmail}?subject=${mailtoSubject}&body=${encodeURIComponent(
+    mailtoBodyLines
+  )}`;
 
   return (
     <section
       id="contact"
       ref={sectionRef}
       data-nav-theme="light"
-      className="relative w-full bg-sea-salt text-deep-hull border-t border-harbour-mist/80 lg:min-h-[100dvh] flex flex-col justify-between"
+      className="relative w-full overflow-x-clip bg-sea-salt text-deep-hull border-t border-harbour-mist/80 lg:min-h-[100dvh] flex flex-col justify-between"
     >
       <div className="flex-1 flex items-center pt-16 pb-3 lg:pt-[76px] lg:pb-3 px-6 md:px-12">
         <div className="mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           {/* Left Column: Editorial Heading, Structured Contact Channels & Company Logo */}
-          <div className="lg:col-span-6 flex flex-col justify-between">
+          <div ref={leftColRef} className="lg:col-span-6 flex flex-col justify-between">
             <div>
               <h2 className="font-display text-[clamp(2rem,2.9vw,2.75rem)] font-normal leading-[1.06] tracking-tight text-deep-hull text-balance">
                 {contactCopy?.heading ?? "Let's Connect"}
@@ -556,7 +748,7 @@ export function Contact() {
                         draggable={false}
                         className={`${
                           isShipServe ? 'h-4 sm:h-5' : 'h-6 sm:h-7'
-                        } w-auto object-contain select-none opacity-85 transition-opacity duration-300 hover:opacity-100 ${trimClass}`}
+                        } w-auto object-contain select-none grayscale opacity-75 transition-all duration-500 ease-out hover:grayscale-0 hover:opacity-100 ${trimClass}`}
                       />
                     );
                   })}
@@ -566,7 +758,7 @@ export function Contact() {
           </div>
 
           {/* Right Column: Elevated White Enquiry Form Card */}
-          <div className="lg:col-span-6 flex">
+          <div ref={rightColRef} className="lg:col-span-6 flex">
             <div
               ref={formCardRef}
               className="w-full h-full rounded-[20px] bg-white text-deep-hull p-5 sm:p-6 shadow-hull-lg border border-harbour-mist/90 flex flex-col"
@@ -720,10 +912,11 @@ export function Contact() {
                   type="file"
                   accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.jpg,.jpeg,.png,.webp"
                   onChange={handleFileChange}
+                  disabled={submitState === 'sending' || submitState === 'sent'}
                   className="sr-only"
                 />
 
-                {!attachment ? (
+                {!hasAttachmentBox ? (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-dashed border-deep-hull/20 bg-sea-salt/60 px-3 py-2">
                     <label
                       htmlFor="contact-attachment"
@@ -737,24 +930,75 @@ export function Contact() {
                     </span>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between gap-2 rounded-[10px] border border-deep-teal/35 bg-sea-salt px-3 py-1.5 text-[12px]">
-                    <span className="truncate font-medium text-deep-hull">
-                      {attachment.name}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleRemoveAttachment}
-                      aria-label={fieldsCopy?.attachment_remove_label}
-                      className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-deep-hull/70 hover:text-red-700 transition-colors"
-                    >
-                      <X size={13} />
-                      <span>{fieldsCopy?.attachment_remove_label}</span>
-                    </button>
+                  <div className="rounded-[10px] border border-deep-teal/35 bg-sea-salt px-3 py-2 text-[12px] space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0 flex items-center gap-2">
+                        <span className="truncate font-medium text-deep-hull">
+                          {attachment?.file.name ?? pendingFileMeta?.name}
+                        </span>
+                        {attachment && (
+                          <span className="shrink-0 font-sans text-[11px] tabular-nums text-deep-hull/55">
+                            {formatFileSize(attachment.file.size)}
+                            {attachment.optimized
+                              ? ` (from ${formatFileSize(attachment.originalSize)})`
+                              : ''}
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleRemoveAttachment}
+                        disabled={submitState === 'sending'}
+                        aria-label={fieldsCopy?.attachment_remove_label}
+                        className="shrink-0 inline-flex items-center gap-1 rounded px-2 py-0.5 text-deep-hull/70 hover:text-red-700 disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap"
+                      >
+                        <X size={13} />
+                        <span>{fieldsCopy?.attachment_remove_label}</span>
+                      </button>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-deep-hull/65">
+                        <span>{attachmentStatusLabel}</span>
+                        <span className="tabular-nums font-medium">
+                          {attachmentStage === 'ready'
+                            ? '100%'
+                            : `${uploadProgress}%`}
+                        </span>
+                      </div>
+                      <div
+                        role="progressbar"
+                        aria-label={attachmentStatusLabel}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={
+                          attachmentStage === 'ready' ? 100 : uploadProgress
+                        }
+                        className="h-[3px] w-full overflow-hidden rounded-full bg-harbour-mist/80"
+                      >
+                        <div
+                          className={`h-full w-full origin-left ${
+                            reduceMotion ? '' : 'transition-transform duration-150 ease-out'
+                          } ${
+                            attachmentStage === 'ready'
+                              ? 'bg-deep-teal'
+                              : 'bg-signal-blue'
+                          }`}
+                          style={{
+                            transform: `scaleX(${
+                              attachmentStage === 'ready'
+                                ? 1
+                                : Math.max(0, Math.min(100, uploadProgress)) / 100
+                            })`,
+                          }}
+                        />
+                      </div>
+                    </div>
                   </div>
                 )}
 
                 {errors.attachment && (
-                  <p role="alert" className="mt-0.5 text-[11px] leading-tight text-red-700">
+                  <p role="alert" className="mt-1 text-[11px] leading-tight text-red-700">
                     {errors.attachment}
                   </p>
                 )}
@@ -765,17 +1009,24 @@ export function Contact() {
                 <button
                   ref={submitBtnRef}
                   type="submit"
-                  disabled={submitState === 'sending' || submitState === 'sent'}
-                  onMouseDown={() => setIsPressed(true)}
+                  disabled={isSendDisabled}
+                  aria-busy={
+                    submitState === 'sending' || attachmentStage === 'preparing'
+                  }
+                  onMouseDown={() => {
+                    if (!isSendDisabled) setIsPressed(true);
+                  }}
                   onMouseUp={() => setIsPressed(false)}
                   onMouseLeave={() => setIsPressed(false)}
                   style={{
-                    transform: isPressed ? 'scale(0.985)' : 'scale(1)',
+                    transform: isPressed && !isSendDisabled ? 'scale(0.985)' : 'scale(1)',
                   }}
-                  className={`relative flex h-[42px] items-center justify-center overflow-hidden bg-deep-hull text-sea-salt font-sans text-[13.5px] font-medium shadow-hull transition-all duration-300 ${
+                  className={`relative flex h-[42px] items-center justify-center overflow-hidden bg-deep-hull text-sea-salt font-sans text-[13.5px] font-medium shadow-hull transition-all duration-300 disabled:cursor-not-allowed ${
                     submitState === 'sending'
                       ? 'w-[42px] rounded-full'
-                      : 'w-full rounded-[10px] hover:bg-signal-blue'
+                      : attachmentStage === 'preparing'
+                        ? 'w-full rounded-[10px] opacity-55'
+                        : 'w-full rounded-[10px] hover:bg-signal-blue disabled:hover:bg-deep-hull'
                   }`}
                 >
                   {submitState === 'sending' ? (
@@ -809,6 +1060,12 @@ export function Contact() {
                     <span>{submitCopy?.idle_label}</span>
                   )}
                 </button>
+
+                {submitState === 'sending' && isSlowRelay && (
+                  <p className="mt-2 font-sans text-[11.5px] text-deep-hull/65 text-center">
+                    Waiting for mail relay response...
+                  </p>
+                )}
               </div>
 
               {/* Screen-Reader Live Region for Sent / Error States */}
@@ -832,10 +1089,10 @@ export function Contact() {
                   {submitState === 'error' && (
                     <div
                       role="alert"
-                      className="rounded-[10px] border border-red-600/30 bg-red-50 p-3 text-[12px] text-red-900 space-y-1"
+                      className="rounded-[10px] border border-red-600/30 bg-red-50 p-3 text-[12px] text-red-900 space-y-2"
                     >
                       <p className="leading-relaxed">
-                        {submitCopy?.error_message}{' '}
+                        {submitErrorDetail ?? submitCopy?.error_message}{' '}
                         <a
                           href={`mailto:${opsEmail}`}
                           className="font-medium underline"
@@ -844,6 +1101,14 @@ export function Contact() {
                         </a>
                         .
                       </p>
+                      <div>
+                        <a
+                          href={prefilledMailtoHref}
+                          className="inline-flex items-center font-medium text-deep-hull underline underline-offset-4 hover:text-signal-blue transition-colors"
+                        >
+                          Open pre-filled enquiry in email app
+                        </a>
+                      </div>
                     </div>
                   )}
                 </div>

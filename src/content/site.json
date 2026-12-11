@@ -66,9 +66,9 @@
       "message_placeholder": "Port of call, ETA, and store or service requirements...",
       "message_error": "Tell us briefly about your vessel's port call or requirements.",
       "attachment_label": "Attach a file (optional)",
-      "attachment_hint": "PDF, XLSX, CSV, DOC or image up to 5 MB",
+      "attachment_hint": "PDF, XLSX, CSV, DOC up to 4 MB · Images auto-optimized",
       "attachment_remove_label": "Remove file",
-      "attachment_error_size": "File exceeds the 5 MB limit. Please attach a smaller file or email it directly.",
+      "attachment_error_size": "File exceeds the 4 MB relay limit. Please attach a smaller file or email it directly.",
       "attachment_error_type": "Accepted formats: PDF, Excel (.xlsx, .xls, .csv), Word (.doc, .docx), or image."
     },
     "submit": {

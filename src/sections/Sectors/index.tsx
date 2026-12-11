@@ -157,10 +157,10 @@ function SectorTiltCard({
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         style={{ boxShadow: restShadow, transformStyle: 'preserve-3d' }}
-        className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border p-4 backdrop-blur-md transition-colors duration-300 outline-none will-change-transform focus-visible:ring-2 focus-visible:ring-sonar-cyan lg:p-5 ${
+        className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border p-4 backdrop-blur-[1.5px] transition-colors duration-300 outline-none will-change-transform focus-visible:ring-2 focus-visible:ring-sonar-cyan lg:p-5 ${
           isHovered
-            ? 'border-sonar-cyan/60 bg-night-port/76'
-            : 'border-sea-salt/15 bg-night-port/58'
+            ? 'border-sonar-cyan/65 bg-night-port/42'
+            : 'border-sea-salt/18 bg-night-port/26'
         }`}
       >
         {/* Dynamic Aqua Pointer Glare Overlay */}
@@ -196,7 +196,7 @@ function SectorTiltCard({
             }`}
           />
 
-          <p className="font-sans text-[11.5px] leading-relaxed text-sea-salt/78 lg:text-xs">
+          <p className="font-sans text-[11.5px] leading-relaxed text-sea-salt/88 drop-shadow-[0_1px_4px_rgba(4,12,20,0.55)] lg:text-xs">
             {item.subtypes.join(' · ')}
           </p>
         </div>
@@ -523,7 +523,7 @@ export function Sectors() {
           className="absolute inset-x-0 bottom-0 h-[42%]"
           style={{
             background:
-              'linear-gradient(to top, rgba(8, 20, 32, 0.72) 0%, rgba(8, 20, 32, 0.32) 55%, rgba(8, 20, 32, 0) 100%)',
+              'linear-gradient(to top, rgba(8, 20, 32, 0.42) 0%, rgba(8, 20, 32, 0.16) 55%, rgba(8, 20, 32, 0) 100%)',
           }}
         />
       </div>
@@ -582,10 +582,10 @@ export function Sectors() {
             return (
               <div
                 key={item.id}
-                className={`flex w-[78vw] max-w-[320px] shrink-0 snap-center flex-col rounded-2xl border p-4 backdrop-blur-md transition-all duration-300 ${
+                className={`flex w-[78vw] max-w-[320px] shrink-0 snap-center flex-col rounded-2xl border p-4 backdrop-blur-[1.5px] transition-all duration-300 ${
                   isFocused
-                    ? 'border-sonar-cyan/55 bg-night-port/72 shadow-[0_16px_34px_-12px_rgba(4,12,20,0.8)] opacity-100'
-                    : 'border-sea-salt/15 bg-night-port/54 opacity-80'
+                    ? 'border-sonar-cyan/60 bg-night-port/40 shadow-[0_16px_34px_-12px_rgba(4,12,20,0.6)] opacity-100'
+                    : 'border-sea-salt/18 bg-night-port/26 opacity-85'
                 }`}
               >
                 <div className="font-display text-3xl leading-none tracking-[-0.02em] text-sea-salt tabular-nums">
@@ -610,7 +610,7 @@ export function Sectors() {
                   className="my-3 h-px w-full bg-sea-salt/15"
                 />
 
-                <p className="font-sans text-[11.5px] leading-relaxed text-sea-salt/78">
+                <p className="font-sans text-[11.5px] leading-relaxed text-sea-salt/88 drop-shadow-[0_1px_4px_rgba(4,12,20,0.55)]">
                   {item.subtypes.join(' · ')}
                 </p>
               </div>

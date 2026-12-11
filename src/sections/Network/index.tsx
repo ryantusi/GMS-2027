@@ -56,6 +56,7 @@ export function Network() {
   const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const interactiveStateRef = useRef<boolean>(false);
   const prevSearchQueryRef = useRef<string>('');
+  const prevSelectedCountryIdRef = useRef<string | null>(null);
   const lastScrolledSelectionRef = useRef<string | null>(null);
 
   const selectedCountryId = useAppStore((s) => s.selectedCountryId);
@@ -385,8 +386,16 @@ export function Network() {
     [setSelectedCountryId]
   );
 
-  // Sync selectedCountryId with right-hand continent accordion & clear stale search if triggered externally
+  // Sync selectedCountryId changes with right-hand continent accordion & clear stale search if triggered externally
   useEffect(() => {
+    if (selectedCountryId === prevSelectedCountryIdRef.current) {
+      if (!selectedCountryId) {
+        lastScrolledSelectionRef.current = null;
+      }
+      return;
+    }
+    prevSelectedCountryIdRef.current = selectedCountryId;
+
     if (!selectedCountryId) {
       lastScrolledSelectionRef.current = null;
       return;
@@ -454,23 +463,35 @@ export function Network() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedCountryId, setSelectedCountryId]);
 
-  // Auto-select strictly when search query text changes and narrows results down to a single country
+  // Auto-select strictly when search query text changes and narrows results down to a single country,
+  // and clear an excluded previous selection when typing a query for another country.
   useEffect(() => {
     if (searchQuery === prevSearchQueryRef.current) return;
     prevSearchQueryRef.current = searchQuery;
 
     if (!searchQuery.trim()) return;
+
     const totalMatches = filteredGroups.reduce(
       (sum, group) => sum + group.locations.length,
       0
     );
     if (totalMatches === 1) {
       const singleMatch = filteredGroups[0]?.locations[0];
-      if (singleMatch) {
+      if (singleMatch && singleMatch.id !== selectedCountryId) {
         setSelectedCountryId(singleMatch.id);
       }
+      return;
     }
-  }, [searchQuery, filteredGroups, setSelectedCountryId]);
+
+    if (selectedCountryId) {
+      const isSelectedInFiltered = filteredGroups.some((group) =>
+        group.locations.some((loc) => loc.id === selectedCountryId)
+      );
+      if (!isSelectedInFiltered) {
+        setSelectedCountryId(null);
+      }
+    }
+  }, [searchQuery, filteredGroups, selectedCountryId, setSelectedCountryId]);
 
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && filteredGroups.length > 0) {

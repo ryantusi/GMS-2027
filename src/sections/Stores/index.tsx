@@ -501,7 +501,7 @@ export function Stores() {
                       Ship Store
                     </span>
                     <p className="mt-0.5 font-display text-lg sm:text-xl md:text-[22px] font-normal text-sea-salt">
-                      {activeStore.store_name.replace(/\s*stores?$/i, '').trim()}
+                      {`${activeStore.store_name.replace(/\s*stores?$/i, '').trim()} Store`}
                     </p>
                   </div>
                 </div>

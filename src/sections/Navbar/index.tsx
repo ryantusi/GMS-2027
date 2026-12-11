@@ -491,7 +491,7 @@ export function Navbar() {
           : null;
 
         if (heroTrigger) {
-          const targetY = heroTrigger.start + (heroTrigger.end - heroTrigger.start) * 0.38;
+          const targetY = heroTrigger.start + (heroTrigger.end - heroTrigger.start) * 0.663;
           scrollToTarget(targetY, { offset: 0 });
           return;
         }

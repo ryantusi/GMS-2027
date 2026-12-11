@@ -65,13 +65,13 @@ const FRAGMENT_SHADER = /* glsl */ `
     return v;
   }
 
-  // Calm multi-harmonic ambient ocean height
+  // Moderate rolling multi-harmonic ambient ocean height
   float ambientOceanHeight(vec2 p, float t) {
-    float swell1 = sin(p.x * 1.35 + p.y * 0.45 + t * 0.48) * 0.42;
-    float swell2 = sin(p.x * 2.45 - p.y * 0.85 - t * 0.36 + 1.4) * 0.24;
-    float swell3 = cos(p.x * 0.72 + p.y * 1.20 + t * 0.25) * 0.22;
-    float silk = (fbmWater(p * 1.35, t) - 0.5) * 0.48;
-    return (swell1 + swell2 + swell3 + silk) * 0.55;
+    float swell1 = sin(p.x * 1.42 + p.y * 0.48 + t * 0.84) * 0.52;
+    float swell2 = sin(p.x * 2.55 - p.y * 0.90 - t * 0.64 + 1.4) * 0.30;
+    float swell3 = cos(p.x * 0.78 + p.y * 1.25 + t * 0.46) * 0.26;
+    float silk = (fbmWater(p * 1.42, t * 1.45) - 0.5) * 0.54;
+    return (swell1 + swell2 + swell3 + silk) * 0.68;
   }
 
   void main() {
@@ -83,13 +83,13 @@ const FRAGMENT_SHADER = /* glsl */ `
     float rippleH = (rippleSample.r - 0.5) * 2.0;
     vec2 rippleGrad = (rippleSample.gb - 0.5) * 2.0;
 
-    // Subtle undulating top wave crest seamlessly separating Sea Salt (#F5F9FB) from ocean
+    // Moderate rolling undulating top wave crest separating Sea Salt (#F5F9FB) from ocean
     float waveEdge =
-      0.885
-      + sin(vUv.x * 6.2831853 * 1.45 + uTime * 0.52) * 0.028
-      + sin(vUv.x * 6.2831853 * 2.90 - uTime * 0.38 + 1.15) * 0.014
-      + cos(vUv.x * 6.2831853 * 0.75 + uTime * 0.24) * 0.011
-      + rippleH * 0.022;
+      0.870
+      + sin(vUv.x * 6.2831853 * 1.55 + uTime * 0.88) * 0.043
+      + sin(vUv.x * 6.2831853 * 3.10 - uTime * 0.65 + 1.15) * 0.020
+      + cos(vUv.x * 6.2831853 * 0.82 + uTime * 0.44) * 0.015
+      + rippleH * 0.028;
 
     float aa = 1.6 / max(uResolution.y, 1.0);
     float waterMask = 1.0 - smoothstep(waveEdge - aa, waveEdge + aa, vUv.y);
@@ -101,15 +101,15 @@ const FRAGMENT_SHADER = /* glsl */ `
       return;
     }
 
-    // Compute calm ambient ocean surface gradients via finite differences
+    // Compute ambient ocean surface gradients via finite differences
     float eps = 0.025;
     float hC = ambientOceanHeight(p, uTime);
     float hX = ambientOceanHeight(p + vec2(eps, 0.0), uTime);
     float hY = ambientOceanHeight(p + vec2(0.0, eps), uTime);
     vec2 ambientGrad = vec2(hX - hC, hY - hC) / eps;
 
-    // Combine calm ambient swell normals with silky interactive mouse ripple normals
-    vec2 totalGrad = ambientGrad * 0.22 + rippleGrad * 1.65;
+    // Combine moderate rolling swell normals with silky interactive mouse ripple normals
+    vec2 totalGrad = ambientGrad * 0.36 + rippleGrad * 1.65;
     vec3 normal = normalize(vec3(-totalGrad.x, -totalGrad.y, 1.0));
 
     // Lighting: calm overhead moonlight/skylight + soft oblique ocean sheen
@@ -132,29 +132,29 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 oceanLift  = vec3(0.024, 0.412, 0.506);   // #066981
     vec3 silkHighlight = vec3(0.545, 0.878, 0.945); // soft aqua-white light sheen
 
-    // Gentle vertical oceanic depth & ambient wave shading
+    // Vertical oceanic depth & rolling ambient wave shading
     float depthFactor = smoothstep(0.0, 0.92, vUv.y);
-    float swellBlend = clamp(hC * 0.52 + 0.5, 0.0, 1.0);
+    float swellBlend = clamp(hC * 0.58 + 0.5, 0.0, 1.0);
 
     vec3 waterColor = mix(deepTrough, oceanBase, 0.42 + depthFactor * 0.48);
-    waterColor = mix(waterColor, oceanLift, swellBlend * 0.42 + diffKey * 0.14);
+    waterColor = mix(waterColor, oceanLift, swellBlend * 0.50 + diffKey * 0.16);
 
     // Interactive ripple caustic & silky specular light reaction
     float rippleEnergy = clamp(length(rippleGrad) * 1.45 + abs(rippleH) * 0.55, 0.0, 1.0);
-    waterColor += oceanLift * (diffRim * 0.12 + rippleH * 0.14);
+    waterColor += oceanLift * (diffRim * 0.14 + rippleH * 0.14);
     waterColor += silkHighlight * (
-      specSilky * (0.09 + rippleEnergy * 0.34)
-      + specGlint * (0.04 + rippleEnergy * 0.28)
-      + fresnel * 0.07
+      specSilky * (0.12 + rippleEnergy * 0.34)
+      + specGlint * (0.06 + rippleEnergy * 0.28)
+      + fresnel * 0.08
     );
 
-    // Subtle sunlit shimmer along the undulating top shoreline crest
-    float crestBand = smoothstep(waveEdge - 0.055, waveEdge, vUv.y);
-    waterColor = mix(waterColor, vec3(0.11, 0.56, 0.67), crestBand * 0.28);
+    // Sunlit shimmer along the undulating top shoreline crest
+    float crestBand = smoothstep(waveEdge - 0.065, waveEdge, vUv.y);
+    waterColor = mix(waterColor, vec3(0.11, 0.56, 0.67), crestBand * 0.32);
 
     // Soft hairline highlight right at the wave lip
-    float lipShimmer = smoothstep(waveEdge - 0.014, waveEdge - 0.002, vUv.y) * waterMask;
-    waterColor += silkHighlight * lipShimmer * 0.14;
+    float lipShimmer = smoothstep(waveEdge - 0.016, waveEdge - 0.002, vUv.y) * waterMask;
+    waterColor += silkHighlight * lipShimmer * 0.20;
 
     vec3 finalColor = mix(seaSalt, waterColor, waterMask);
     gl_FragColor = vec4(finalColor, 1.0);

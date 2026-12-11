@@ -6,7 +6,13 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { ArrowRight } from '@phosphor-icons/react';
+import {
+  ArrowRight,
+  CurrencyCircleDollar,
+  GlobeHemisphereWest,
+  Headset,
+  ShieldCheck,
+} from '@phosphor-icons/react';
 import { gsap, useGSAP, MOTION } from '../../lib/scroll';
 import { scrollToTarget } from '../../lib/lenis';
 import whyData from '../../content/why.json';
@@ -25,8 +31,21 @@ interface WhyItem {
 }
 
 const FLIP_HOLD_SECONDS = 8;
-const BASE_PLAYBACK_RATE = 1.0;
-const HOVER_PLAYBACK_RATE = 2.0;
+
+function renderFrontIcon(id: string) {
+  switch (id) {
+    case 'quality':
+      return <ShieldCheck size={26} weight="regular" />;
+    case 'availability':
+      return <Headset size={26} weight="regular" />;
+    case 'pricing':
+      return <CurrencyCircleDollar size={26} weight="regular" />;
+    case 'network':
+      return <GlobeHemisphereWest size={26} weight="regular" />;
+    default:
+      return <ShieldCheck size={26} weight="regular" />;
+  }
+}
 
 interface WhyFlipTiltCardProps {
   item: WhyItem;
@@ -40,10 +59,10 @@ interface WhyFlipTiltCardProps {
 /**
  * Interactive 3D Flip + 3D Hover Tilt Card:
  * - Outer slot provides clean CSS `perspective: 1200px` (never rotated or overflow-clipped)
- * - Middle `tiltRef` handles Hero bento-style pointer 3D tilt, subtle hover lift, and 2.0x hover video boost
+ * - Middle `tiltRef` handles Hero bento-style pointer 3D tilt, subtle hover lift, and cursor glare
  * - Inner `flipRef` rotates `rotateY: 0 <-> 180deg` on click with `preserve-3d`
  * - Front (`rotateY(0deg) translateZ(1px)`): full-bleed native looping MP4 background, black bottom-to-top
- *   gradient scrim, and crisp bottom-aligned title (no border, no icons)
+ *   gradient scrim, and bottom-aligned white icon above the card title (no border)
  * - Back (`rotateY(180deg) translateZ(1px)`): full description, "Learn More" CTA, and timed progress bar
  */
 function WhyFlipTiltCard({
@@ -68,8 +87,6 @@ function WhyFlipTiltCard({
   onFlipToFrontRef.current = onFlipToFront;
 
   const [isInViewport, setIsInViewport] = useState(false);
-  const [isHoveredOrFocused, setIsHoveredOrFocused] = useState(false);
-  const targetRateRef = useRef(BASE_PLAYBACK_RATE);
 
   const isDarkVariant = item.variant === 'dark' || item.variant === 'blue';
 
@@ -108,32 +125,6 @@ function WhyFlipTiltCard({
     return () => observer.disconnect();
   }, []);
 
-  // Update playbackRate smoothly when hovering/focusing (+50% -> 1.5x)
-  useEffect(() => {
-    const video = videoRef.current;
-    const targetRate = isHoveredOrFocused ? HOVER_PLAYBACK_RATE : BASE_PLAYBACK_RATE;
-    targetRateRef.current = targetRate;
-    if (!video) return;
-
-    video.defaultPlaybackRate = targetRate;
-    const rateObj = { rate: video.playbackRate || BASE_PLAYBACK_RATE };
-
-    const tween = gsap.to(rateObj, {
-      rate: targetRate,
-      duration: 0.25,
-      ease: 'power2.out',
-      onUpdate: () => {
-        if (videoRef.current) {
-          videoRef.current.playbackRate = rateObj.rate;
-        }
-      },
-    });
-
-    return () => {
-      tween.kill();
-    };
-  }, [isHoveredOrFocused]);
-
   // Play/pause ambient video cleanly based on viewport visibility and card flip state
   useEffect(() => {
     const video = videoRef.current;
@@ -148,7 +139,7 @@ function WhyFlipTiltCard({
       return;
     }
 
-    video.playbackRate = targetRateRef.current;
+    video.playbackRate = 1.0;
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === 'function') {
       playPromise.catch(() => {
@@ -218,12 +209,6 @@ function WhyFlipTiltCard({
     };
   }, [isFlipped]);
 
-  const handlePointerEnter = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'touch') {
-      setIsHoveredOrFocused(true);
-    }
-  };
-
   const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'touch') return;
     if (
@@ -288,8 +273,6 @@ function WhyFlipTiltCard({
   };
 
   const handlePointerLeave = () => {
-    setIsHoveredOrFocused(false);
-
     const el = tiltRef.current;
     if (el) {
       gsap.to(el, {
@@ -340,11 +323,8 @@ function WhyFlipTiltCard({
         data-cursor="view"
         onClick={onToggleFlip}
         onKeyDown={handleKeyDown}
-        onPointerEnter={handlePointerEnter}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        onFocus={() => setIsHoveredOrFocused(true)}
-        onBlur={() => setIsHoveredOrFocused(false)}
         style={{ transformStyle: 'preserve-3d' }}
         className="group relative h-full w-full rounded-3xl cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-sonar-cyan focus-visible:ring-offset-2 will-change-transform"
       >
@@ -354,7 +334,7 @@ function WhyFlipTiltCard({
           style={{ transformStyle: 'preserve-3d' }}
           className="relative h-full w-full will-change-transform"
         >
-          {/* Front Face: Native Looping Background Video + Black Bottom-Top Gradient + Bottom Title (No Border, No Icons) */}
+          {/* Front Face: Native Looping Background Video + Black Bottom-Top Gradient + White Icon & Title */}
           <div
             ref={frontFaceRef}
             style={{
@@ -387,10 +367,18 @@ function WhyFlipTiltCard({
               className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-black/10"
             />
 
-            {/* Bottom-Aligned Card Title */}
-            <h3 className="relative z-20 font-display text-[length:clamp(1.25rem,1.75vw,1.6rem)] font-normal tracking-[-0.015em] leading-snug text-balance text-sea-salt drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
-              {item.feature}
-            </h3>
+            {/* Bottom-Aligned White Icon & Card Title */}
+            <div className="relative z-20 flex flex-col items-start gap-2.5">
+              <span
+                aria-hidden="true"
+                className="inline-flex items-center justify-center text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)]"
+              >
+                {renderFrontIcon(item.id)}
+              </span>
+              <h3 className="font-display text-[length:clamp(1.25rem,1.75vw,1.6rem)] font-normal tracking-[-0.015em] leading-snug text-balance text-sea-salt drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
+                {item.feature}
+              </h3>
+            </div>
 
             {/* Cursor-Tracking Hover Glare */}
             <div
