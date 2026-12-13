@@ -318,10 +318,11 @@ export const VideoStates = forwardRef<VideoStatesHandle, VideoStatesProps>(
               muted
               playsInline
               autoPlay
+              disablePictureInPicture
               preload="auto"
               onEnded={handleDockedVideoEnded}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+              className="bg-ambient-video pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
             />
 
             {/* Video 2: Preloaded Departing Ship (`contact2.mp4`) */}
@@ -330,10 +331,11 @@ export const VideoStates = forwardRef<VideoStatesHandle, VideoStatesProps>(
               src={departingVideoUrl}
               muted
               playsInline
+              disablePictureInPicture
               preload="auto"
               onEnded={transitionToDeparted}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-0"
+              className="bg-ambient-video pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-0"
             />
           </>
         )}

@@ -61,6 +61,7 @@ export function Navbar() {
   const isHeroPinned = useAppStore((s) => s.isHeroPinned);
   const isMobileMenuOpen = useAppStore((s) => s.isMobileMenuOpen);
   const setMobileMenuOpen = useAppStore((s) => s.setMobileMenuOpen);
+  const setActiveDialog = useAppStore((s) => s.setActiveDialog);
   const setSelectedStoreFilter = useAppStore((s) => s.setSelectedStoreFilter);
   const setSelectedServiceFilter = useAppStore((s) => s.setSelectedServiceFilter);
 
@@ -568,22 +569,14 @@ export function Navbar() {
     }
   };
 
-  const handleRequestQuote = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const focusFirstField = () => {
-      const firstField = document.querySelector<HTMLElement>(
-        '#contact input, #contact textarea'
-      );
-      firstField?.focus();
-    };
-
+  const handleOpenDirectory = () => {
     if (isMobileMenuOpen) {
       setMobileMenuOpen(false);
       window.setTimeout(() => {
-        scrollToTarget('#contact', { offset: 0, onComplete: focusFirstField });
-      }, 320);
+        setActiveDialog('directory');
+      }, 280);
     } else {
-      scrollToTarget('#contact', { offset: 0, onComplete: focusFirstField });
+      setActiveDialog('directory');
     }
   };
 
@@ -1135,13 +1128,13 @@ export function Navbar() {
 
           {/* Mobile Menu Bottom CTA */}
           <div data-mobile-link className="pt-4 sm:pt-6 border-t border-deep-teal/20 shrink-0">
-            <a
-              href="#contact"
-              onClick={handleRequestQuote}
-              className="flex w-full min-h-[48px] items-center justify-center rounded-[var(--radius-sm)] bg-signal-blue py-3.5 text-base font-medium text-sea-salt shadow-hull"
+            <button
+              type="button"
+              onClick={handleOpenDirectory}
+              className="flex w-full min-h-[48px] items-center justify-center rounded-[var(--radius-sm)] bg-signal-blue py-3.5 text-base font-medium text-sea-salt shadow-hull cursor-pointer transition-colors hover:bg-signal-blue/90"
             >
-              {navConfig?.cta_label}
-            </a>
+              {navConfig?.cta_label ?? 'Directory'}
+            </button>
           </div>
         </div>
       </div>

@@ -14,7 +14,7 @@
       { "id": "network", "label": "Locations" },
       { "id": "contact", "label": "Contact" }
     ],
-    "cta_label": "Request a quote",
+    "cta_label": "Directory",
     "audio_label_on": "Mute ambient audio",
     "audio_label_off": "Enable ambient audio",
     "menu_open_label": "Open navigation menu",
@@ -118,7 +118,7 @@
     "copyright_year": "2026"
   },
   "contact_directory": {
-    "title": "Contact directory",
+    "title": "Contact Directory",
     "main_contacts_heading": "Main contacts",
     "operations_label": "24/7 operations",
     "general_label": "General",

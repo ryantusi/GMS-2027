@@ -246,12 +246,32 @@ export const FrameSequence = forwardRef<FrameSequenceHandle, FrameSequenceProps>
       const container = containerRef.current;
       if (!container) return;
 
+      const tryPlay = () => {
+        const video = videoRef.current;
+        if (
+          !video ||
+          !isInViewRef.current ||
+          document.hidden ||
+          reduceMotion ||
+          !isIdleVisibleRef.current
+        ) {
+          return;
+        }
+        const p = video.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            window.addEventListener('touchstart', tryPlay, { once: true, passive: true });
+            window.addEventListener('pointerdown', tryPlay, { once: true, passive: true });
+          });
+        }
+      };
+
       const syncPlayback = () => {
         const active = isInViewRef.current && !document.hidden && !reduceMotion;
         const video = videoRef.current;
         if (video) {
           if (active && isIdleVisibleRef.current) {
-            video.play().catch(() => {});
+            tryPlay();
           } else {
             video.pause();
           }
@@ -272,6 +292,8 @@ export const FrameSequence = forwardRef<FrameSequenceHandle, FrameSequenceProps>
       return () => {
         observer.disconnect();
         document.removeEventListener('visibilitychange', syncPlayback);
+        window.removeEventListener('touchstart', tryPlay);
+        window.removeEventListener('pointerdown', tryPlay);
       };
     }, [reduceMotion]);
 
@@ -297,8 +319,9 @@ export const FrameSequence = forwardRef<FrameSequenceHandle, FrameSequenceProps>
             loop
             playsInline
             autoPlay
+            disablePictureInPicture
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 block h-full w-full object-cover border-0 outline-none"
+            className="bg-ambient-video pointer-events-none absolute inset-0 block h-full w-full object-cover border-0 outline-none"
           />
         )}
       </div>

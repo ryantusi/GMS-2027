@@ -11,6 +11,7 @@ import {
   CurrencyCircleDollar,
   GlobeHemisphereWest,
   Headset,
+  Info,
   ShieldCheck,
 } from '@phosphor-icons/react';
 import { gsap, useGSAP, MOTION } from '../../lib/scroll';
@@ -125,7 +126,7 @@ function WhyFlipTiltCard({
     return () => observer.disconnect();
   }, []);
 
-  // Play/pause ambient video cleanly based on viewport visibility and card flip state
+  // Play/pause ambient video cleanly based on viewport visibility and card flip state; retry on first touch for iOS
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -139,13 +140,24 @@ function WhyFlipTiltCard({
       return;
     }
 
-    video.playbackRate = 1.0;
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Autoplay may be deferred until interaction in strict browsers; safe noop
-      });
-    }
+    const tryPlay = () => {
+      if (!isInViewport || isFlipped) return;
+      video.playbackRate = 1.0;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          window.addEventListener('touchstart', tryPlay, { once: true, passive: true });
+          window.addEventListener('pointerdown', tryPlay, { once: true, passive: true });
+        });
+      }
+    };
+
+    tryPlay();
+
+    return () => {
+      window.removeEventListener('touchstart', tryPlay);
+      window.removeEventListener('pointerdown', tryPlay);
+    };
   }, [isInViewport, isFlipped]);
 
   // Smooth 3D flip animation driven strictly by `rotateY` inside outer `perspective: 1200px`
@@ -347,32 +359,41 @@ function WhyFlipTiltCard({
               isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
             }`}
           >
-            {/* Background Ambient Video Layer */}
-            <video
-              ref={videoRef}
-              src={item.video}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="auto"
-              disablePictureInPicture
+            {/* Background Ambient Video Layer (isolated WebKit mask forces rounded-3xl clipping inside preserve-3d) */}
+            <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover scale-[1.01] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-            />
+              style={{
+                WebkitMaskImage: '-webkit-radial-gradient(white, black)',
+                transform: 'translateZ(0)',
+              }}
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl"
+            >
+              <video
+                ref={videoRef}
+                src={item.video}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                disablePictureInPicture
+                aria-hidden="true"
+                className="bg-ambient-video pointer-events-none h-full w-full rounded-3xl object-cover scale-[1.01] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              />
+            </div>
 
             {/* Bottom-to-Top Black Gradient Scrim for Title Contrast */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-black/10"
+              className="pointer-events-none absolute inset-0 z-10 rounded-3xl bg-gradient-to-t from-black/90 via-black/45 to-black/10"
             />
 
-            {/* Touch Discovery Cue (shown on coarse-pointer / hoverless devices) */}
+            {/* Touch Discovery Info Cue (shown on coarse-pointer / hoverless devices) */}
             <span
               aria-hidden="true"
-              className="hidden [@media(hover:none)]:inline-flex items-center self-end absolute top-4 right-4 z-20 rounded-full border border-white/25 bg-black/45 px-2.5 py-1 font-sans text-[10px] font-medium uppercase tracking-[0.12em] text-sea-salt/85 backdrop-blur-sm"
+              className="hidden [@media(hover:none)]:flex h-7 w-7 items-center justify-center absolute top-4 right-4 z-20 rounded-full border border-white/25 bg-black/45 text-sea-salt/90 backdrop-blur-sm"
             >
-              Tap to flip
+              <Info size={15} weight="bold" />
             </span>
 
             {/* Bottom-Aligned White Icon & Card Title */}

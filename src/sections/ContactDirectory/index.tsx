@@ -169,7 +169,7 @@ export function ContactDirectory() {
       <Dialog
         isOpen={isOpen}
         onClose={handleClose}
-        title={dirCopy?.title ?? 'Contact directory'}
+        title={dirCopy?.title ?? 'Contact Directory'}
         triggerEl={pillRef.current}
         variant="modal"
         hideHeader
@@ -181,7 +181,7 @@ export function ContactDirectory() {
           {/* Single-Row Header: Title Left, GMS Logo & Close Button Right */}
           <header className="flex items-center justify-between gap-4 border-b border-deep-hull/10 pb-4">
             <h3 className="font-display text-2xl sm:text-[26px] font-normal tracking-[-0.01em] text-deep-hull leading-tight">
-              {dirCopy?.title ?? 'Contact directory'}
+              {dirCopy?.title ?? 'Contact Directory'}
             </h3>
 
             <div className="flex items-center gap-3 sm:gap-4 shrink-0">

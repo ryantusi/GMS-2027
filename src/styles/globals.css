@@ -172,3 +172,13 @@
   }
 }
 
+/* Suppress native iOS/WebKit unclickable play icon over ambient background videos */
+video.bg-ambient-video::-webkit-media-controls,
+video.bg-ambient-video::-webkit-media-controls-enclosure,
+video.bg-ambient-video::-webkit-media-controls-panel,
+video.bg-ambient-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

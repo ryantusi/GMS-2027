@@ -163,6 +163,11 @@ export function Hero() {
   const seaSaltVeilRef = useRef<HTMLDivElement>(null);
 
   const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
+  const [isReducedMotion, setIsReducedMotion] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const setHeroPinned = useAppStore((s) => s.setHeroPinned);
 
   const hero = heroData?.hero_section;
@@ -190,6 +195,7 @@ export function Hero() {
         },
         (context) => {
           const { reduceMotion } = context.conditions ?? {};
+          setIsReducedMotion(Boolean(reduceMotion));
 
           const navLogoSlot = document.getElementById('navbar-logo-slot');
           const navbarBgLayer = document.getElementById('navbar-bg-layer');
@@ -198,13 +204,13 @@ export function Hero() {
             setHeroPinned(false);
             frameEngineRef.current?.setProgress(0);
             if (navLogoSlot) {
-              gsap.set(navLogoSlot, { clearProps: 'transform,transformOrigin' });
+              gsap.set(navLogoSlot, { clearProps: 'transform,transformOrigin', autoAlpha: 1 });
             }
             if (navbarBgLayer) {
               gsap.set(navbarBgLayer, { autoAlpha: 1 });
             }
             if (bentoGridRef.current) {
-              gsap.set(bentoGridRef.current, { autoAlpha: 1, yPercent: 0 });
+              gsap.set(bentoGridRef.current, { clearProps: 'all', autoAlpha: 1 });
             }
             return;
           }
@@ -662,33 +668,48 @@ export function Hero() {
       id="hero"
       ref={sectionRef}
       data-nav-theme="light"
-      className="relative h-[100dvh] w-full overflow-hidden bg-deep-hull text-white select-none"
+      className={`relative w-full text-white select-none ${
+        isReducedMotion
+          ? 'min-h-[100dvh] bg-sea-salt'
+          : 'h-[100dvh] overflow-hidden bg-deep-hull'
+      }`}
     >
-      {/* Layer 1: Full-Viewport Frame Sequence & Idle Video Loop */}
-      <div ref={bgContainerRef} className="absolute inset-0 z-0 bg-deep-hull">
-        <FrameSequence
-          ref={frameEngineRef}
-          desktopDir={media?.desktop_frames_dir ?? '/frames/hero/desktop'}
-          mobileDir={media?.mobile_frames_dir ?? '/frames/hero/mobile'}
-          frameCount={media?.frame_count ?? 170}
-          framePad={media?.frame_pad ?? 4}
-          frameExt={media?.frame_ext ?? 'webp'}
-          idleVideoUrl={media?.idle_video ?? '/hero/C0.mp4'}
-          posterUrl={media?.poster ?? '/frames/hero/desktop/0001.webp'}
-        />
-      </div>
-
-      {/* Layer 2: Primary Hero Content — Centered vertically in viewport, aligned on the left with balanced breathing room */}
-      <div className="relative z-10 flex h-full w-full max-w-7xl flex-col justify-center items-start px-5 sm:pl-14 md:pl-20 lg:pl-24 xl:pl-32 sm:pr-10 md:pr-12 lg:pr-16 pb-14 sm:pb-8 text-left">
-        <div className="flex flex-col items-start text-left max-w-3xl w-full">
-          {/* Brand Logo Anchor: Defines slightly smaller starting size for the single traveling logo.
-              The #navbar-logo-slot element begins here, and glides into the Navbar on scroll. */}
-          <div
-            id="hero-logo-anchor"
-            ref={heroLogoAnchorRef}
-            aria-hidden="true"
-            className="mb-3.5 sm:mb-6 h-14 sm:h-20 md:h-24 lg:h-28 xl:h-30 w-auto max-w-[240px] sm:max-w-[320px] md:max-w-[360px] lg:max-w-[400px] pointer-events-none select-none"
+      <div
+        className={
+          isReducedMotion
+            ? 'relative h-[100dvh] w-full overflow-hidden bg-deep-hull'
+            : 'contents'
+        }
+      >
+        {/* Layer 1: Full-Viewport Frame Sequence & Idle Video Loop */}
+        <div ref={bgContainerRef} className="absolute inset-0 z-0 bg-deep-hull">
+          <FrameSequence
+            ref={frameEngineRef}
+            desktopDir={media?.desktop_frames_dir ?? '/frames/hero/desktop'}
+            mobileDir={media?.mobile_frames_dir ?? '/frames/hero/mobile'}
+            frameCount={media?.frame_count ?? 170}
+            framePad={media?.frame_pad ?? 4}
+            frameExt={media?.frame_ext ?? 'webp'}
+            idleVideoUrl={media?.idle_video ?? '/hero/C0.mp4'}
+            posterUrl={media?.poster ?? '/frames/hero/desktop/0001.webp'}
           />
+        </div>
+
+        {/* Layer 2: Primary Hero Content — Centered vertically in viewport, aligned on the left with balanced breathing room */}
+        <div className="relative z-10 flex h-full w-full max-w-7xl flex-col justify-center items-start px-5 sm:pl-14 md:pl-20 lg:pl-24 xl:pl-32 sm:pr-10 md:pr-12 lg:pr-16 pb-14 sm:pb-8 text-left">
+          <div className="flex flex-col items-start text-left max-w-3xl w-full">
+            {/* Brand Logo Anchor: Defines slightly smaller starting size for the single traveling logo.
+                The #navbar-logo-slot element begins here, and glides into the Navbar on scroll. */}
+            <div
+              id="hero-logo-anchor"
+              ref={heroLogoAnchorRef}
+              aria-hidden="true"
+              className={
+                isReducedMotion
+                  ? 'hidden'
+                  : 'mb-3.5 sm:mb-6 h-14 sm:h-20 md:h-24 lg:h-28 xl:h-30 w-auto max-w-[240px] sm:max-w-[320px] md:max-w-[360px] lg:max-w-[400px] pointer-events-none select-none'
+              }
+            />
 
           {/* Integrated Heading & Subheading Lockup (as in inspiration reference), left-aligned */}
           <div
@@ -803,24 +824,31 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Center-Bottom Simplistic Scroll Indicator with Proper Line Animation */}
-      <div
-        ref={scrollCueRef}
-        className="absolute bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 sm:gap-1.5 text-white/80 pointer-events-none select-none"
-      >
-        <span className="font-sans text-[10px] sm:text-[11px] font-semibold tracking-[0.24em] uppercase text-white/90">
-          Scroll to Explore
-        </span>
-        <div className="w-[1.5px] h-5 sm:h-7 bg-white/20 overflow-hidden relative rounded-full">
-          <div className="absolute inset-x-0 top-0 h-full bg-gradient-to-b from-transparent via-white to-transparent animate-[scrollLine_2s_cubic-bezier(0.77,0,0.175,1)_infinite]" />
+        {/* Center-Bottom Simplistic Scroll Indicator with Proper Line Animation */}
+        <div
+          ref={scrollCueRef}
+          className={`absolute bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 sm:gap-1.5 text-white/80 pointer-events-none select-none ${
+            isReducedMotion ? 'hidden' : ''
+          }`}
+        >
+          <span className="font-sans text-[10px] sm:text-[11px] font-semibold tracking-[0.24em] uppercase text-white/90">
+            Scroll to Explore
+          </span>
+          <div className="w-[1.5px] h-5 sm:h-7 bg-white/20 overflow-hidden relative rounded-full">
+            <div className="absolute inset-x-0 top-0 h-full bg-gradient-to-b from-transparent via-white to-transparent animate-[scrollLine_2s_cubic-bezier(0.77,0,0.175,1)_infinite]" />
+          </div>
         </div>
       </div>
 
-      {/* Layer 3: Apple-Style Bento Grid Showcase (34–92% scroll) */}
+      {/* Layer 3: Apple-Style Bento Grid Showcase (34–92% scroll, or stacked below in reduced motion) */}
       <div
         ref={bentoGridRef}
         aria-label="About Us and Marine Supply Showcase"
-        className="pointer-events-auto absolute inset-0 z-20 flex items-center justify-center px-3 sm:px-5 lg:px-6 pt-16 sm:pt-20 lg:pt-24 pb-3 sm:pb-6 lg:pb-8 opacity-0"
+        className={
+          isReducedMotion
+            ? 'pointer-events-auto relative z-20 flex items-center justify-center bg-sea-salt px-3 sm:px-5 lg:px-6 py-12 lg:py-16 opacity-100'
+            : 'pointer-events-auto absolute inset-0 z-20 flex items-center justify-center px-3 sm:px-5 lg:px-6 pt-16 sm:pt-20 lg:pt-24 pb-3 sm:pb-6 lg:pb-8 opacity-0'
+        }
       >
         <div className="w-[92vw] sm:w-[90vw] md:w-[88vw] lg:w-[84vw] xl:w-[78vw] max-w-5xl h-auto max-h-[calc(100dvh-5rem)] lg:h-[72vh] lg:max-h-[600px] lg:min-h-[420px] flex flex-col lg:flex-row gap-2.5 sm:gap-3.5 lg:gap-5 mt-1 sm:mt-3 lg:mt-6">
           {/* Tile 1: Landscape Visual Banner (< 1024px) / Left 60% Carousel (>= 1024px) */}

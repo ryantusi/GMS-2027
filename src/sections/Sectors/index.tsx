@@ -309,7 +309,7 @@ export function Sectors() {
     });
   }, []);
 
-  // Pause background sea video when off-screen or tab is hidden
+  // Pause background sea video when off-screen or tab is hidden; retry on first touch if deferred by iOS
   useEffect(() => {
     const section = sectionRef.current;
     const video = videoRef.current;
@@ -321,13 +321,24 @@ export function Sectors() {
 
     let inView = false;
 
+    const tryPlay = () => {
+      if (prefersReducedMotion || !inView || document.visibilityState !== 'visible') return;
+      const p = video.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          window.addEventListener('touchstart', tryPlay, { once: true, passive: true });
+          window.addEventListener('pointerdown', tryPlay, { once: true, passive: true });
+        });
+      }
+    };
+
     const syncPlayback = () => {
       if (prefersReducedMotion) {
         video.pause();
         return;
       }
       if (inView && document.visibilityState === 'visible') {
-        video.play().catch(() => {});
+        tryPlay();
       } else {
         video.pause();
       }
@@ -348,6 +359,8 @@ export function Sectors() {
     return () => {
       io.disconnect();
       document.removeEventListener('visibilitychange', syncPlayback);
+      window.removeEventListener('touchstart', tryPlay);
+      window.removeEventListener('pointerdown', tryPlay);
     };
   }, []);
 
@@ -443,6 +456,9 @@ export function Sectors() {
             if (daylightExitVeilRef.current) {
               gsap.set(daylightExitVeilRef.current, { opacity: 0 });
             }
+            cardRefs.current.forEach((card) => {
+              if (card) gsap.set(card, { opacity: 1, y: 0 });
+            });
             sectors.forEach((s, idx) => {
               const formatted = s.numericTarget.toLocaleString('en-US');
               const desktopSpan = countSpanRefs.current[idx];
@@ -693,12 +709,14 @@ export function Sectors() {
           <video
             ref={videoRef}
             src={videoSrc}
+            autoPlay
             muted
             loop
             playsInline
-            preload="metadata"
+            disablePictureInPicture
+            preload="auto"
             aria-hidden="true"
-            className={`h-full w-full object-cover transition-[object-position] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${videoPositionClass}`}
+            className={`bg-ambient-video h-full w-full object-cover transition-[object-position] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${videoPositionClass}`}
           />
         </div>
 
