@@ -18,6 +18,10 @@ gsap.registerPlugin(
   useGSAP
 );
 
+if (typeof window !== 'undefined') {
+  ScrollTrigger.config({ ignoreMobileResize: true });
+}
+
 export const MOTION = {
   easeOut: 'expo.out',
   easeInOut: 'power3.inOut',

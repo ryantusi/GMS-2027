@@ -243,7 +243,7 @@ export function Dialog({
         className={`relative z-10 flex flex-col bg-sea-salt text-deep-hull shadow-hull-lg border border-harbour-mist overflow-hidden w-full ${
           isDrawer
             ? 'max-h-[88dvh] rounded-t-[var(--radius-lg)] md:max-h-[92dvh] md:w-[480px] md:ml-auto md:mr-4 md:rounded-[var(--radius-lg)]'
-            : `max-h-[88dvh] rounded-t-[var(--radius-lg)] md:max-h-[88dvh] ${maxWidthClassName} md:rounded-[var(--radius-lg)] md:mx-6`
+            : `max-h-[90dvh] rounded-t-[var(--radius-lg)] md:max-h-[88dvh] ${maxWidthClassName} md:rounded-[var(--radius-lg)] md:mx-6`
         }`}
       >
         {/* Mobile bottom-sheet drag handle */}
@@ -263,13 +263,13 @@ export function Dialog({
               type="button"
               onClick={onClose}
               aria-label="Close dialog"
-              className="absolute top-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-deep-hull/15 bg-sea-salt/90 text-deep-hull/75 hover:border-deep-teal hover:text-deep-teal transition-colors backdrop-blur-sm"
+              className="absolute top-3.5 right-3.5 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-deep-hull/15 bg-sea-salt/90 text-deep-hull/75 hover:border-deep-teal hover:text-deep-teal transition-colors backdrop-blur-sm"
             >
               <X size={17} weight="regular" />
             </button>
           )
         ) : (
-          <div className="flex items-center justify-between border-b border-harbour-mist px-6 py-4">
+          <div className="flex items-center justify-between border-b border-harbour-mist px-5 sm:px-6 py-4">
             <h3 className="font-display text-xl font-medium text-deep-hull">
               {title}
             </h3>
@@ -277,7 +277,7 @@ export function Dialog({
               type="button"
               onClick={onClose}
               aria-label="Close dialog"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-deep-hull/15 text-deep-hull/75 hover:border-deep-teal hover:text-deep-teal transition-colors"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-deep-hull/15 text-deep-hull/75 hover:border-deep-teal hover:text-deep-teal transition-colors"
             >
               <X size={18} weight="regular" />
             </button>
@@ -287,7 +287,7 @@ export function Dialog({
         {/* Internally scrolling content area with data-lenis-prevent */}
         <div
           data-lenis-prevent
-          className="flex-1 overflow-y-auto overscroll-contain p-6"
+          className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
         >
           {children}
         </div>

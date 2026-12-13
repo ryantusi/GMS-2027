@@ -311,7 +311,7 @@ function WhyFlipTiltCard({
     <div
       ref={cardSlotRef}
       style={{ perspective: '1200px' }}
-      className={`why-card relative h-[195px] sm:h-[200px] lg:h-[210px] ${className}`}
+      className={`why-card relative h-[224px] sm:h-[228px] lg:h-[225px] ${className}`}
     >
       {/* Hover 3D Tilt Wrapper (no overflow-hidden so preserve-3d stays intact) */}
       <div
@@ -367,6 +367,14 @@ function WhyFlipTiltCard({
               className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-black/10"
             />
 
+            {/* Touch Discovery Cue (shown on coarse-pointer / hoverless devices) */}
+            <span
+              aria-hidden="true"
+              className="hidden [@media(hover:none)]:inline-flex items-center self-end absolute top-4 right-4 z-20 rounded-full border border-white/25 bg-black/45 px-2.5 py-1 font-sans text-[10px] font-medium uppercase tracking-[0.12em] text-sea-salt/85 backdrop-blur-sm"
+            >
+              Tap to flip
+            </span>
+
             {/* Bottom-Aligned White Icon & Card Title */}
             <div className="relative z-20 flex flex-col items-start gap-2.5">
               <span
@@ -402,7 +410,7 @@ function WhyFlipTiltCard({
             }`}
           >
             <p
-              className={`font-sans text-[13.5px] sm:text-[14px] lg:text-[14.5px] leading-relaxed ${
+              className={`font-sans text-[13px] sm:text-[13.5px] lg:text-[14.5px] leading-snug sm:leading-relaxed ${
                 isDarkVariant ? 'text-sea-salt/85' : 'text-deep-hull/80'
               }`}
             >
@@ -418,7 +426,7 @@ function WhyFlipTiltCard({
                   e.stopPropagation();
                   scrollToTarget(item.href);
                 }}
-                className={`group/btn inline-flex items-center gap-2 rounded-full px-4 py-2 font-sans text-xs font-semibold tracking-wide transition-all duration-200 whitespace-nowrap shrink-0 ${
+                className={`group/btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 font-sans text-xs font-semibold tracking-wide transition-all duration-200 whitespace-nowrap shrink-0 ${
                   isDarkVariant
                     ? 'bg-sea-salt text-deep-hull hover:bg-sonar-cyan hover:text-night-port shadow-sm'
                     : 'bg-deep-hull text-sea-salt hover:bg-signal-blue shadow-sm'

@@ -34,7 +34,7 @@ interface CertificateItem {
 
 const VISIBLE_OFFSETS = [-3, -2, -1, 0, 1, 2, 3];
 const ROW_SPACING_DESKTOP = 66;
-const ROW_SPACING_MOBILE = 48;
+const ROW_SPACING_MOBILE = 52;
 
 function wrapIndex(idx: number, length: number): number {
   return ((idx % length) + length) % length;
@@ -712,34 +712,36 @@ export function Memberships() {
           {/* Right Grid: "Accredited" Focal Runway + Endless Vertical Wheel Picker */}
           <div
             ref={stageRef}
-            className="lg:col-span-7 flex items-center justify-center lg:justify-end gap-2.5 sm:gap-4 xl:gap-5"
+            className="lg:col-span-7 flex flex-col sm:flex-row items-center justify-center lg:justify-end gap-3 sm:gap-4 xl:gap-5"
           >
-            {/* Runway Axis: "Accredited" + Hairlines + Maritime Emblem */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              <span className="runway-anchor font-display text-lg sm:text-2xl md:text-[26px] font-normal tracking-[-0.02em] text-deep-hull shrink-0">
+            {/* Runway Axis: "Accredited" + Hairlines & Maritime Anchor Separator */}
+            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 shrink-0">
+              <span className="runway-anchor font-display text-xl sm:text-2xl md:text-[26px] font-normal tracking-[-0.02em] text-deep-hull shrink-0">
                 {(sectionCopy as { runway_label?: string })?.runway_label ?? 'Accredited'}
               </span>
 
-              <span
-                aria-hidden="true"
-                className="runway-line h-px w-4 sm:w-7 md:w-10 lg:w-7 xl:w-10 bg-gradient-to-r from-deep-hull/20 via-deep-teal/50 to-deep-teal/75"
-              />
+              <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="runway-line h-px w-8 sm:w-7 md:w-10 lg:w-7 xl:w-10 bg-gradient-to-r from-transparent sm:from-deep-hull/20 via-deep-teal/55 to-deep-teal/75"
+                />
 
-              <span
-                aria-hidden="true"
-                className="runway-anchor flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border border-deep-teal/30 bg-sea-salt text-signal-blue shadow-[0_4px_14px_rgba(14,34,51,0.06)]"
-              >
-                <Anchor size={15} weight="duotone" />
-              </span>
+                <span
+                  aria-hidden="true"
+                  className="runway-anchor flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border border-deep-teal/30 bg-sea-salt text-signal-blue shadow-[0_4px_14px_rgba(14,34,51,0.06)]"
+                >
+                  <Anchor size={15} weight="duotone" />
+                </span>
 
-              <span
-                aria-hidden="true"
-                className="runway-line h-px w-4 sm:w-7 md:w-10 lg:w-7 xl:w-10 bg-gradient-to-r from-deep-teal/75 via-sonar-cyan/75 to-transparent"
-              />
+                <span
+                  aria-hidden="true"
+                  className="runway-line h-px w-8 sm:w-7 md:w-10 lg:w-7 xl:w-10 bg-gradient-to-r from-deep-teal/75 via-sonar-cyan/75 to-transparent"
+                />
+              </div>
             </div>
 
             {/* Endless Vertical Wheel Picker */}
-            <div className="wheel-stage w-[185px] sm:w-[250px] md:w-[270px] lg:w-[255px] xl:w-[280px] shrink-0">
+            <div className="wheel-stage w-full max-w-[290px] sm:max-w-none sm:w-[270px] md:w-[300px] lg:w-[265px] xl:w-[290px] shrink-0">
               <div
                 ref={wheelViewportRef}
                 data-lenis-prevent
@@ -832,9 +834,9 @@ export function Memberships() {
                             transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`,
                             opacity: isRowHovered ? Math.max(opacity, 0.96) : opacity,
                           }}
-                          className={`group absolute inset-x-1 sm:inset-x-2 flex items-center justify-start gap-2 sm:gap-3 py-2 text-left origin-left transition-[color,opacity] duration-300 will-change-transform whitespace-nowrap ${
+                          className={`group absolute inset-x-1 sm:inset-x-2 min-h-[44px] flex items-center justify-center sm:justify-start gap-2 sm:gap-3 py-2 text-center sm:text-left origin-center sm:origin-left transition-[color,opacity] duration-300 will-change-transform whitespace-nowrap ${
                             isFocal
-                              ? 'font-display text-[clamp(1.2rem,2.2vw,2.1rem)] font-medium text-deep-hull tracking-[-0.02em] leading-none'
+                              ? 'font-display text-[clamp(1.25rem,2.2vw,2.1rem)] font-medium text-deep-hull tracking-[-0.02em] leading-none'
                               : 'font-sans text-sm sm:text-base md:text-[18px] font-normal text-deep-hull/45 hover:text-deep-hull/85 leading-none'
                           }`}
                         >
@@ -957,20 +959,20 @@ export function Memberships() {
             </div>
 
             {/* 3. Centered Pagination Buttons at Bottom of Image */}
-            <div className="flex w-full max-w-[360px] items-center justify-center gap-3 sm:gap-4 border-t border-deep-hull/10 pt-4">
+            <div className="flex w-full max-w-[400px] flex-wrap sm:flex-nowrap items-center justify-center gap-2.5 sm:gap-4 border-t border-deep-hull/10 pt-4">
               <button
                 type="button"
                 onClick={() =>
                   setViewerIndex(wrapIndex(viewerIndex - 1, itemCount))
                 }
                 aria-label={viewerLabels?.prev_label ?? 'Previous certificate'}
-                className="inline-flex items-center gap-2 rounded-full border border-deep-hull/15 px-3.5 py-2 font-sans text-xs font-medium text-deep-hull transition-colors hover:border-signal-blue hover:text-signal-blue cursor-pointer"
+                className="inline-flex min-h-[44px] max-w-[140px] sm:max-w-none items-center gap-2 rounded-full border border-deep-hull/15 px-3.5 py-2 font-sans text-xs font-medium text-deep-hull transition-colors hover:border-signal-blue hover:text-signal-blue cursor-pointer"
               >
-                <ArrowLeft size={15} weight="bold" />
-                <span>{items[wrapIndex(viewerIndex - 1, itemCount)]?.name}</span>
+                <ArrowLeft size={15} weight="bold" className="shrink-0" />
+                <span className="truncate">{items[wrapIndex(viewerIndex - 1, itemCount)]?.name}</span>
               </button>
 
-              <span className="font-sans text-xs tabular-nums text-deep-hull/55 px-1">
+              <span className="font-sans text-xs tabular-nums text-deep-hull/55 px-1 shrink-0">
                 {viewerIndex + 1} / {itemCount}
               </span>
 
@@ -980,10 +982,10 @@ export function Memberships() {
                   setViewerIndex(wrapIndex(viewerIndex + 1, itemCount))
                 }
                 aria-label={viewerLabels?.next_label ?? 'Next certificate'}
-                className="inline-flex items-center gap-2 rounded-full border border-deep-hull/15 px-3.5 py-2 font-sans text-xs font-medium text-deep-hull transition-colors hover:border-signal-blue hover:text-signal-blue cursor-pointer"
+                className="inline-flex min-h-[44px] max-w-[140px] sm:max-w-none items-center gap-2 rounded-full border border-deep-hull/15 px-3.5 py-2 font-sans text-xs font-medium text-deep-hull transition-colors hover:border-signal-blue hover:text-signal-blue cursor-pointer"
               >
-                <span>{items[wrapIndex(viewerIndex + 1, itemCount)]?.name}</span>
-                <ArrowRight size={15} weight="bold" />
+                <span className="truncate">{items[wrapIndex(viewerIndex + 1, itemCount)]?.name}</span>
+                <ArrowRight size={15} weight="bold" className="shrink-0" />
               </button>
             </div>
 
@@ -1026,7 +1028,7 @@ export function Memberships() {
                     e.stopPropagation();
                     setIsZoomed(false);
                   }}
-                  className="fixed top-6 right-6 z-50 inline-flex items-center gap-2 rounded-full bg-sea-salt px-4 py-2 font-sans text-xs font-semibold text-deep-hull shadow-lg"
+                  className="fixed top-[max(1.25rem,env(safe-area-inset-top))] right-[max(1.25rem,env(safe-area-inset-right))] z-50 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-sea-salt px-4 py-2 font-sans text-xs font-semibold text-deep-hull shadow-lg cursor-pointer"
                 >
                   <MagnifyingGlassMinus size={16} weight="bold" />
                   <span>{viewerLabels?.zoom_close ?? 'Exit zoom'}</span>

@@ -65,7 +65,7 @@ export function scrollToLocations(): void {
     return;
   }
 
-  const offset = window.innerWidth >= 768 ? -72 : -64;
+  const offset = window.innerWidth >= 1024 ? -72 : -64;
   scrollToTarget('#network', { offset });
 }
 

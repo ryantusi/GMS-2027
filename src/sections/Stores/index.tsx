@@ -425,7 +425,7 @@ export function Stores() {
       data-section="stores"
       data-nav-theme="dark"
       aria-label={sectionCopy?.heading ?? 'What we supply'}
-      className="relative min-h-[100dvh] lg:h-[100dvh] w-full flex items-center bg-deep-hull text-sea-salt pt-20 pb-8 lg:pt-[72px] lg:pb-4 overflow-hidden"
+      className="relative min-h-[100dvh] w-full flex items-center bg-deep-hull text-sea-salt pt-20 pb-10 lg:pt-24 lg:pb-12 overflow-hidden"
       style={{
         background:
           'radial-gradient(120% 90% at 22% 50%, var(--deep-hull) 0%, var(--night-port) 100%)',
@@ -469,7 +469,7 @@ export function Stores() {
                   }
                 }
               }}
-              className="relative w-full aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:h-[min(66vh,540px)] xl:h-[min(68vh,580px)] overflow-hidden rounded-[var(--radius-panel)] border border-sea-salt/12 bg-night-port shadow-xl"
+              className="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:h-[min(64vh,520px)] xl:h-[min(68vh,580px)] overflow-hidden rounded-[var(--radius-panel)] border border-sea-salt/12 bg-night-port shadow-xl"
             >
               {/* Persistent GPU-composited image layers for silky cross-dissolve and zoom */}
               {stores.map((store, idx) => (
@@ -533,7 +533,7 @@ export function Stores() {
                     tabIndex={isActive ? 0 : -1}
                     onClick={() => selectStoreManually(idx)}
                     onKeyDown={(e) => handleTabKeyDown(e, idx, true)}
-                    className={`relative shrink-0 overflow-hidden rounded-full px-4 py-2 font-sans text-xs font-medium transition-colors ${
+                    className={`relative shrink-0 min-h-[44px] inline-flex items-center overflow-hidden rounded-full px-4 py-2 font-sans text-xs font-medium transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-sea-salt/14 text-sea-salt border border-sonar-cyan/60'
                         : 'bg-sea-salt/5 text-sea-salt/65 border border-sea-salt/10 hover:text-sea-salt'
@@ -621,7 +621,7 @@ export function Stores() {
                       data-cursor="view"
                       onClick={() => selectStoreManually(idx)}
                       onKeyDown={(e) => handleTabKeyDown(e, idx, false)}
-                      className={`group flex w-full items-center justify-between gap-4 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-sonar-cyan ${
+                      className={`group flex w-full min-h-[44px] items-center justify-between gap-4 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-sonar-cyan cursor-pointer ${
                         isActive
                           ? 'text-sea-salt'
                           : 'text-sea-salt/60 hover:text-sea-salt/90'

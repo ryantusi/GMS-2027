@@ -224,7 +224,7 @@ export function Hero() {
             const anchorRect = anchor.getBoundingClientRect();
             navSlot.style.transform = savedTransform;
 
-            const navHeight = navRect.height || (window.innerWidth >= 768 ? 40 : 36);
+            const navHeight = navRect.height || (window.innerWidth >= 1024 ? 44 : 44);
             const anchorHeight =
               anchorRect.height ||
               (window.innerWidth >= 1280
@@ -233,7 +233,7 @@ export function Hero() {
                 ? 110
                 : window.innerWidth >= 768
                 ? 96
-                : 72);
+                : 64);
 
             const scale = anchorHeight / navHeight;
             const x = anchorRect.left - navRect.left;
@@ -337,7 +337,7 @@ export function Hero() {
             scrollTrigger: {
               trigger: section,
               start: 'top top',
-              end: '+=660%',
+              end: () => (window.innerWidth >= 1024 ? '+=660%' : '+=390%'),
               pin: true,
               scrub: MOTION.scrub,
               invalidateOnRefresh: true,
@@ -679,41 +679,41 @@ export function Hero() {
       </div>
 
       {/* Layer 2: Primary Hero Content — Centered vertically in viewport, aligned on the left with balanced breathing room */}
-      <div className="relative z-10 flex h-full w-full max-w-7xl flex-col justify-center items-start pl-8 sm:pl-14 md:pl-20 lg:pl-24 xl:pl-32 pr-6 sm:pr-10 md:pr-12 lg:pr-16 text-left">
-        <div className="flex flex-col items-start text-left max-w-3xl">
+      <div className="relative z-10 flex h-full w-full max-w-7xl flex-col justify-center items-start px-5 sm:pl-14 md:pl-20 lg:pl-24 xl:pl-32 sm:pr-10 md:pr-12 lg:pr-16 pb-14 sm:pb-8 text-left">
+        <div className="flex flex-col items-start text-left max-w-3xl w-full">
           {/* Brand Logo Anchor: Defines slightly smaller starting size for the single traveling logo.
               The #navbar-logo-slot element begins here, and glides into the Navbar on scroll. */}
           <div
             id="hero-logo-anchor"
             ref={heroLogoAnchorRef}
             aria-hidden="true"
-            className="mb-5 sm:mb-6 h-16 sm:h-20 md:h-24 lg:h-28 xl:h-30 w-auto max-w-[260px] sm:max-w-[320px] md:max-w-[360px] lg:max-w-[400px] pointer-events-none select-none"
+            className="mb-3.5 sm:mb-6 h-14 sm:h-20 md:h-24 lg:h-28 xl:h-30 w-auto max-w-[240px] sm:max-w-[320px] md:max-w-[360px] lg:max-w-[400px] pointer-events-none select-none"
           />
 
           {/* Integrated Heading & Subheading Lockup (as in inspiration reference), left-aligned */}
           <div
             ref={titleLockupRef}
-            className="inline-flex flex-col items-start select-text text-left max-w-[94vw] sm:max-w-none"
+            className="inline-flex flex-col items-start select-text text-left max-w-full"
           >
             <h1 className="sr-only">Worldwide Ship Supplies & Services</h1>
 
             {/* Line 1: Worldwide */}
             <div
               aria-hidden="true"
-              className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-normal leading-[1.05] tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)]"
+              className="font-display text-[2.15rem] sm:text-5xl md:text-6xl lg:text-[4.25rem] font-normal leading-[1.05] tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)]"
             >
               Worldwide
             </div>
 
             {/* Line 2: Ship + Subheading nested right next to it */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-5 md:gap-6 my-1 sm:my-2">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-5 md:gap-6 my-1 sm:my-2">
               <span
                 aria-hidden="true"
-                className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-normal leading-[1.05] tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)] shrink-0"
+                className="font-display text-[2.15rem] sm:text-5xl md:text-6xl lg:text-[4.25rem] font-normal leading-[1.05] tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)] shrink-0"
               >
                 Ship
               </span>
-              <p className="max-w-[280px] sm:max-w-[340px] md:max-w-[380px] lg:max-w-[420px] font-sans text-xs sm:text-sm md:text-sm lg:text-[15px] font-normal leading-snug text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]">
+              <p className="max-w-[260px] sm:max-w-[340px] md:max-w-[380px] lg:max-w-[420px] font-sans text-xs sm:text-sm lg:text-[15px] font-normal leading-snug text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]">
                 {hero?.subtitle ??
                   'Determined to serve your vessels with Complete Ship Store requirements across every Major & Minor Ports, Globally.'}
               </p>
@@ -722,7 +722,7 @@ export function Hero() {
             {/* Line 3: Supplies & Services */}
             <div
               aria-hidden="true"
-              className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-normal leading-[1.05] tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)]"
+              className="font-display text-[2.15rem] sm:text-5xl md:text-6xl lg:text-[4.25rem] font-normal leading-[1.05] tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)]"
             >
               Supplies & Services
             </div>
@@ -731,14 +731,14 @@ export function Hero() {
           {/* Action Buttons Row: Explore Our Locations (Blue Gradient) & Contact Us */}
           <div
             ref={buttonsRowRef}
-            className="mt-6 sm:mt-8 flex flex-nowrap items-center justify-start gap-3 sm:gap-3.5"
+            className="mt-5 sm:mt-8 flex flex-wrap items-center justify-start gap-2.5 sm:gap-3.5"
           >
             {/* Button 1: Theme Blue Gradient Button */}
             <button
               id="hero-explore-btn"
               type="button"
               onClick={scrollToLocations}
-              className="group relative flex h-[42px] items-center gap-2 sm:gap-2.5 rounded-full px-4 sm:px-4.5 font-sans text-xs sm:text-[13px] font-bold tracking-wide transition-all duration-300 shadow-[0_4px_24px_rgba(11,94,142,0.45)] bg-gradient-to-r from-[#005268] via-[#0B5E8E] to-[#03C5EC] text-white border border-[#03C5EC]/60 hover:bg-none hover:bg-transparent hover:border-[#03C5EC] hover:shadow-[0_0_24px_rgba(3,197,236,0.6)] cursor-pointer shrink-0"
+              className="group relative flex min-h-[44px] h-11 items-center gap-2 sm:gap-2.5 rounded-full px-4 sm:px-5 font-sans text-xs sm:text-[13px] font-bold tracking-wide transition-all duration-300 shadow-[0_4px_24px_rgba(11,94,142,0.45)] bg-gradient-to-r from-[#005268] via-[#0B5E8E] to-[#03C5EC] text-white border border-[#03C5EC]/60 hover:bg-none hover:bg-transparent hover:border-[#03C5EC] hover:shadow-[0_0_24px_rgba(3,197,236,0.6)] cursor-pointer shrink-0"
             >
               <span>Explore Our Locations</span>
               <GlobeHemisphereWest
@@ -753,7 +753,7 @@ export function Hero() {
               type="button"
               onClick={() => useAppStore.getState().setActiveDialog('directory')}
               aria-haspopup="dialog"
-              className="group flex h-[42px] items-center gap-2 rounded-full px-4 sm:px-4.5 font-sans text-xs sm:text-[13px] font-semibold tracking-wide border border-white/40 bg-white/15 hover:bg-white/25 text-white backdrop-blur-md transition-all duration-300 shadow-md cursor-pointer shrink-0"
+              className="group flex min-h-[44px] h-11 items-center gap-2 rounded-full px-4 sm:px-5 font-sans text-xs sm:text-[13px] font-semibold tracking-wide border border-white/40 bg-white/15 hover:bg-white/25 text-white backdrop-blur-md transition-all duration-300 shadow-md cursor-pointer shrink-0"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-[#F3E5AB]">
                 <ChatCircleDots size={14} weight="duotone" />
@@ -766,7 +766,7 @@ export function Hero() {
           {pillItems.length > 0 && (
             <div
               ref={pillRef}
-              className="mt-4 sm:mt-5 inline-flex flex-nowrap items-center justify-start gap-1 sm:gap-1.5 rounded-2xl bg-white shadow-xl border border-white px-3.5 sm:px-4 py-2"
+              className="mt-3 sm:mt-5 inline-flex flex-wrap sm:flex-nowrap items-center justify-start gap-x-1.5 gap-y-1 sm:gap-1.5 max-w-full rounded-xl sm:rounded-2xl bg-white shadow-xl border border-white px-2.5 sm:px-4 py-1 sm:py-2"
             >
               {pillItems.map((item) => {
                 const showTextFallback = !item.logo || failedLogos[item.name];
@@ -775,14 +775,14 @@ export function Hero() {
                 const isIssa = lowerName.includes('issa');
                 const isProcureship = lowerName.includes('procureship');
                 const trimClass = isIssa
-                  ? '-mx-1.5 sm:-mx-2'
+                  ? '-mx-0.5 sm:-mx-2'
                   : isProcureship
                   ? '-mx-0.5'
                   : '';
                 return (
                   <span key={item.name} className={`inline-flex items-center shrink-0 ${trimClass}`}>
                     {showTextFallback ? (
-                      <span className="font-sans text-xs sm:text-sm font-semibold tracking-wide text-deep-hull whitespace-nowrap">
+                      <span className="font-sans text-[10px] sm:text-sm font-semibold tracking-wide text-deep-hull whitespace-nowrap">
                         {item.name}
                       </span>
                     ) : (
@@ -792,7 +792,7 @@ export function Hero() {
                         onError={() =>
                           setFailedLogos((prev) => ({ ...prev, [item.name]: true }))
                         }
-                        className={isShipServe ? "h-7 sm:h-8 md:h-9 w-auto object-contain filter drop-shadow-sm" : "h-9 sm:h-10 md:h-11 lg:h-12 w-auto object-contain filter drop-shadow-sm"}
+                        className={isShipServe ? "h-4 sm:h-8 md:h-9 w-auto object-contain filter drop-shadow-sm" : "h-[22px] sm:h-10 md:h-11 lg:h-12 w-auto object-contain filter drop-shadow-sm"}
                       />
                     )}
                   </span>
@@ -806,12 +806,12 @@ export function Hero() {
       {/* Center-Bottom Simplistic Scroll Indicator with Proper Line Animation */}
       <div
         ref={scrollCueRef}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 text-white/80 pointer-events-none select-none"
+        className="absolute bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 sm:gap-1.5 text-white/80 pointer-events-none select-none"
       >
         <span className="font-sans text-[10px] sm:text-[11px] font-semibold tracking-[0.24em] uppercase text-white/90">
           Scroll to Explore
         </span>
-        <div className="w-[1.5px] h-7 bg-white/20 overflow-hidden relative rounded-full">
+        <div className="w-[1.5px] h-5 sm:h-7 bg-white/20 overflow-hidden relative rounded-full">
           <div className="absolute inset-x-0 top-0 h-full bg-gradient-to-b from-transparent via-white to-transparent animate-[scrollLine_2s_cubic-bezier(0.77,0,0.175,1)_infinite]" />
         </div>
       </div>
@@ -820,14 +820,14 @@ export function Hero() {
       <div
         ref={bentoGridRef}
         aria-label="About Us and Marine Supply Showcase"
-        className="pointer-events-auto absolute inset-0 z-20 flex items-center justify-center p-3 sm:p-5 md:p-6 pt-16 sm:pt-20 md:pt-24 pb-6 sm:pb-8 opacity-0"
+        className="pointer-events-auto absolute inset-0 z-20 flex items-center justify-center px-3 sm:px-5 lg:px-6 pt-16 sm:pt-20 lg:pt-24 pb-3 sm:pb-6 lg:pb-8 opacity-0"
       >
-        <div className="w-[78vw] max-w-5xl h-[72vh] max-h-[600px] min-h-[420px] flex flex-row gap-3.5 sm:gap-4.5 md:gap-5 mt-4 sm:mt-6">
-          {/* Tile 1: Left Image Carousel (60% width, 100% height) */}
+        <div className="w-[92vw] sm:w-[90vw] md:w-[88vw] lg:w-[84vw] xl:w-[78vw] max-w-5xl h-auto max-h-[calc(100dvh-5rem)] lg:h-[72vh] lg:max-h-[600px] lg:min-h-[420px] flex flex-col lg:flex-row gap-2.5 sm:gap-3.5 lg:gap-5 mt-1 sm:mt-3 lg:mt-6">
+          {/* Tile 1: Landscape Visual Banner (< 1024px) / Left 60% Carousel (>= 1024px) */}
           <BentoTiltTile
             isImageTile
             maxTilt={3}
-            className="relative w-[60%] h-full rounded-2xl md:rounded-3xl overflow-hidden bg-white flex flex-col justify-end"
+            className="relative w-full h-[145px] sm:h-[210px] md:h-[260px] lg:w-[60%] lg:h-full shrink-0 rounded-2xl lg:rounded-3xl overflow-hidden bg-white flex flex-col justify-end"
           >
             {/* Image 1 (Base): Provisions & Ship Stores */}
             <img
@@ -861,39 +861,41 @@ export function Hero() {
             </div>
 
             {/* Subtle top gradient vignette */}
-            <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-slate-950/40 via-slate-950/10 to-transparent pointer-events-none" />
+            <div className="absolute inset-x-0 top-0 h-16 lg:h-20 bg-gradient-to-b from-slate-950/40 via-slate-950/10 to-transparent pointer-events-none" />
 
             {/* Image Tile Bottom Overlay Text */}
-            <div className="relative z-10 w-full p-4 sm:p-6 md:p-8 bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent pt-16 text-white">
-              <h3 className="font-display text-lg sm:text-2xl md:text-[28px] lg:text-[32px] font-medium tracking-tight leading-[1.2] text-white drop-shadow-md">
+            <div className="relative z-10 w-full p-3.5 sm:p-5 lg:p-8 bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent pt-10 lg:pt-16 text-white">
+              <h3 className="font-display text-base sm:text-xl md:text-2xl lg:text-[30px] xl:text-[32px] font-medium tracking-tight leading-[1.2] text-white drop-shadow-md">
                 One stop Ship Chandlers; At a Global level
               </h3>
             </div>
           </BentoTiltTile>
 
-          {/* Right Column (40% width, 100% height): 2 tiles stacked */}
-          <div className="w-[40%] h-full flex flex-col gap-3 sm:gap-4 md:gap-5">
-            {/* Tile 2 (Top, 50% height - Fixed): Section Title & Subtitle */}
+          {/* Bottom Grid / Right Column: 2 tiles (stacked on mobile, 2-col on tablet portrait, stacked 40% right col on desktop) */}
+          <div className="w-full lg:w-[40%] lg:h-full flex flex-col sm:grid sm:grid-cols-2 lg:flex lg:flex-col gap-2.5 sm:gap-3.5 lg:gap-5">
+            {/* Tile 2 (Title & Subtitle) */}
             <BentoTiltTile
               maxTilt={4.5}
-              className="relative flex-1 h-1/2 rounded-2xl md:rounded-3xl bg-white p-5 sm:p-6 md:p-7 flex flex-col justify-between border border-slate-100/90 overflow-hidden"
+              className="relative lg:flex-1 lg:h-1/2 rounded-2xl lg:rounded-3xl bg-white p-3.5 sm:p-5 lg:p-7 flex flex-col justify-between border border-slate-100/90 overflow-hidden"
             >
-              <div className="my-auto flex flex-col items-start justify-center">
+              <div className="my-auto flex flex-row sm:flex-col items-center sm:items-start justify-start sm:justify-center gap-3 sm:gap-0">
                 {/* Larger GMS Plain Icon from /logos/GMS-Icon.png */}
                 <img
                   src="/logos/GMS-Icon.png"
                   alt="GMS Icon"
-                  className="h-11 sm:h-12 md:h-14 w-auto object-contain mb-2.5 sm:mb-3 drop-shadow-sm select-none"
+                  className="h-9 sm:h-12 lg:h-14 w-auto object-contain sm:mb-3 drop-shadow-sm select-none shrink-0"
                 />
-                <h2 className="font-display text-2xl sm:text-3xl md:text-[36px] font-semibold text-deep-hull tracking-tight leading-none">
-                  About Us
-                </h2>
-                <p className="font-sans text-xs sm:text-sm md:text-[15px] text-slate-600 leading-relaxed font-normal mt-2 sm:mt-2.5">
-                  Your trusted Marine Supply Partner; Ensuring smooth sailing of your vessels
-                </p>
+                <div>
+                  <h2 className="font-display text-xl sm:text-2xl md:text-[28px] lg:text-[36px] font-semibold text-deep-hull tracking-tight leading-none">
+                    About Us
+                  </h2>
+                  <p className="font-sans text-xs sm:text-sm lg:text-[15px] text-slate-600 leading-snug sm:leading-relaxed font-normal mt-1 sm:mt-2.5">
+                    Your trusted Marine Supply Partner; Ensuring smooth sailing of your vessels
+                  </p>
+                </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2.5 border-t border-slate-100 w-full">
+              <div className="hidden sm:flex items-center justify-between pt-2.5 border-t border-slate-100 w-full">
                 <span className="font-mono text-[10px] sm:text-[11px] text-slate-400 uppercase tracking-wider">
                   Excellence in Port Procurement
                 </span>
@@ -901,13 +903,13 @@ export function Hero() {
               </div>
             </BentoTiltTile>
 
-            {/* Tile 3 (Bottom, 50% height - Dynamic / Scroll-Driven Content) */}
+            {/* Tile 3 (Dynamic / Scroll-Driven Content) */}
             <BentoTiltTile
               maxTilt={4.5}
-              className="relative flex-1 h-1/2 rounded-2xl md:rounded-3xl bg-white p-5 sm:p-6 md:p-7 flex flex-col justify-between border border-slate-100/90 overflow-hidden"
+              className="relative min-h-[195px] sm:min-h-[215px] lg:min-h-0 lg:flex-1 lg:h-1/2 rounded-2xl lg:rounded-3xl bg-white p-4 sm:p-5 lg:p-7 flex flex-col justify-between border border-slate-100/90 overflow-hidden"
             >
               {/* Header: Content title and 3-Segment Progress bar with active muted part number */}
-              <div className="flex items-end justify-between gap-3 border-b border-slate-100 pb-2.5 mb-2">
+              <div className="flex items-end justify-between gap-3 border-b border-slate-100 pb-2 sm:pb-2.5 mb-2">
                 <div className="relative h-5 overflow-hidden flex-1">
                   <div ref={stageTag1Ref} className="absolute inset-0 flex items-center font-mono text-[11px] sm:text-xs">
                     <span className="text-slate-600 uppercase tracking-wider font-semibold truncate">
@@ -957,25 +959,25 @@ export function Hero() {
                 </div>
               </div>
 
-              {/* Dynamic Paragraphs (User's exact texts, zero scrollbars) */}
+              {/* Dynamic Paragraphs (User's exact texts, zero clipping across breakpoints) */}
               <div className="relative flex-1 flex items-center my-auto overflow-hidden">
                 {/* Paragraph 1 */}
                 <div ref={contentPara1Ref} className="w-full">
-                  <p className="font-sans text-xs sm:text-sm md:text-[14.5px] lg:text-[15.5px] text-slate-700 leading-relaxed">
+                  <p className="font-sans text-[13px] sm:text-sm lg:text-[15.5px] text-slate-700 leading-relaxed">
                     We at Global Marine Supplies, are Complete Ship Store Suppliers (Ship Chandlers), dealing complete supplies for vessels calling any port, Globally.
                   </p>
                 </div>
 
                 {/* Paragraph 2 */}
                 <div ref={contentPara2Ref} className="w-full absolute inset-0 flex items-center opacity-0 pointer-events-none">
-                  <p className="font-sans text-xs sm:text-sm md:text-[14.5px] lg:text-[15.5px] text-slate-700 leading-relaxed">
+                  <p className="font-sans text-[12.5px] sm:text-[13.5px] lg:text-[15.5px] text-slate-700 leading-snug sm:leading-relaxed">
                     With our head office in the UAE, and warehouse branches at India, Egypt, Turkey, Singapore, Sri Lanka &amp; Bangladesh, Our group comprises a team of highly skilled and professional workforce, with more than 30+ years of experience in the maritime supply industry.
                   </p>
                 </div>
 
                 {/* Paragraph 3 */}
                 <div ref={contentPara3Ref} className="w-full absolute inset-0 flex items-center opacity-0 pointer-events-none">
-                  <p className="font-sans text-[11px] sm:text-xs md:text-[13px] lg:text-[14px] text-slate-700 leading-relaxed">
+                  <p className="font-sans text-[12px] sm:text-[12.5px] lg:text-[14px] text-slate-700 leading-snug sm:leading-relaxed">
                     Our scope covers the supply of A to Z, Complete Ship Supplies which includes Provisions, Technical, Engine, Deck, Cabin, Safety/Anti Piracy, Wire &amp; Mooring Ropes, Marine Chemicals &amp; Gases, LSA FFA, Bonded Stores, etc. We also undertake various ship services like Waste Disposal, Cash to Master, Motor Rewinding, Maintenance &amp; Repair, Delivery of Spares, etc.
                   </p>
                 </div>

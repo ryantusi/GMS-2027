@@ -874,7 +874,7 @@ export function Services() {
             const sRect = section.getBoundingClientRect();
             const tRect = titleWrapRef.current.getBoundingClientRect();
             const vh = sRect.height || window.innerHeight;
-            const navH = window.innerWidth >= 768 ? 72 : 64;
+            const navH = window.innerWidth >= 1024 ? 72 : 64;
             const localCenterY = tRect.top - sRect.top + tRect.height / 2;
             const visualCenterY = navH + (vh - navH) * 0.48;
             centerOffsetY = Math.max(0, visualCenterY - localCenterY);
@@ -949,7 +949,7 @@ export function Services() {
             scrollTrigger: {
               trigger: section,
               start: 'top top',
-              end: '+=350%',
+              end: () => (window.innerWidth >= 1024 ? '+=350%' : '+=215%'),
               pin: true,
               scrub: MOTION.scrub,
               invalidateOnRefresh: true,
@@ -1085,7 +1085,7 @@ export function Services() {
       data-section="services"
       data-nav-theme="light"
       aria-label={servicesCopy?.eyebrow ?? 'Marine Services'}
-      className="relative min-h-[100dvh] w-full overflow-hidden bg-sea-salt text-deep-hull flex flex-col justify-between pt-20 pb-8 md:pt-24 md:pb-12"
+      className="relative min-h-[100dvh] w-full overflow-hidden bg-sea-salt text-deep-hull flex flex-col justify-between pt-20 pb-6 md:pt-24 md:pb-10"
     >
 
       {/* Receding Dark Veil for clean Transition In from Stores */}
@@ -1132,8 +1132,8 @@ export function Services() {
             ref={boxesContainerRef}
             className="relative mx-auto w-full max-w-[1140px] flex flex-col"
           >
-            {/* Desktop Top Row: 5 aligned cards pulled close to upper hull */}
-            <div className="relative z-30 hidden md:grid grid-cols-5 gap-2.5 lg:gap-4 items-stretch w-full pointer-events-none md:-mb-[7.5%]">
+            {/* Desktop Top Row: 5 aligned cards pulled close to upper hull (>= 1024px) */}
+            <div className="relative z-30 hidden lg:grid grid-cols-5 gap-3 lg:gap-4 items-stretch w-full pointer-events-none lg:-mb-[7.5%]">
               {topRowServices.map((item, idx) => {
                 const IconComp = SERVICE_ICON_MAP[item.icon] ?? Wrench;
                 const isActive = activeServiceIdx === idx;
@@ -1195,14 +1195,14 @@ export function Services() {
               })}
             </div>
 
-            {/* Vessel Artwork Stage (3:1 native panoramic ratio on md+) */}
-            <div className="relative z-10 w-full aspect-[4/3] md:aspect-[3/1]">
+            {/* Vessel Artwork Stage (vertical non-clipping container on < md; 3:1 panoramic on md+) */}
+            <div className="relative z-10 w-full h-[clamp(240px,34dvh,330px)] sm:h-[clamp(270px,35dvh,350px)] md:h-auto md:aspect-[3/1] [container-type:size] md:[container-type:normal]">
               {/* Layer 1: Tanker Photograph Layer */}
               <div
                 ref={photoClipRef}
                 className="absolute inset-0 z-10 flex items-center justify-center overflow-hidden"
               >
-                <div className="h-full w-full md:rotate-0 -rotate-90 scale-[0.82] md:scale-100">
+                <div className="shrink-0 max-md:w-[92cqh] max-md:h-[92cqw] md:w-full md:h-full md:rotate-0 -rotate-90 flex items-center justify-center">
                   {photoImgValid ? (
                     <img
                       src={photoSrc}
@@ -1220,7 +1220,7 @@ export function Services() {
                 ref={blueprintClipRef}
                 className="absolute inset-0 z-10 flex items-center justify-center overflow-hidden"
               >
-                <div className="h-full w-full md:rotate-0 -rotate-90 scale-[0.82] md:scale-100">
+                <div className="shrink-0 max-md:w-[92cqh] max-md:h-[92cqw] md:w-full md:h-full md:rotate-0 -rotate-90 flex items-center justify-center">
                   {blueprintImgValid ? (
                     <img
                       src={blueprintSrc}
@@ -1248,8 +1248,8 @@ export function Services() {
               />
             </div>
 
-            {/* Desktop Bottom Row: 4 aligned cards pulled close to lower hull */}
-            <div className="relative z-30 hidden md:grid grid-cols-4 gap-3 lg:gap-5 items-stretch w-full max-w-[84%] mx-auto pointer-events-none md:-mt-[7.8%]">
+            {/* Desktop Bottom Row: 4 aligned cards pulled close to lower hull (>= 1024px) */}
+            <div className="relative z-30 hidden lg:grid grid-cols-4 gap-3 lg:gap-5 items-stretch w-full max-w-[84%] mx-auto pointer-events-none lg:-mt-[7.8%]">
               {bottomRowServices.map((item, offsetIdx) => {
                 const idx = offsetIdx + 5;
                 const IconComp = SERVICE_ICON_MAP[item.icon] ?? Wrench;
@@ -1313,9 +1313,10 @@ export function Services() {
             </div>
           </div>
 
-          {/* Mobile Service Cards Below Vertical Blueprint Drawing (< md) */}
-          <div className="mt-4 flex flex-col gap-2.5 md:hidden">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {/* Mobile & iPad Portrait Service Cards Below Vessel Drawing (< 1024px) */}
+          <div className="mt-3 sm:mt-4 flex flex-col gap-2.5 lg:hidden">
+            {/* Phone (< md): Compact toggleable grid fitting cleanly inside pinned viewport */}
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 sm:gap-2.5 md:hidden">
               {mobileVisibleServices.map((item, idx) => {
                 const IconComp = SERVICE_ICON_MAP[item.icon] ?? Wrench;
                 const isActive = activeServiceIdx === idx;
@@ -1327,7 +1328,66 @@ export function Services() {
                     onClick={() =>
                       setActiveServiceIdx((curr) => (curr === idx ? null : idx))
                     }
-                    className={`rounded-2xl border p-3.5 text-left backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 ${
+                    className={`min-h-[54px] rounded-2xl border p-2.5 sm:p-3.5 text-left backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 cursor-pointer ${
+                      isActive
+                        ? 'bg-sea-salt/60 border-sonar-cyan/80 ring-1 ring-sonar-cyan/35'
+                        : 'bg-sea-salt/45 border-white/75 ring-1 ring-deep-hull/8 hover:bg-sea-salt/60 hover:border-sonar-cyan/70'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <span
+                        className={`flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ease-out ${
+                          isActive
+                            ? 'bg-deep-hull text-sonar-cyan border-deep-hull shadow-sm'
+                            : 'bg-white/55 text-signal-blue border-deep-hull/12 group-hover:bg-deep-hull group-hover:text-sonar-cyan group-hover:border-deep-hull group-hover:shadow-sm'
+                        }`}
+                      >
+                        <IconComp
+                          size={19}
+                          weight="duotone"
+                          className="transition-colors duration-300"
+                        />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <span className="block font-sans text-[11px] sm:text-xs font-semibold text-deep-hull leading-snug">
+                          {item.name}
+                        </span>
+                        <span className="block font-sans text-[9.5px] sm:text-[10px] font-medium uppercase tracking-[0.06em] text-deep-teal/85 truncate">
+                          {item.zone}
+                        </span>
+                      </div>
+                    </div>
+                  </ServiceTiltCard>
+                );
+              })}
+            </div>
+
+            {serviceItems.length > 4 && (
+              <button
+                type="button"
+                onClick={() => setShowAllMobileServices((prev) => !prev)}
+                className="self-center min-h-[44px] inline-flex items-center px-4 md:hidden font-sans text-xs font-semibold uppercase tracking-[0.08em] text-signal-blue hover:text-deep-hull underline underline-offset-4 transition-colors cursor-pointer"
+              >
+                {showAllMobileServices
+                  ? 'Show fewer services'
+                  : `View all ${serviceItems.length} services`}
+              </button>
+            )}
+
+            {/* iPad Portrait (768px–1023px): Spacious 3-Column Glass Card Grid */}
+            <div className="hidden md:grid grid-cols-3 gap-3">
+              {serviceItems.map((item, idx) => {
+                const IconComp = SERVICE_ICON_MAP[item.icon] ?? Wrench;
+                const isActive = activeServiceIdx === idx;
+                return (
+                  <ServiceTiltCard
+                    key={item.name}
+                    isActive={isActive}
+                    maxTilt={5}
+                    onClick={() =>
+                      setActiveServiceIdx((curr) => (curr === idx ? null : idx))
+                    }
+                    className={`min-h-[60px] rounded-2xl border px-3.5 py-3 text-left backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 cursor-pointer ${
                       isActive
                         ? 'bg-sea-salt/60 border-sonar-cyan/80 ring-1 ring-sonar-cyan/35'
                         : 'bg-sea-salt/45 border-white/75 ring-1 ring-deep-hull/8 hover:bg-sea-salt/60 hover:border-sonar-cyan/70'
@@ -1342,7 +1402,7 @@ export function Services() {
                         }`}
                       >
                         <IconComp
-                          size={22}
+                          size={20}
                           weight="duotone"
                           className="transition-colors duration-300"
                         />
@@ -1360,18 +1420,6 @@ export function Services() {
                 );
               })}
             </div>
-
-            {serviceItems.length > 4 && (
-              <button
-                type="button"
-                onClick={() => setShowAllMobileServices((prev) => !prev)}
-                className="self-center mt-1.5 font-sans text-xs font-semibold uppercase tracking-[0.08em] text-signal-blue hover:text-deep-hull underline underline-offset-4 transition-colors"
-              >
-                {showAllMobileServices
-                  ? 'Show fewer services'
-                  : `View all ${serviceItems.length} services`}
-              </button>
-            )}
           </div>
         </div>
       </div>

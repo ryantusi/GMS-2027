@@ -601,7 +601,7 @@ export function Contact() {
       data-nav-theme="light"
       className="relative w-full overflow-x-clip bg-sea-mist text-deep-hull border-t border-deep-hull/10 lg:min-h-[100dvh] flex flex-col justify-between"
     >
-      <div className="flex-1 flex items-center pt-16 pb-3 lg:pt-[76px] lg:pb-3 px-6 md:px-12">
+      <div className="flex-1 flex items-center pt-16 pb-6 sm:pt-20 lg:pt-[76px] lg:pb-4 px-5 sm:px-6 md:px-10 lg:px-12">
         <div className="mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           {/* Left Column: Editorial Heading, Structured Contact Channels & Company Logo */}
           <div ref={leftColRef} className="lg:col-span-6 flex flex-col justify-between">
@@ -650,7 +650,7 @@ export function Contact() {
                       <span key={phone} className="inline-flex items-center gap-3">
                         <a
                           href={`tel:${phone.replace(/\s+/g, '')}`}
-                          className="font-sans text-[13.5px] tabular-nums text-deep-hull/80 transition-colors duration-300 ease-out hover:text-[#00A9CE]"
+                          className="inline-flex items-center py-1 font-sans text-[13.5px] tabular-nums text-deep-hull/80 transition-colors duration-300 ease-out hover:text-[#00A9CE]"
                         >
                           {phone}
                         </a>
@@ -683,7 +683,7 @@ export function Contact() {
                   <div className="mt-1">
                     <a
                       href={`tel:${internationalLine.replace(/\s+/g, '')}`}
-                      className="font-sans text-[13.5px] tabular-nums text-deep-hull/80 transition-colors duration-300 ease-out hover:text-[#00A9CE]"
+                      className="inline-flex items-center py-1 font-sans text-[13.5px] tabular-nums text-deep-hull/80 transition-colors duration-300 ease-out hover:text-[#00A9CE]"
                     >
                       {internationalLine}
                     </a>
@@ -708,7 +708,7 @@ export function Contact() {
                       <a
                         key={email}
                         href={`mailto:${email}`}
-                        className="w-fit font-sans text-[13.5px] text-deep-hull/80 transition-colors duration-300 ease-out hover:text-[#00A9CE]"
+                        className="inline-flex w-fit items-center py-1 font-sans text-[13.5px] text-deep-hull/80 transition-colors duration-300 ease-out hover:text-[#00A9CE]"
                       >
                         {email}
                       </a>
@@ -719,19 +719,19 @@ export function Contact() {
             </div>
             </div>
 
-            {/* Company Logo (Greyscale -> Color on Hover) & Membership Logos Row */}
-            <div className="mt-5 pt-4 border-t border-deep-hull/10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
+            {/* Company Logo & Membership Logos Row (full-color on mobile/tablet, centered on mobile) */}
+            <div className="mt-5 pt-4 border-t border-deep-hull/10 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-3 sm:gap-4">
               <img
                 src="/logos/logo-trans.png"
                 alt={siteData?.website_info?.company_name ?? 'Global Marine Supplies'}
-                className="h-11 sm:h-12 w-auto object-contain grayscale opacity-75 transition-all duration-500 ease-out hover:grayscale-0 hover:opacity-100 select-none shrink-0"
+                className="h-11 sm:h-12 w-auto object-contain grayscale-0 opacity-100 lg:grayscale lg:opacity-75 transition-all duration-500 ease-out lg:hover:grayscale-0 lg:hover:opacity-100 select-none shrink-0"
                 draggable={false}
               />
 
               {membershipLogos.length > 0 && (
                 <div
                   aria-label="Certifications and industry memberships"
-                  className="group/memberships ml-auto flex flex-wrap sm:flex-nowrap items-center justify-end gap-2 sm:gap-2.5 py-1"
+                  className="group/memberships ml-0 sm:ml-auto flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-end gap-2 sm:gap-2.5 py-1"
                 >
                   {membershipLogos.map((item) => {
                     const lower = item.name.toLowerCase();
@@ -749,7 +749,7 @@ export function Contact() {
                         draggable={false}
                         className={`${
                           isShipServe ? 'h-4 sm:h-5' : 'h-6 sm:h-7'
-                        } w-auto object-contain select-none grayscale opacity-75 transition-all duration-500 ease-out group-hover/memberships:grayscale-0 group-hover/memberships:opacity-100 ${trimClass}`}
+                        } w-auto object-contain select-none grayscale-0 opacity-100 lg:grayscale lg:opacity-75 transition-all duration-500 ease-out lg:group-hover/memberships:grayscale-0 lg:group-hover/memberships:opacity-100 ${trimClass}`}
                       />
                     );
                   })}
@@ -811,7 +811,7 @@ export function Contact() {
                       aria-describedby={
                         errors.email ? 'contact-email-error' : undefined
                       }
-                      className={`w-full rounded-[10px] border bg-sea-salt/70 px-3 py-2 font-sans text-[13.5px] text-deep-hull placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white ${
+                      className={`w-full min-h-[44px] rounded-[10px] border bg-sea-salt/70 px-3 py-2 font-sans text-base md:text-[13.5px] text-deep-hull placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white ${
                         errors.email
                           ? 'border-red-600'
                           : 'border-harbour-mist focus:border-signal-blue'
@@ -848,7 +848,7 @@ export function Contact() {
                       aria-describedby={
                         errors.subject ? 'contact-subject-error' : undefined
                       }
-                      className={`w-full rounded-[10px] border bg-sea-salt/70 px-3 py-2 font-sans text-[13.5px] text-deep-hull placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white ${
+                      className={`w-full min-h-[44px] rounded-[10px] border bg-sea-salt/70 px-3 py-2 font-sans text-base md:text-[13.5px] text-deep-hull placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white ${
                         errors.subject
                           ? 'border-red-600'
                           : 'border-harbour-mist focus:border-signal-blue'
@@ -887,7 +887,7 @@ export function Contact() {
                     aria-describedby={
                       errors.message ? 'contact-message-error' : undefined
                     }
-                    className={`flex-1 w-full min-h-[112px] rounded-[10px] border bg-sea-salt/70 px-3 py-2.5 font-sans text-[13.5px] text-deep-hull placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white resize-none ${
+                    className={`flex-1 w-full min-h-[112px] rounded-[10px] border bg-sea-salt/70 px-3 py-2.5 font-sans text-base md:text-[13.5px] text-deep-hull placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white resize-none ${
                       errors.message
                         ? 'border-red-600'
                         : 'border-harbour-mist focus:border-signal-blue'
@@ -918,10 +918,10 @@ export function Contact() {
                 />
 
                 {!hasAttachmentBox ? (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-dashed border-deep-hull/20 bg-sea-salt/60 px-3 py-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-dashed border-deep-hull/20 bg-sea-salt/60 px-3 py-1">
                     <label
                       htmlFor="contact-attachment"
-                      className="inline-flex items-center gap-1.5 font-sans text-[12px] font-medium text-signal-blue transition-colors duration-300 ease-out hover:text-[#00A9CE] cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 font-sans text-[12px] font-medium text-signal-blue transition-colors duration-300 ease-out hover:text-[#00A9CE] cursor-pointer"
                     >
                       <Paperclip size={14} weight="regular" />
                       <span>{fieldsCopy?.attachment_label}</span>
@@ -951,7 +951,7 @@ export function Contact() {
                         onClick={handleRemoveAttachment}
                         disabled={submitState === 'sending'}
                         aria-label={fieldsCopy?.attachment_remove_label}
-                        className="shrink-0 inline-flex items-center gap-1 rounded px-2 py-0.5 text-deep-hull/70 hover:text-red-700 disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap"
+                        className="shrink-0 inline-flex min-h-[40px] items-center gap-1 rounded px-2.5 py-1 text-deep-hull/70 hover:text-red-700 disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap"
                       >
                         <X size={13} />
                         <span>{fieldsCopy?.attachment_remove_label}</span>
@@ -1022,9 +1022,9 @@ export function Contact() {
                   style={{
                     transform: isPressed && !isSendDisabled ? 'scale(0.985)' : 'scale(1)',
                   }}
-                  className={`relative flex h-[42px] items-center justify-center overflow-hidden bg-deep-hull text-sea-salt font-sans text-[13.5px] font-medium shadow-hull transition-all duration-300 disabled:cursor-not-allowed ${
+                  className={`relative flex h-12 md:h-[44px] items-center justify-center overflow-hidden bg-deep-hull text-sea-salt font-sans text-[13.5px] font-medium shadow-hull transition-all duration-300 disabled:cursor-not-allowed ${
                     submitState === 'sending'
-                      ? 'w-[42px] rounded-full'
+                      ? 'w-12 md:w-[44px] rounded-full'
                       : attachmentStage === 'preparing'
                         ? 'w-full rounded-[10px] opacity-55'
                         : 'w-full rounded-[10px] hover:bg-signal-blue disabled:hover:bg-deep-hull'
@@ -1080,7 +1080,7 @@ export function Contact() {
                       <button
                         type="button"
                         onClick={handleResetEnquiry}
-                        className="font-medium text-signal-blue transition-colors duration-300 ease-out hover:text-[#00A9CE] underline underline-offset-4"
+                        className="inline-flex min-h-[44px] items-center font-medium text-signal-blue transition-colors duration-300 ease-out hover:text-[#00A9CE] underline underline-offset-4"
                       >
                         {submitCopy?.reset_label}
                       </button>

@@ -6,7 +6,8 @@ import {
   type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { gsap, useGSAP, MOTION } from '../../lib/scroll';
+import { CaretLeft, CaretRight } from '@phosphor-icons/react';
+import { gsap, ScrollTrigger, useGSAP, MOTION } from '../../lib/scroll';
 import { useAppStore } from '../../lib/store';
 import sectorsData from '../../content/sectors.json';
 
@@ -31,8 +32,11 @@ interface SectorTiltCardProps {
   item: SectorEntry;
   idx: number;
   isHovered: boolean;
+  isSelected: boolean;
   isDimmed: boolean;
+  isClickable: boolean;
   onHoverChange: (idx: number | null) => void;
+  onSelect: (idx: number) => void;
   cardRefs: MutableRefObject<(HTMLDivElement | null)[]>;
   countSpanRefs: MutableRefObject<(HTMLSpanElement | null)[]>;
   maxTilt?: number;
@@ -49,8 +53,11 @@ function SectorTiltCard({
   item,
   idx,
   isHovered,
+  isSelected,
   isDimmed,
+  isClickable,
   onHoverChange,
+  onSelect,
   cardRefs,
   countSpanRefs,
   maxTilt = 4.5,
@@ -147,20 +154,36 @@ function SectorTiltCard({
       <div
         ref={tiltRef}
         tabIndex={0}
-        role="group"
+        role={isClickable ? 'button' : 'group'}
+        aria-pressed={isClickable ? isSelected : undefined}
         aria-label={`${item.sector}: ${item.numericTarget.toLocaleString('en-US')}${item.suffix}`}
         data-cursor="sector"
         data-cursor-label={item.sector}
-        onMouseEnter={() => onHoverChange(idx)}
+        onPointerEnter={(e) => {
+          if (e.pointerType !== 'touch') onHoverChange(idx);
+        }}
         onFocus={() => onHoverChange(idx)}
         onBlur={handlePointerLeave}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
+        onClick={() => {
+          if (isClickable) onSelect(idx);
+        }}
+        onKeyDown={(e) => {
+          if (isClickable && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            onSelect(idx);
+          }
+        }}
         style={{ boxShadow: restShadow, transformStyle: 'preserve-3d' }}
         className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border p-4 backdrop-blur-[1.5px] transition-colors duration-300 outline-none will-change-transform focus-visible:ring-2 focus-visible:ring-sonar-cyan lg:p-5 ${
-          isHovered
-            ? 'border-sonar-cyan/65 bg-night-port/42'
-            : 'border-sea-salt/18 bg-night-port/26'
+          isClickable ? 'cursor-pointer ' : ''
+        }${
+          isSelected
+            ? 'border-sonar-cyan/80 bg-night-port/72'
+            : isHovered
+              ? 'border-sonar-cyan/65 bg-night-port/42'
+              : 'border-sea-salt/18 bg-night-port/26'
         }`}
       >
         {/* Dynamic Aqua Pointer Glare Overlay */}
@@ -229,9 +252,43 @@ export function Sectors() {
 
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [mobileActiveIdx, setMobileActiveIdx] = useState(0);
+  const [tabletActiveIdx, setTabletActiveIdx] = useState<number | null>(null);
+  const [desktopActiveIdx, setDesktopActiveIdx] = useState<number | null>(null);
+  const [viewportMode, setViewportMode] = useState<'mobile' | 'tablet' | 'desktop'>('desktop');
 
+  const activeDialog = useAppStore((s) => s.activeDialog);
   const sectionCopy = sectorsData?.section;
   const videoSrc = sectionCopy?.background_video ?? '/sectors/Sectors1.mp4';
+
+  // Detect mobile (< 768px), tablet/iPad (768px–1023px or touch tablet), vs desktop (>= 1024px mouse)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const coarseTouchMq = window.matchMedia('(hover: none) and (pointer: coarse)');
+    const updateViewportMode = () => {
+      const w = window.innerWidth;
+      if (w < 768) {
+        setViewportMode('mobile');
+      } else if (w < 1024 || coarseTouchMq.matches) {
+        setViewportMode('tablet');
+      } else {
+        setViewportMode('desktop');
+      }
+    };
+    updateViewportMode();
+    window.addEventListener('resize', updateViewportMode);
+    coarseTouchMq.addEventListener('change', updateViewportMode);
+    return () => {
+      window.removeEventListener('resize', updateViewportMode);
+      coarseTouchMq.removeEventListener('change', updateViewportMode);
+    };
+  }, []);
+
+  // Clear desktop zoom if switching away from desktop view
+  useEffect(() => {
+    if (viewportMode !== 'desktop') {
+      setDesktopActiveIdx(null);
+    }
+  }, [viewportMode]);
 
   const sectors: SectorEntry[] = useMemo(() => {
     const raw = sectorsData?.sectors_served ?? [];
@@ -294,13 +351,74 @@ export function Sectors() {
     };
   }, []);
 
-  // Track active card on mobile horizontal scroll snap
+  // Track active card on mobile horizontal scroll snap (by closest card center)
   const handleMobileScroll = () => {
     const track = mobileTrackRef.current;
     if (!track) return;
-    const idx = Math.round(track.scrollLeft / Math.max(1, track.clientWidth * 0.8));
-    setMobileActiveIdx(Math.max(0, Math.min(sectors.length - 1, idx)));
+    const trackCenter = track.scrollLeft + track.clientWidth / 2;
+    let closestIdx = 0;
+    let closestDist = Infinity;
+    for (let i = 0; i < track.children.length; i++) {
+      const child = track.children[i] as HTMLElement;
+      const childCenter = child.offsetLeft + child.clientWidth / 2;
+      const dist = Math.abs(childCenter - trackCenter);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = i;
+      }
+    }
+    setMobileActiveIdx(Math.max(0, Math.min(sectors.length - 1, closestIdx)));
   };
+
+  // Keyboard ArrowLeft / ArrowRight / Escape support for desktop ship focus view
+  useEffect(() => {
+    if (viewportMode !== 'desktop' || desktopActiveIdx === null || activeDialog !== null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDesktopActiveIdx(null);
+      } else if (e.key === 'ArrowRight') {
+        setDesktopActiveIdx((prev) =>
+          prev !== null && prev < sectors.length - 1 ? prev + 1 : prev
+        );
+      } else if (e.key === 'ArrowLeft') {
+        setDesktopActiveIdx((prev) => (prev !== null && prev > 0 ? prev - 1 : prev));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [viewportMode, desktopActiveIdx, activeDialog, sectors.length]);
+
+  // Horizontal video object-position strictly for mobile & tablet/iPad views (desktop stays centered)
+  const getSectorVideoPositionClass = (idx: number | null): string => {
+    if (idx === 0) return 'object-[0%_50%]';
+    if (idx === 3) return 'object-[100%_50%]';
+    return 'object-[50%_50%]';
+  };
+
+  const videoPositionClass =
+    viewportMode === 'mobile'
+      ? getSectorVideoPositionClass(mobileActiveIdx)
+      : viewportMode === 'tablet'
+        ? getSectorVideoPositionClass(tabletActiveIdx)
+        : 'object-[50%_50%]';
+
+  // Desktop zoom & pan transform targeting each vessel cleanly without exposing edges:
+  // Card 0 (Left) -> +34%, Card 1 (Left-Center) -> +10.2%, Card 2 (Right-Center) -> -15%, Card 3 (Right) -> -34%
+  const desktopVideoTransform = useMemo(() => {
+    if (viewportMode !== 'desktop' || desktopActiveIdx === null) {
+      return 'translate3d(0%, 0%, 0) scale(1)';
+    }
+    const txByIdx = ['34%', '10.2%', '-15%', '-34%'];
+    const tx = txByIdx[desktopActiveIdx] ?? '0%';
+    return `translate3d(${tx}, 3.4%, 0) scale(1.68)`;
+  }, [viewportMode, desktopActiveIdx]);
+
+  const showDesktopPrev =
+    viewportMode === 'desktop' && desktopActiveIdx !== null && desktopActiveIdx > 0;
+  const showDesktopNext =
+    viewportMode === 'desktop' &&
+    desktopActiveIdx !== null &&
+    desktopActiveIdx < sectors.length - 1;
 
   // GSAP Pinned 200% Scroll Choreography (entry/exit veils, optical drift, card count-up)
   useGSAP(
@@ -336,12 +454,59 @@ export function Sectors() {
           }
 
           const countProxies = sectors.map(() => ({ val: 0 }));
-          sectors.forEach((_, idx) => {
-            const desktopSpan = countSpanRefs.current[idx];
-            const mobileSpan = mobileCountSpanRefs.current[idx];
-            if (desktopSpan) desktopSpan.textContent = '0';
-            if (mobileSpan) mobileSpan.textContent = '0';
-          });
+          let countersStarted = false;
+          let counterTweens: gsap.core.Tween[] = [];
+
+          const setCounterTexts = (formattedValues?: string[]) => {
+            sectors.forEach((_, idx) => {
+              const valueStr = formattedValues ? formattedValues[idx] : '0';
+              const desktopSpan = countSpanRefs.current[idx];
+              const mobileSpan = mobileCountSpanRefs.current[idx];
+              if (desktopSpan) desktopSpan.textContent = valueStr;
+              if (mobileSpan) mobileSpan.textContent = valueStr;
+            });
+          };
+
+          const killCounterTweens = () => {
+            counterTweens.forEach((t) => t.kill());
+            counterTweens = [];
+          };
+
+          const startCounters = () => {
+            if (countersStarted) return;
+            countersStarted = true;
+            killCounterTweens();
+
+            counterTweens = sectors.map((s, idx) => {
+              const proxy = countProxies[idx];
+              proxy.val = 0;
+              return gsap.to(proxy, {
+                val: s.numericTarget,
+                duration: 2,
+                ease: 'power2.out',
+                overwrite: true,
+                onUpdate: () => {
+                  const formatted = Math.round(proxy.val).toLocaleString('en-US');
+                  const desktopSpan = countSpanRefs.current[idx];
+                  const mobileSpan = mobileCountSpanRefs.current[idx];
+                  if (desktopSpan) desktopSpan.textContent = formatted;
+                  if (mobileSpan) mobileSpan.textContent = formatted;
+                },
+              });
+            });
+          };
+
+          const resetCounters = () => {
+            if (!countersStarted) return;
+            countersStarted = false;
+            killCounterTweens();
+            countProxies.forEach((p) => {
+              p.val = 0;
+            });
+            setCounterTexts();
+          };
+
+          setCounterTexts();
 
           cardRefs.current.forEach((card) => {
             if (card) gsap.set(card, { opacity: 0, y: 24 });
@@ -349,16 +514,29 @@ export function Sectors() {
 
           const tl = gsap.timeline({
             defaults: { ease: 'none' },
+            onUpdate: () => {
+              if (window.innerWidth >= 768 && tl.progress() >= 0.505) {
+                startCounters();
+              }
+            },
             scrollTrigger: {
               trigger: section,
               start: 'top top',
-              end: '+=135%',
+              end: () => (window.innerWidth >= 1024 ? '+=135%' : '+=90%'),
               pin: true,
               scrub: MOTION.scrub,
               invalidateOnRefresh: true,
               onEnter: () => {
                 useAppStore.getState().setNavTheme('dark');
                 useAppStore.getState().setBottomTheme('dark');
+                if (window.innerWidth < 768) {
+                  startCounters();
+                }
+              },
+              onEnterBack: () => {
+                useAppStore.getState().setNavTheme('dark');
+                useAppStore.getState().setBottomTheme('dark');
+                startCounters();
               },
               onLeaveBack: () => {
                 useAppStore.getState().setNavTheme('light');
@@ -372,8 +550,31 @@ export function Sectors() {
                   useAppStore.getState().setNavTheme('light');
                   useAppStore.getState().setBottomTheme('light');
                 }
+
+                // Mobile carousel cards are already visible immediately when active
+                if (window.innerWidth < 768 && self.isActive) {
+                  startCounters();
+                }
               },
             },
+          });
+
+          // Mobile: start counters automatically as soon as entry veil clears (cards always visible);
+          // All views: reset counters only after scrolling completely back above #sectors
+          ScrollTrigger.create({
+            trigger: section,
+            start: 'top 48%',
+            onEnter: () => {
+              if (window.innerWidth < 768) {
+                startCounters();
+              }
+            },
+          });
+
+          ScrollTrigger.create({
+            trigger: section,
+            start: 'top 98%',
+            onLeaveBack: resetCounters,
           });
 
           // Quick edge crossfade from WhyUs into Sectors as it enters the viewport (zero blank white gap)
@@ -412,11 +613,10 @@ export function Sectors() {
             );
           }
 
-          // 4–55%: Lower-ocean frosted cards reveal left-to-right and numbers count up
-          sectors.forEach((s, idx) => {
+          // 4–51%: Lower-ocean frosted cards reveal left-to-right (counters trigger automatically once full)
+          sectors.forEach((_, idx) => {
             const startAt = 4 + idx * 11;
             const card = cardRefs.current[idx];
-            const proxy = countProxies[idx];
 
             if (card) {
               tl.to(
@@ -430,23 +630,6 @@ export function Sectors() {
                 startAt
               );
             }
-
-            tl.to(
-              proxy,
-              {
-                val: s.numericTarget,
-                duration: 16,
-                ease: 'power2.out',
-                onUpdate: () => {
-                  const formatted = Math.round(proxy.val).toLocaleString('en-US');
-                  const desktopSpan = countSpanRefs.current[idx];
-                  const mobileSpan = mobileCountSpanRefs.current[idx];
-                  if (desktopSpan) desktopSpan.textContent = formatted;
-                  if (mobileSpan) mobileSpan.textContent = formatted;
-                },
-              },
-              startAt
-            );
           });
 
           // 55–95%: Golden-hour ambient glow deepens subtly
@@ -476,6 +659,10 @@ export function Sectors() {
               }
             );
           }
+
+          return () => {
+            killCounterTweens();
+          };
         }
       );
     },
@@ -496,16 +683,24 @@ export function Sectors() {
         ref={videoWrapRef}
         className="pointer-events-none absolute inset-0 z-0 will-change-transform"
       >
-        <video
-          ref={videoRef}
-          src={videoSrc}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-hidden="true"
-          className="h-full w-full object-cover object-center"
-        />
+        <div
+          className="h-full w-full will-change-transform transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          style={{
+            transform: desktopVideoTransform,
+            transformOrigin: '50% 50%',
+          }}
+        >
+          <video
+            ref={videoRef}
+            src={videoSrc}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            className={`h-full w-full object-cover transition-[object-position] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${videoPositionClass}`}
+          />
+        </div>
 
         {/* Subtle Top Dark Atmospheric Scrim for Header Readability over Sunset Sky */}
         <div
@@ -550,26 +745,96 @@ export function Sectors() {
         </p>
       </header>
 
-      {/* DESKTOP 4-Column Dark Frosted Glass Cards Over Lower Ocean Band (md and up) */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 hidden md:block lg:bottom-8">
-        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-4 items-stretch gap-3.5 px-6 sm:px-8 md:px-10 lg:gap-5 lg:px-12">
-          {sectors.map((item, idx) => (
-            <SectorTiltCard
-              key={item.id}
-              item={item}
-              idx={idx}
-              isHovered={hoveredIdx === idx}
-              isDimmed={hoveredIdx !== null && hoveredIdx !== idx}
-              onHoverChange={setHoveredIdx}
-              cardRefs={cardRefs}
-              countSpanRefs={countSpanRefs}
-            />
-          ))}
+      {/* DESKTOP Round Frosted Glass Prev/Next Navigation Buttons */}
+      <div className="pointer-events-none absolute inset-x-0 top-[46%] z-20 hidden -translate-y-1/2 items-center justify-between px-6 lg:flex xl:px-10">
+        <button
+          type="button"
+          onClick={() =>
+            setDesktopActiveIdx((prev) => (prev !== null && prev > 0 ? prev - 1 : prev))
+          }
+          tabIndex={showDesktopPrev ? 0 : -1}
+          aria-hidden={!showDesktopPrev}
+          aria-label="Previous vessel sector"
+          style={{
+            boxShadow:
+              '0 14px 32px -12px rgba(4, 12, 20, 0.65), 0 4px 12px -4px rgba(4, 12, 20, 0.45)',
+          }}
+          className={`flex h-12 w-12 items-center justify-center rounded-full border border-sea-salt/18 bg-night-port/26 text-sea-salt backdrop-blur-[1.5px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-sonar-cyan/65 hover:bg-night-port/42 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sonar-cyan motion-reduce:transition-none ${
+            showDesktopPrev
+              ? 'pointer-events-auto scale-100 opacity-100 cursor-pointer'
+              : 'pointer-events-none scale-90 opacity-0'
+          }`}
+        >
+          <CaretLeft size={20} weight="regular" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            setDesktopActiveIdx((prev) =>
+              prev !== null && prev < sectors.length - 1 ? prev + 1 : prev
+            )
+          }
+          tabIndex={showDesktopNext ? 0 : -1}
+          aria-hidden={!showDesktopNext}
+          aria-label="Next vessel sector"
+          style={{
+            boxShadow:
+              '0 14px 32px -12px rgba(4, 12, 20, 0.65), 0 4px 12px -4px rgba(4, 12, 20, 0.45)',
+          }}
+          className={`flex h-12 w-12 items-center justify-center rounded-full border border-sea-salt/18 bg-night-port/26 text-sea-salt backdrop-blur-[1.5px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-sonar-cyan/65 hover:bg-night-port/42 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sonar-cyan motion-reduce:transition-none ${
+            showDesktopNext
+              ? 'pointer-events-auto scale-100 opacity-100 cursor-pointer'
+              : 'pointer-events-none scale-90 opacity-0'
+          }`}
+        >
+          <CaretRight size={20} weight="regular" />
+        </button>
+      </div>
+
+      {/* DESKTOP & IPAD PORTRAIT Dark Frosted Glass Cards Over Lower Ocean Band (2x2 on md, 4-col on lg+) */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 hidden md:block lg:bottom-8">
+        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-2 lg:grid-cols-4 items-stretch gap-3.5 px-6 sm:px-8 md:px-10 lg:gap-5 lg:px-12">
+          {sectors.map((item, idx) => {
+            const activeCardIdx =
+              viewportMode === 'desktop'
+                ? desktopActiveIdx
+                : viewportMode === 'tablet'
+                  ? tabletActiveIdx
+                  : null;
+            const isSelected = activeCardIdx === idx;
+            const isDimmed =
+              hoveredIdx !== null
+                ? hoveredIdx !== idx
+                : viewportMode === 'desktop' && desktopActiveIdx !== null && desktopActiveIdx !== idx;
+
+            return (
+              <SectorTiltCard
+                key={item.id}
+                item={item}
+                idx={idx}
+                isHovered={hoveredIdx === idx}
+                isSelected={isSelected}
+                isDimmed={isDimmed}
+                isClickable={viewportMode === 'desktop' || viewportMode === 'tablet'}
+                onHoverChange={setHoveredIdx}
+                onSelect={(selectedIdx) => {
+                  if (viewportMode === 'desktop') {
+                    setDesktopActiveIdx((prev) => (prev === selectedIdx ? null : selectedIdx));
+                  } else if (viewportMode === 'tablet') {
+                    setTabletActiveIdx(selectedIdx);
+                  }
+                }}
+                cardRefs={cardRefs}
+                countSpanRefs={countSpanRefs}
+              />
+            );
+          })}
         </div>
       </div>
 
       {/* MOBILE Horizontally Swipeable Dark Frosted Glass Cards Over Lower Ocean Band (< md) */}
-      <div className="absolute inset-x-0 bottom-5 z-20 md:hidden">
+      <div className="absolute inset-x-0 bottom-3 z-20 md:hidden">
         <div
           ref={mobileTrackRef}
           data-lenis-prevent
@@ -618,17 +883,38 @@ export function Sectors() {
           })}
         </div>
 
-        {/* Quiet Mobile Scroll Indicator Dots */}
-        <div className="mt-2 flex justify-center gap-1.5" aria-hidden="true">
+        {/* Accessible Tappable Mobile Carousel Dots (44px hitbox) */}
+        <div className="mt-1 flex justify-center gap-0.5" role="tablist" aria-label="Vessel sectors">
           {sectors.map((item, idx) => (
-            <span
+            <button
               key={item.id}
-              className={`h-1 rounded-full transition-all duration-300 ${
-                idx === mobileActiveIdx
-                  ? 'w-5 bg-sonar-cyan'
-                  : 'w-1.5 bg-sea-salt/30'
-              }`}
-            />
+              type="button"
+              role="tab"
+              aria-selected={idx === mobileActiveIdx}
+              aria-label={`View ${item.sector}`}
+              onClick={() => {
+                const track = mobileTrackRef.current;
+                if (!track) return;
+                const cardEl = track.children[idx] as HTMLElement | undefined;
+                if (cardEl) {
+                  track.scrollTo({
+                    left: Math.max(0, cardEl.offsetLeft - (track.clientWidth - cardEl.clientWidth) / 2),
+                    behavior: 'smooth',
+                  });
+                }
+                setMobileActiveIdx(idx);
+              }}
+              className="flex min-h-[44px] min-w-[40px] items-center justify-center cursor-pointer"
+            >
+              <span
+                aria-hidden="true"
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  idx === mobileActiveIdx
+                    ? 'w-5 bg-sonar-cyan'
+                    : 'w-2 bg-sea-salt/35'
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>

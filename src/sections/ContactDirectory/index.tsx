@@ -130,7 +130,7 @@ export function ContactDirectory() {
       {/* Context-Aware Floating Glassmorphism Contact Pill */}
       <div
         id="floating-contact-pill-wrap"
-        className={`fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40 transition-opacity duration-300 will-change-transform ${
+        className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] md:bottom-6 md:right-6 z-40 transition-opacity duration-300 will-change-transform ${
           isPillVisible
             ? 'opacity-100 pointer-events-auto'
             : 'opacity-0 pointer-events-none'
@@ -141,24 +141,27 @@ export function ContactDirectory() {
           type="button"
           onClick={() => setActiveDialog('directory')}
           aria-label={pillLabel}
+          title={pillLabel}
           aria-haspopup="dialog"
           aria-expanded={isOpen}
-          className={`group flex h-[42px] items-center gap-2.5 rounded-full px-4 sm:px-4.5 font-sans text-xs sm:text-[13px] font-semibold tracking-wide backdrop-blur-xl border transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-2 cursor-pointer ${
+          className={`group flex h-11 w-11 justify-center p-0 md:w-auto md:justify-start md:gap-2.5 md:px-4.5 items-center rounded-full font-sans text-[13px] font-semibold tracking-wide backdrop-blur-xl border transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-2 cursor-pointer ${
             isDark
               ? 'bg-white/20 hover:bg-white/30 border-white/40 text-white shadow-[0_8px_32px_rgba(0,0,0,0.35)] hover:border-sonar-cyan/70 hover:shadow-[0_8px_32px_rgba(3,197,236,0.3)] focus-visible:outline-sonar-cyan'
               : 'bg-deep-hull/90 hover:bg-signal-blue border-deep-hull/20 text-sea-salt shadow-[0_10px_28px_rgba(14,34,51,0.22)] hover:border-sonar-cyan/60 hover:shadow-[0_10px_30px_rgba(11,94,142,0.28)] focus-visible:outline-deep-teal'
           }`}
         >
           <span
-            className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors shadow-inner ${
+            className={`flex h-7 w-7 md:h-6 md:w-6 items-center justify-center rounded-full transition-colors shadow-inner ${
               isDark
                 ? 'bg-white/20 text-[#F3E5AB] group-hover:bg-sonar-cyan group-hover:text-night-port'
                 : 'bg-white/15 text-sonar-cyan group-hover:bg-sonar-cyan group-hover:text-night-port'
             }`}
           >
-            <ChatCircleDots size={16} weight="duotone" />
+            <ChatCircleDots size={17} weight="duotone" />
           </span>
-          <span className="whitespace-nowrap font-medium drop-shadow-sm">{pillLabel}</span>
+          <span className="hidden md:inline whitespace-nowrap font-medium drop-shadow-sm">
+            {pillLabel}
+          </span>
         </button>
       </div>
 
@@ -196,7 +199,7 @@ export function ContactDirectory() {
                 type="button"
                 onClick={handleClose}
                 aria-label="Close dialog"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-deep-hull/12 text-deep-hull/65 transition-colors duration-200 hover:border-deep-teal/55 hover:text-deep-teal cursor-pointer"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-deep-hull/12 text-deep-hull/65 transition-colors duration-200 hover:border-deep-teal/55 hover:text-deep-teal cursor-pointer"
               >
                 <X size={17} weight="regular" />
               </button>
@@ -231,7 +234,7 @@ export function ContactDirectory() {
                         type="button"
                         onClick={handleCopyAddress}
                         aria-label={`Copy ${headOffice.address}`}
-                        className={`mt-[3px] inline-flex shrink-0 items-center gap-1 rounded px-1 py-0.5 text-[11px] leading-none transition-opacity duration-150 cursor-pointer focus-visible:opacity-100 [@media(hover:none)]:opacity-60 ${
+                        className={`-mt-1 inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center gap-1 rounded px-1.5 py-1 text-[11px] leading-none transition-opacity duration-150 cursor-pointer focus-visible:opacity-100 [@media(hover:none)]:opacity-60 ${
                           addressCopied
                             ? 'opacity-100 text-[#00A9CE]'
                             : 'opacity-0 group-hover/copy:opacity-100 group-focus-within/copy:opacity-100 text-deep-hull/45 hover:text-[#00A9CE]'
@@ -333,7 +336,7 @@ export function ContactDirectory() {
                   href={dirCopy.whatsapp_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-deep-hull/15 bg-harbour-mist/20 px-4 py-2.5 min-h-[42px] font-sans text-[13px] font-medium text-deep-hull transition-colors duration-200 hover:border-signal-blue hover:bg-signal-blue hover:text-sea-salt"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-deep-hull/15 bg-harbour-mist/20 px-4 py-2.5 min-h-[44px] font-sans text-[13px] font-medium text-deep-hull transition-colors duration-200 hover:border-signal-blue hover:bg-signal-blue hover:text-sea-salt"
                 >
                   <WhatsappLogo size={16} weight="regular" />
                   <span>{dirCopy.whatsapp_label ?? 'WhatsApp us'}</span>
@@ -363,16 +366,16 @@ export function ContactDirectory() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search a country..."
                 aria-label="Search a country..."
-                className="w-full rounded-[10px] border border-deep-hull/12 bg-white/75 py-2.5 pl-10 pr-9 font-sans text-sm text-deep-hull placeholder:text-deep-hull/45 transition-colors duration-200 focus:border-[#00A9CE] focus:bg-white focus:outline-none"
+                className="w-full min-h-[44px] rounded-[10px] border border-deep-hull/12 bg-white/75 py-2.5 pl-10 pr-11 font-sans text-base md:text-sm text-deep-hull placeholder:text-deep-hull/45 transition-colors duration-200 focus:border-[#00A9CE] focus:bg-white focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-deep-hull/50 transition-colors duration-200 hover:text-[#00A9CE] cursor-pointer"
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center text-deep-hull/50 transition-colors duration-200 hover:text-[#00A9CE] cursor-pointer"
                 >
-                  <X size={14} weight="bold" />
+                  <X size={15} weight="bold" />
                 </button>
               )}
             </div>
@@ -389,7 +392,7 @@ export function ContactDirectory() {
                       type="button"
                       onClick={() => toggleContinent(group.continent)}
                       aria-expanded={isExpanded}
-                      className="flex w-full items-center justify-between px-2 py-3.5 text-left transition-colors duration-200 hover:bg-harbour-mist/25 cursor-pointer"
+                      className="flex w-full min-h-[48px] items-center justify-between px-2 py-3.5 text-left transition-colors duration-200 hover:bg-harbour-mist/25 cursor-pointer"
                     >
                       <span className="font-display text-base font-normal text-deep-hull">
                         {group.continent}
@@ -472,7 +475,7 @@ export function ContactDirectory() {
                                 <button
                                   type="button"
                                   onClick={() => handleShowOnGlobe(loc)}
-                                  className="inline-flex items-center gap-1.5 py-1 font-sans text-xs font-medium text-signal-blue transition-colors duration-200 hover:text-[#00A9CE] cursor-pointer"
+                                  className="inline-flex min-h-[44px] items-center gap-1.5 py-1 font-sans text-xs font-medium text-signal-blue transition-colors duration-200 hover:text-[#00A9CE] cursor-pointer"
                                 >
                                   <GlobeHemisphereWest size={14} weight="regular" />
                                   <span>

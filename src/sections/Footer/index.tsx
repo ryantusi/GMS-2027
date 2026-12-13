@@ -142,7 +142,7 @@ export function Footer() {
       <OceanWaveCanvas interactionRootRef={footerRef} />
 
       {/* Minimalist Foreground Content (pointer-events-none so hover ripples water everywhere) */}
-      <div className="pointer-events-none relative z-10 mx-auto w-full max-w-6xl px-6 md:px-12 pt-9 pb-8 md:pt-10 md:pb-9">
+      <div className="pointer-events-none relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-6 md:px-12 pt-9 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-[max(2.25rem,env(safe-area-inset-bottom))] md:pt-10 md:pb-9">
         <div className="flex flex-col sm:grid sm:grid-cols-[44px_1fr_44px] items-center gap-4 sm:gap-6">
           {/* Left: Minimalist Upward Arrow Back-to-Top Button */}
           <div className="flex items-center justify-center sm:justify-start">
@@ -151,7 +151,7 @@ export function Footer() {
               onClick={() => scrollToTarget(0)}
               aria-label={backToTopLabel}
               title={backToTopLabel}
-              className="pointer-events-auto group flex h-10 w-10 items-center justify-center rounded-full border border-sea-salt/25 bg-sea-salt/[0.08] text-sea-salt/90 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-sonar-cyan/75 hover:bg-sea-salt/[0.15] hover:text-white cursor-pointer"
+              className="pointer-events-auto group flex h-11 w-11 items-center justify-center rounded-full border border-sea-salt/25 bg-sea-salt/[0.08] text-sea-salt/90 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-sonar-cyan/75 hover:bg-sea-salt/[0.15] hover:text-white cursor-pointer"
             >
               <ArrowUp
                 size={16}
@@ -213,7 +213,7 @@ export function Footer() {
                 {/* Compact Bottom Studio Tooltip */}
                 <span
                   role="tooltip"
-                  className="pointer-events-none absolute left-1/2 top-full z-20 mt-1.5 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md border border-[#C46331]/45 bg-[#081420]/92 px-2.5 py-1 font-sans text-[10.5px] font-medium tracking-[0.03em] text-[#F6EAE0] opacity-0 backdrop-blur-md shadow-[0_10px_24px_-6px_rgba(4,12,20,0.75),0_0_14px_-4px_rgba(242,141,53,0.28)] transition-all duration-200 ease-out group-hover/tp:translate-y-0 group-hover/tp:opacity-100 group-focus-visible/tp:translate-y-0 group-focus-visible/tp:opacity-100"
+                  className="pointer-events-none absolute left-1/2 top-full z-20 mt-1.5 max-w-[90vw] -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md border border-[#C46331]/45 bg-[#081420]/92 px-2.5 py-1 font-sans text-[10.5px] font-medium tracking-[0.03em] text-[#F6EAE0] opacity-0 backdrop-blur-md shadow-[0_10px_24px_-6px_rgba(4,12,20,0.75),0_0_14px_-4px_rgba(242,141,53,0.28)] transition-all duration-200 ease-out group-hover/tp:translate-y-0 group-hover/tp:opacity-100 group-focus-visible/tp:translate-y-0 group-focus-visible/tp:opacity-100"
                 >
                   The Presence - A Signature Studio
                 </span>

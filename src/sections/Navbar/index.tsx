@@ -475,8 +475,25 @@ export function Navbar() {
     }, 120);
   };
 
+  useEffect(() => {
+    if (!isStoresDropdownOpen && !isServicesDropdownOpen) return;
+    const handleOutsidePointerDown = (e: PointerEvent) => {
+      if (
+        navContainerRef.current &&
+        !navContainerRef.current.contains(e.target as Node)
+      ) {
+        setIsStoresDropdownOpen(false);
+        setIsServicesDropdownOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handleOutsidePointerDown);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointerDown);
+    };
+  }, [isStoresDropdownOpen, isServicesDropdownOpen]);
+
   const handleNavClick = (sectionId: string) => {
-    const offset = window.innerWidth >= 768 ? -72 : -64;
+    const offset = window.innerWidth >= 1024 ? -72 : -64;
 
     const executeScroll = () => {
       if (sectionId === 'hero') {
@@ -537,7 +554,7 @@ export function Navbar() {
     setIsServicesDropdownOpen(false);
 
     const targetProgress =
-      window.innerWidth >= 768
+      window.innerWidth >= 1024
         ? Math.min(0.99, (80 + index * 2.1 + 2.0) / 100)
         : 0.99;
 
@@ -574,7 +591,8 @@ export function Navbar() {
     <>
       <header
         ref={headerRef}
-        className={`fixed top-0 inset-x-0 z-40 h-16 md:h-[72px] transition-colors duration-300 pointer-events-auto ${
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+        className={`fixed top-0 inset-x-0 z-40 h-[calc(4rem+env(safe-area-inset-top))] lg:h-[calc(72px+env(safe-area-inset-top))] transition-colors duration-300 pointer-events-auto ${
           isDark ? 'text-sea-salt' : 'text-deep-hull'
         }`}
       >
@@ -587,7 +605,7 @@ export function Navbar() {
           }`}
         />
 
-        <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center justify-between gap-8 px-6 md:px-10">
+        <div className="relative z-10 mx-auto flex h-16 lg:h-[72px] max-w-7xl items-center justify-between gap-3 sm:gap-5 lg:gap-6 xl:gap-8 px-4 sm:px-6 lg:px-8 xl:px-10">
           {/* Zone 1: Single Logo Element (returns cleanly to top Hero frame on click) */}
           <a
             id="navbar-logo-slot"
@@ -596,21 +614,21 @@ export function Navbar() {
               e.preventDefault();
               handleNavClick('hero');
             }}
-            className="flex items-center gap-3 shrink-0 pointer-events-auto will-change-transform z-50"
+            className="flex items-center gap-3 min-h-[44px] shrink-0 pointer-events-auto will-change-transform z-50"
           >
             <img
               src="/logos/logo-trans.png"
               alt={companyName}
               onLoad={() => ScrollTrigger.refresh()}
-              className="h-14 md:h-15 w-auto object-contain filter drop-shadow-sm"
+              className="h-11 sm:h-13 lg:h-14 xl:h-15 w-auto object-contain filter drop-shadow-sm"
             />
           </a>
 
-          {/* Zone 2: Section Links (Desktop) */}
+          {/* Zone 2: Section Links (Desktop / iPad Landscape >= 1024px) */}
           <nav
             ref={navContainerRef}
             aria-label="Primary"
-            className="relative hidden md:flex items-center gap-7 lg:gap-9 text-sm font-medium"
+            className="relative hidden lg:flex items-center gap-5 xl:gap-8 text-[13.5px] xl:text-sm font-medium"
           >
             {links.map((link) => {
               if (link.id === 'stores') {
@@ -642,9 +660,16 @@ export function Navbar() {
                       onFocus={openStoresDropdown}
                       onClick={(e) => {
                         e.preventDefault();
+                        const isTouchOnly =
+                          typeof window !== 'undefined' &&
+                          window.matchMedia('(hover: none)').matches;
+                        if (isTouchOnly && !isStoresDropdownOpen) {
+                          openStoresDropdown();
+                          return;
+                        }
                         handleNavClick(link.id);
                       }}
-                      className={`inline-flex items-center py-1.5 transition-colors duration-300 whitespace-nowrap shrink-0 drop-shadow-sm font-semibold tracking-wide ${
+                      className={`inline-flex items-center py-2 transition-colors duration-300 whitespace-nowrap shrink-0 drop-shadow-sm font-semibold tracking-wide ${
                         isDark
                           ? 'text-sea-salt/90 hover:text-sonar-cyan'
                           : 'text-deep-hull/85 hover:text-[#00A8CC]'
@@ -724,9 +749,16 @@ export function Navbar() {
                       onFocus={openServicesDropdown}
                       onClick={(e) => {
                         e.preventDefault();
+                        const isTouchOnly =
+                          typeof window !== 'undefined' &&
+                          window.matchMedia('(hover: none)').matches;
+                        if (isTouchOnly && !isServicesDropdownOpen) {
+                          openServicesDropdown();
+                          return;
+                        }
                         handleNavClick(link.id);
                       }}
-                      className={`inline-flex items-center py-1.5 transition-colors duration-300 whitespace-nowrap shrink-0 drop-shadow-sm font-semibold tracking-wide ${
+                      className={`inline-flex items-center py-2 transition-colors duration-300 whitespace-nowrap shrink-0 drop-shadow-sm font-semibold tracking-wide ${
                         isDark
                           ? 'text-sea-salt/90 hover:text-sonar-cyan'
                           : 'text-deep-hull/85 hover:text-[#00A8CC]'
@@ -809,20 +841,20 @@ export function Navbar() {
           </nav>
 
           {/* Zone 3: International Call + Globe Locations + Audio Toggle + Mobile Menu Button */}
-          <div className="flex items-center gap-2.5 md:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3 shrink-0">
             {/* Quick Action: International Line */}
             <a
               href="tel:+19459972408"
               data-nav-stagger
               aria-label="Call International Line: +1 945 9972408"
               title="Call International Line: +1 945 9972408"
-              className={`flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border transition-all duration-300 shadow-sm backdrop-blur-md shrink-0 ${
+              className={`flex h-9 w-9 sm:h-11 sm:w-11 lg:h-10 lg:w-10 items-center justify-center rounded-full border transition-all duration-300 shadow-sm backdrop-blur-md shrink-0 ${
                 isDark
                   ? 'border-white/20 bg-white/10 text-white hover:border-sonar-cyan hover:bg-sonar-cyan/25 hover:text-sonar-cyan'
                   : 'border-deep-hull/20 bg-deep-hull/8 text-deep-hull hover:border-sonar-cyan hover:bg-sonar-cyan/15 hover:text-[#00A8CC]'
               }`}
             >
-              <PhoneCall size={18} weight="bold" />
+              <PhoneCall size={18} weight="bold" className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
             </a>
 
             {/* Quick Action: Worldwide Locations */}
@@ -832,13 +864,13 @@ export function Navbar() {
               onClick={() => handleNavClick('network')}
               aria-label="Explore Worldwide Locations"
               title="Explore Worldwide Locations"
-              className={`flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border transition-all duration-300 shadow-sm backdrop-blur-md shrink-0 cursor-pointer ${
+              className={`flex h-9 w-9 sm:h-11 sm:w-11 lg:h-10 lg:w-10 items-center justify-center rounded-full border transition-all duration-300 shadow-sm backdrop-blur-md shrink-0 cursor-pointer ${
                 isDark
                   ? 'border-white/20 bg-white/10 text-white hover:border-sonar-cyan hover:bg-sonar-cyan/25 hover:text-sonar-cyan'
                   : 'border-deep-hull/20 bg-deep-hull/8 text-deep-hull hover:border-sonar-cyan hover:bg-sonar-cyan/15 hover:text-[#00A8CC]'
               }`}
             >
-              <GlobeHemisphereWest size={18} weight="bold" />
+              <GlobeHemisphereWest size={18} weight="bold" className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
             </button>
 
             {/* Audio Toggle */}
@@ -858,20 +890,20 @@ export function Navbar() {
                   : navConfig?.audio_label_off
               }
               aria-pressed={isAudioEnabled}
-              className={`flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border transition-all duration-300 shadow-sm backdrop-blur-md shrink-0 cursor-pointer ${
+              className={`flex h-9 w-9 sm:h-11 sm:w-11 lg:h-10 lg:w-10 items-center justify-center rounded-full border transition-all duration-300 shadow-sm backdrop-blur-md shrink-0 cursor-pointer ${
                 isDark
                   ? 'border-white/20 bg-white/10 text-white hover:border-sonar-cyan hover:bg-sonar-cyan/25 hover:text-sonar-cyan'
                   : 'border-deep-hull/20 bg-deep-hull/8 text-deep-hull hover:border-sonar-cyan hover:bg-sonar-cyan/15 hover:text-[#00A8CC]'
               }`}
             >
               {isAudioEnabled ? (
-                <SpeakerHigh size={18} weight="bold" />
+                <SpeakerHigh size={18} weight="bold" className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
               ) : (
-                <SpeakerSlash size={18} weight="bold" />
+                <SpeakerSlash size={18} weight="bold" className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
               )}
             </button>
 
-            {/* Mobile Menu Button */}
+            {/* Mobile & iPad Portrait Menu Button (< 1024px) */}
             <button
               ref={menuBtnRef}
               type="button"
@@ -883,16 +915,16 @@ export function Navbar() {
                   : navConfig?.menu_open_label
               }
               aria-expanded={isMobileMenuOpen}
-              className={`flex md:hidden h-9 w-9 items-center justify-center rounded-full border transition-all duration-300 shadow-sm backdrop-blur-md ${
+              className={`flex lg:hidden h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full border transition-all duration-300 shadow-sm backdrop-blur-md shrink-0 cursor-pointer ${
                 isDark
                   ? 'border-white/20 bg-white/10 text-white hover:border-sonar-cyan hover:bg-sonar-cyan/25 hover:text-sonar-cyan'
                   : 'border-deep-hull/20 bg-deep-hull/8 text-deep-hull hover:border-sonar-cyan hover:bg-sonar-cyan/15 hover:text-[#00A8CC]'
               }`}
             >
               {isMobileMenuOpen ? (
-                <X size={20} weight="bold" />
+                <X size={20} weight="bold" className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
               ) : (
-                <List size={20} weight="bold" />
+                <List size={20} weight="bold" className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
               )}
             </button>
           </div>
@@ -914,13 +946,13 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Full-Screen Sea Salt Overlay with MorphSVG Rising Wave */}
+      {/* Mobile & Tablet Portrait Full-Screen Sea Salt Overlay with MorphSVG Rising Wave (< 1024px) */}
       <div
         ref={mobileOverlayRef}
         role="dialog"
         aria-modal="true"
         aria-label={companyName}
-        className="fixed inset-0 z-50 md:hidden opacity-0 pointer-events-none"
+        className="fixed inset-0 z-50 lg:hidden opacity-0 pointer-events-none"
       >
         <svg
           viewBox="0 0 100 100"
@@ -933,22 +965,22 @@ export function Navbar() {
 
         <div
           ref={mobileContentRef}
-          className="relative z-10 flex h-full flex-col justify-between px-6 pt-5 pb-10 text-deep-hull"
+          className="relative z-10 flex h-full flex-col justify-between px-6 sm:px-10 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.75rem,env(safe-area-inset-bottom))] text-deep-hull"
         >
           {/* Mobile Menu Top Bar */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between shrink-0">
             <a
               href="#hero"
               onClick={(e) => {
                 e.preventDefault();
                 handleNavClick('hero');
               }}
-              className="flex items-center gap-3"
+              className="flex items-center gap-3 min-h-[44px]"
             >
               <img
                 src="/logos/logo-trans.png"
                 alt={companyName}
-                className="h-9 w-auto object-contain"
+                className="h-10 sm:h-11 w-auto object-contain"
               />
             </a>
 
@@ -963,7 +995,7 @@ export function Navbar() {
                     : navConfig?.audio_label_off
                 }
                 aria-pressed={isAudioEnabled}
-                className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border border-deep-hull/15 text-deep-hull"
+                className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border border-deep-hull/15 text-deep-hull cursor-pointer"
               >
                 {isAudioEnabled ? (
                   <SpeakerHigh size={18} weight="regular" />
@@ -976,15 +1008,15 @@ export function Navbar() {
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label={navConfig?.menu_close_label}
-                className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border border-deep-hull/15 text-deep-hull"
+                className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border border-deep-hull/15 text-deep-hull cursor-pointer"
               >
                 <X size={20} weight="regular" />
               </button>
             </div>
           </div>
 
-          {/* Mobile Menu Links in Gambetta */}
-          <nav aria-label="Mobile" className="flex flex-col gap-4 my-auto overflow-y-auto py-4">
+          {/* Mobile Menu Links in Marcellus */}
+          <nav aria-label="Mobile" className="flex flex-col gap-3 sm:gap-4 my-auto min-h-0 flex-1 justify-center overflow-y-auto no-scrollbar py-4">
             {links.map((link) => {
               if (link.id === 'stores') {
                 return (
@@ -996,7 +1028,7 @@ export function Navbar() {
                           e.preventDefault();
                           handleNavClick(link.id);
                         }}
-                        className="font-display text-4xl leading-tight text-deep-hull hover:text-[#00A8CC] transition-colors duration-300"
+                        className="font-display text-3xl sm:text-4xl leading-tight py-1 text-deep-hull hover:text-[#00A8CC] transition-colors duration-300"
                       >
                         {link.label}
                       </a>
@@ -1005,7 +1037,7 @@ export function Navbar() {
                         onClick={() => setIsMobileStoresExpanded((prev) => !prev)}
                         aria-expanded={isMobileStoresExpanded}
                         aria-label="Toggle store types"
-                        className="flex h-11 w-11 items-center justify-center rounded-lg text-deep-hull/70 hover:text-deep-hull transition-colors"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-deep-hull/70 hover:text-deep-hull transition-colors cursor-pointer"
                       >
                         <CaretDown
                           size={22}
@@ -1018,13 +1050,13 @@ export function Navbar() {
                     </div>
 
                     {isMobileStoresExpanded && (
-                      <div className="mt-2.5 mb-1 grid grid-cols-2 gap-x-4 gap-y-1.5 pl-1">
+                      <div className="mt-2 mb-1 grid grid-cols-2 gap-x-4 gap-y-1 pl-1">
                         {storeItems.map((store) => (
                           <button
                             key={store.id}
                             type="button"
                             onClick={() => handleStoreSelect(store.id)}
-                            className="py-1.5 text-left font-sans text-sm font-medium text-deep-hull/75 hover:text-[#008CAE] transition-colors truncate"
+                            className="min-h-[44px] flex items-center text-left font-sans text-sm font-medium text-deep-hull/75 hover:text-[#008CAE] transition-colors truncate cursor-pointer"
                           >
                             {store.name}
                           </button>
@@ -1045,7 +1077,7 @@ export function Navbar() {
                           e.preventDefault();
                           handleNavClick(link.id);
                         }}
-                        className="font-display text-4xl leading-tight text-deep-hull hover:text-[#00A8CC] transition-colors duration-300"
+                        className="font-display text-3xl sm:text-4xl leading-tight py-1 text-deep-hull hover:text-[#00A8CC] transition-colors duration-300"
                       >
                         {link.label}
                       </a>
@@ -1054,7 +1086,7 @@ export function Navbar() {
                         onClick={() => setIsMobileServicesExpanded((prev) => !prev)}
                         aria-expanded={isMobileServicesExpanded}
                         aria-label="Toggle service items"
-                        className="flex h-11 w-11 items-center justify-center rounded-lg text-deep-hull/70 hover:text-deep-hull transition-colors"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-deep-hull/70 hover:text-deep-hull transition-colors cursor-pointer"
                       >
                         <CaretDown
                           size={22}
@@ -1067,13 +1099,13 @@ export function Navbar() {
                     </div>
 
                     {isMobileServicesExpanded && (
-                      <div className="mt-2.5 mb-1 grid grid-cols-2 gap-x-3 gap-y-2 pl-1">
+                      <div className="mt-2 mb-1 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 pl-1">
                         {serviceItems.map((service) => (
                           <button
                             key={service.id}
                             type="button"
                             onClick={() => handleServiceSelect(service.name, service.index)}
-                            className="py-1 text-left font-sans text-[13px] font-medium leading-snug text-deep-hull/75 hover:text-[#008CAE] transition-colors"
+                            className="min-h-[44px] flex items-center text-left font-sans text-[13.5px] font-medium leading-snug text-deep-hull/75 hover:text-[#008CAE] transition-colors cursor-pointer"
                           >
                             {service.name}
                           </button>
@@ -1093,7 +1125,7 @@ export function Navbar() {
                     e.preventDefault();
                     handleNavClick(link.id);
                   }}
-                  className="font-display text-4xl leading-tight text-deep-hull hover:text-[#00A8CC] transition-colors duration-300"
+                  className="font-display text-3xl sm:text-4xl leading-tight py-1 text-deep-hull hover:text-[#00A8CC] transition-colors duration-300"
                 >
                   {link.label}
                 </a>
@@ -1102,11 +1134,11 @@ export function Navbar() {
           </nav>
 
           {/* Mobile Menu Bottom CTA */}
-          <div data-mobile-link className="pt-6 border-t border-deep-teal/20">
+          <div data-mobile-link className="pt-4 sm:pt-6 border-t border-deep-teal/20 shrink-0">
             <a
               href="#contact"
               onClick={handleRequestQuote}
-              className="flex w-full items-center justify-center rounded-[var(--radius-sm)] bg-signal-blue py-4 text-base font-medium text-sea-salt shadow-hull"
+              className="flex w-full min-h-[48px] items-center justify-center rounded-[var(--radius-sm)] bg-signal-blue py-3.5 text-base font-medium text-sea-salt shadow-hull"
             >
               {navConfig?.cta_label}
             </a>

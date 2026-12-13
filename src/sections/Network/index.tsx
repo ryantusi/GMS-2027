@@ -167,7 +167,7 @@ export function Network() {
             // Showcase Title: large centered headline over top, shrinking cleanly into docked right slot
             const tHeroScale = isDesktop
               ? Math.min(1.68, Math.max(1.26, (vw * 0.62) / Math.max(tRect.width, 1)))
-              : Math.min(1.36, Math.max(1.12, (vw * 0.84) / Math.max(tRect.width, 1)));
+              : Math.min(1.34, Math.max(0.92, (vw * 0.88) / Math.max(tRect.width, 1)));
             const tHeroX = vw / 2 - tCenterX;
             const tTargetTop = isDesktop ? Math.max(92, vh * 0.115) : Math.max(82, vh * 0.1);
             const tHeroY = tTargetTop + (tRect.height * tHeroScale) / 2 - tCenterY;
@@ -260,7 +260,7 @@ export function Network() {
             scrollTrigger: {
               trigger: section,
               start: 'top top',
-              end: '+=115%',
+              end: () => (window.innerWidth >= 1024 ? '+=115%' : '+=85%'),
               pin: true,
               scrub: MOTION.scrub,
               invalidateOnRefresh: true,
@@ -533,14 +533,14 @@ export function Network() {
       id="network"
       ref={sectionRef}
       data-nav-theme="light"
-      className="relative min-h-[100dvh] lg:h-[100dvh] w-full bg-sea-salt text-deep-hull pt-24 pb-10 lg:pt-28 lg:pb-12 px-6 md:px-12 flex items-center overflow-hidden"
+      className="relative min-h-[100dvh] w-full bg-sea-salt text-deep-hull pt-20 pb-10 lg:pt-24 lg:pb-12 px-5 sm:px-6 md:px-10 lg:px-12 flex items-center overflow-hidden"
     >
-      <div className="relative z-10 mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <div className="relative z-10 mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
         {/* Left 50%: Enlarged Dark 3D Globe aligned cleanly with Contact left column */}
         <div className="lg:col-span-6 relative flex flex-col items-center lg:items-start justify-center w-full">
           <div
             ref={globeStageRef}
-            className="relative z-20 w-[78vw] max-w-[340px] sm:max-w-[440px] lg:w-full lg:max-w-[min(552px,68dvh)] xl:max-w-[min(560px,70dvh)] lg:-ml-10 xl:-ml-12 aspect-square flex items-center justify-center will-change-transform"
+            className="relative z-20 w-[70vw] max-w-[285px] sm:max-w-[380px] md:max-w-[410px] lg:w-full lg:max-w-[min(540px,66dvh)] xl:max-w-[min(560px,70dvh)] lg:-ml-4 xl:-ml-12 aspect-square flex items-center justify-center will-change-transform"
           >
             <div ref={globeEntryRef} className="w-full h-full will-change-transform">
               {shouldMountGlobe ? (
@@ -563,9 +563,9 @@ export function Network() {
             </div>
           </div>
 
-          {/* Mobile Slide-Up Detail Card (shown once globe is docked and interactive) */}
+          {/* Mobile & iPad Portrait Inline Detail Card (shown once globe is docked and interactive) */}
           {selectedNode && isGlobeInteractive && (
-            <div className="md:hidden mt-4 w-full rounded-[var(--radius-md)] border border-deep-teal bg-sea-salt p-5 shadow-hull-lg">
+            <div className="lg:hidden mt-4 w-full rounded-[var(--radius-md)] border border-deep-teal bg-sea-salt p-5 shadow-hull-lg">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h4 className="font-display text-xl font-medium text-deep-hull">
@@ -580,27 +580,50 @@ export function Network() {
                   type="button"
                   onClick={() => setSelectedCountryId(null)}
                   aria-label={netCopy?.clear_selection_label}
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-deep-hull/15 text-deep-hull/70"
+                  className="flex h-11 w-11 -mt-1.5 -mr-1.5 items-center justify-center rounded-full border border-deep-hull/15 text-deep-hull/70 hover:text-deep-hull"
                 >
-                  <X size={15} />
+                  <X size={16} />
                 </button>
               </div>
 
               {selectedNode.type === 'office' ? (
                 <div className="mt-3 space-y-2 text-xs text-deep-hull/80">
                   {selectedNode.address && <p>{selectedNode.address}</p>}
-                  <div className="flex flex-wrap items-center gap-4 pt-1 tabular-nums font-medium text-signal-blue">
-                    <a href={`tel:${selectedNode.phone}`}>{selectedNode.phone}</a>
-                    <a href={`mailto:${selectedNode.email}`}>{selectedNode.email}</a>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 tabular-nums font-medium text-signal-blue">
+                    <a href={`tel:${selectedNode.phone}`} className="inline-flex items-center py-1.5">
+                      {selectedNode.phone}
+                    </a>
+                    <a href={`mailto:${selectedNode.email}`} className="inline-flex items-center py-1.5">
+                      {selectedNode.email}
+                    </a>
+                  </div>
+                  <div>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                        selectedNode.address ?? `${selectedNode.city}, ${selectedNode.country}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 py-1.5 font-medium text-deep-teal hover:underline"
+                    >
+                      <span>{netCopy?.directions_label ?? 'Get directions'}</span>
+                      <ArrowUpRight size={13} />
+                    </a>
                   </div>
                 </div>
               ) : (
                 selectedServingOffice && (
-                  <div className="mt-3 flex flex-wrap items-center gap-4 text-xs tabular-nums font-medium text-signal-blue">
-                    <a href={`tel:${selectedServingOffice.phone}`}>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums font-medium text-signal-blue">
+                    <a
+                      href={`tel:${selectedServingOffice.phone}`}
+                      className="inline-flex items-center py-1.5"
+                    >
                       {selectedServingOffice.phone}
                     </a>
-                    <a href={`mailto:${selectedServingOffice.email}`}>
+                    <a
+                      href={`mailto:${selectedServingOffice.email}`}
+                      className="inline-flex items-center py-1.5"
+                    >
                       {selectedServingOffice.email}
                     </a>
                   </div>
@@ -623,7 +646,7 @@ export function Network() {
 
           <h2
             ref={titleRef}
-            className="relative z-30 inline-block w-fit font-display text-[length:var(--text-xl)] md:text-[clamp(2rem,2.9vw,2.9rem)] font-normal leading-[1.08] tracking-tight text-deep-hull whitespace-nowrap will-change-transform"
+            className="relative z-10 lg:z-30 inline-block w-fit font-display text-[clamp(1.65rem,5vw,2.75rem)] lg:text-[clamp(2rem,2.9vw,2.9rem)] font-normal leading-[1.08] tracking-tight text-deep-hull whitespace-nowrap will-change-transform"
           >
             <span ref={titleEntryRef} className="inline-block will-change-transform">
               {netCopy?.title ?? 'Worldwide Locations'}
@@ -655,16 +678,16 @@ export function Network() {
                 onKeyDown={handleSearchKeyDown}
                 placeholder={netCopy?.search_placeholder}
                 aria-label={netCopy?.search_placeholder}
-                className="w-full rounded-[var(--radius-sm)] border border-deep-teal/30 bg-white/85 pl-11 pr-9 py-2.5 text-sm text-deep-hull placeholder:text-deep-hull/45 shadow-hull focus:border-signal-blue"
+                className="w-full min-h-[44px] rounded-[var(--radius-sm)] border border-deep-teal/30 bg-white/85 pl-11 pr-11 py-2.5 text-base lg:text-sm text-deep-hull placeholder:text-deep-hull/45 shadow-hull focus:border-signal-blue"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-deep-hull/50 hover:text-deep-hull"
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center text-deep-hull/50 hover:text-deep-hull"
                 >
-                  <X size={15} />
+                  <X size={16} />
                 </button>
               )}
             </div>
@@ -673,7 +696,7 @@ export function Network() {
             <div
               ref={listContainerRef}
               data-lenis-prevent
-              className="mt-3.5 max-h-[260px] lg:max-h-[340px] xl:max-h-[370px] overflow-y-auto overscroll-contain rounded-[var(--radius-md)] border border-deep-teal/20 bg-white/75 divide-y divide-harbour-mist shadow-hull"
+              className="mt-3.5 max-h-[280px] sm:max-h-[300px] lg:max-h-[330px] xl:max-h-[370px] overflow-y-auto overscroll-contain rounded-[var(--radius-md)] border border-deep-teal/20 bg-white/75 divide-y divide-harbour-mist shadow-hull"
             >
               {filteredGroups.length === 0 ? (
                 <div className="p-6 text-center text-sm text-deep-hull/65">
@@ -691,7 +714,7 @@ export function Network() {
                         type="button"
                         onClick={() => toggleContinent(group.continent)}
                         aria-expanded={isExpanded}
-                        className="flex w-full items-center justify-between px-5 py-3 text-left hover:bg-harbour-mist/35 transition-colors"
+                        className="flex w-full min-h-[48px] items-center justify-between px-5 py-3 text-left hover:bg-harbour-mist/35 transition-colors"
                       >
                         <div className="flex items-center gap-3">
                           <CaretDown
@@ -738,7 +761,7 @@ export function Network() {
                                     )
                                   }
                                   aria-expanded={isSelected}
-                                  className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
+                                  className="flex w-full min-h-[44px] items-center justify-between gap-3 px-3 py-2.5 text-left"
                                 >
                                   <div className="flex items-center gap-2.5 min-w-0">
                                     <ReactCountryFlag
@@ -778,13 +801,13 @@ export function Network() {
                                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 tabular-nums font-medium text-signal-blue">
                                           <a
                                             href={`tel:${loc.phone}`}
-                                            className="hover:underline"
+                                            className="inline-flex items-center py-1 hover:underline"
                                           >
                                             {loc.phone}
                                           </a>
                                           <a
                                             href={`mailto:${loc.email}`}
-                                            className="hover:underline"
+                                            className="inline-flex items-center py-1 hover:underline"
                                           >
                                             {loc.email}
                                           </a>
@@ -796,7 +819,7 @@ export function Network() {
                                             )}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1 font-medium text-deep-teal hover:underline"
+                                            className="inline-flex items-center gap-1 py-1 font-medium text-deep-teal hover:underline"
                                           >
                                             <span>{netCopy?.directions_label}</span>
                                             <ArrowUpRight size={13} />
@@ -808,13 +831,13 @@ export function Network() {
                                         <div className="flex flex-wrap gap-x-3 gap-y-1 tabular-nums font-medium text-signal-blue">
                                           <a
                                             href={`tel:${servingOffice.phone}`}
-                                            className="hover:underline"
+                                            className="inline-flex items-center py-1 hover:underline"
                                           >
                                             {servingOffice.phone}
                                           </a>
                                           <a
                                             href={`mailto:${servingOffice.email}`}
-                                            className="hover:underline"
+                                            className="inline-flex items-center py-1 hover:underline"
                                           >
                                             {servingOffice.email}
                                           </a>

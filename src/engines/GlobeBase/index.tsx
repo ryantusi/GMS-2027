@@ -254,7 +254,7 @@ export function GlobeBase({
 
     const updateSize = () => {
       const layoutWidth = el.clientWidth || el.getBoundingClientRect().width;
-      const size = Math.max(260, Math.min(layoutWidth, 760));
+      const size = Math.max(220, Math.min(layoutWidth, 760));
       setDimensions({ width: size, height: size });
     };
 
@@ -605,14 +605,21 @@ export function GlobeBase({
         '0 0 0 2px rgba(229, 181, 59, 0.34), 0 1.5px 4px rgba(8, 20, 32, 0.45)';
     }
 
-    const canShowTooltips = typeof window !== 'undefined' && window.innerWidth >= 768;
+    const canShowTooltips = typeof window !== 'undefined' && window.innerWidth >= 1024;
 
     // Hover Preview Tooltip (desktop pinned beside pointer)
     const shouldShowPreview = isInter && isHovered && canShowTooltips;
     if (shouldShowPreview && !entry.previewEl) {
       const preview = document.createElement('div');
       preview.style.position = 'absolute';
-      preview.style.left = '18px';
+      const wrapperRect = wrapper.getBoundingClientRect();
+      if (wrapperRect.left > window.innerWidth - 200) {
+        preview.style.left = 'auto';
+        preview.style.right = '18px';
+      } else {
+        preview.style.left = '18px';
+        preview.style.right = 'auto';
+      }
       preview.style.top = '50%';
       preview.style.transform = 'translateY(-50%)';
       preview.style.backgroundColor = 'rgba(245, 249, 251, 0.96)';
@@ -645,10 +652,17 @@ export function GlobeBase({
       const detail = document.createElement('div');
       detail.setAttribute('data-globe-detail', 'true');
       detail.style.position = 'absolute';
-      detail.style.left = '20px';
+      const wrapperRect = wrapper.getBoundingClientRect();
+      if (wrapperRect.left > window.innerWidth - 320) {
+        detail.style.left = 'auto';
+        detail.style.right = '20px';
+      } else {
+        detail.style.left = '20px';
+        detail.style.right = 'auto';
+      }
       detail.style.top = '50%';
       detail.style.transform = 'translateY(-50%)';
-      detail.style.width = '276px';
+      detail.style.width = 'min(276px, calc(100vw - 32px))';
       detail.style.backgroundColor = 'var(--sea-salt)';
       detail.style.color = 'var(--deep-hull)';
       detail.style.border = '1px solid var(--deep-teal)';
@@ -681,10 +695,16 @@ export function GlobeBase({
       closeBtn.type = 'button';
       closeBtn.textContent = '×';
       closeBtn.setAttribute('aria-label', copy?.clear_selection_label ?? 'Close');
-      closeBtn.style.fontSize = '16px';
+      closeBtn.style.fontSize = '17px';
       closeBtn.style.lineHeight = '1';
-      closeBtn.style.padding = '2px 6px';
-      closeBtn.style.borderRadius = '6px';
+      closeBtn.style.minWidth = '40px';
+      closeBtn.style.minHeight = '40px';
+      closeBtn.style.display = 'inline-flex';
+      closeBtn.style.alignItems = 'center';
+      closeBtn.style.justifyContent = 'center';
+      closeBtn.style.margin = '-8px -8px 0 0';
+      closeBtn.style.borderRadius = '8px';
+      closeBtn.style.cursor = 'pointer';
       closeBtn.style.color = 'rgba(14, 34, 51, 0.65)';
       closeBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
@@ -806,6 +826,10 @@ export function GlobeBase({
       const wrapper = document.createElement('div');
       wrapper.setAttribute('data-globe-marker', 'true');
       wrapper.style.position = 'relative';
+      wrapper.style.padding =
+        typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+          ? '10px'
+          : '4px';
       wrapper.style.pointerEvents = interactiveRef.current ? 'auto' : 'none';
 
       // Compute initial visibility immediately so newly created pins never flash on back hemisphere
