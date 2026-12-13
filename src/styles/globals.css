@@ -3,6 +3,7 @@
 
 @theme {
   --color-sea-salt: var(--sea-salt);
+  --color-sea-mist: var(--sea-mist);
   --color-harbour-mist: var(--harbour-mist);
   --color-signal-blue: var(--signal-blue);
   --color-deep-hull: var(--deep-hull);
@@ -63,6 +64,28 @@
     html.has-custom-cursor textarea,
     html.has-custom-cursor [contenteditable="true"] {
       cursor: text;
+    }
+
+    /* Native open/closed hand on interactive globe & pointing finger on globe pins */
+    html.has-custom-cursor [data-globe-surface="grab"],
+    html.has-custom-cursor [data-globe-surface="grab"] canvas {
+      cursor: grab;
+    }
+
+    html.has-custom-cursor [data-globe-detail] {
+      cursor: default;
+    }
+
+    html.has-custom-cursor [data-globe-marker],
+    html.has-custom-cursor [data-globe-marker] button,
+    html.has-custom-cursor [data-globe-detail] a,
+    html.has-custom-cursor [data-globe-detail] button {
+      cursor: pointer;
+    }
+
+    html.has-custom-cursor [data-globe-surface="grabbing"],
+    html.has-custom-cursor [data-globe-surface="grabbing"] * {
+      cursor: grabbing !important;
     }
   }
 

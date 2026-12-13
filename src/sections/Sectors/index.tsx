@@ -637,7 +637,7 @@ export function Sectors() {
       <div
         ref={whiteEntryVeilRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-30 bg-sea-salt opacity-0"
+        className="pointer-events-none absolute inset-0 z-30 bg-sea-mist opacity-0"
       />
 
       {/* Soft Exit Veil as Sectors Unpins into Network */}

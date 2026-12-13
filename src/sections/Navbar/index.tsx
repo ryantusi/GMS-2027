@@ -845,8 +845,14 @@ export function Navbar() {
             <button
               type="button"
               data-nav-stagger
+              data-audio-toggle="true"
               onClick={toggleAudio}
               aria-label={
+                isAudioEnabled
+                  ? navConfig?.audio_label_on
+                  : navConfig?.audio_label_off
+              }
+              title={
                 isAudioEnabled
                   ? navConfig?.audio_label_on
                   : navConfig?.audio_label_off
@@ -949,6 +955,7 @@ export function Navbar() {
             <div className="flex items-center gap-3">
               <button
                 type="button"
+                data-audio-toggle="true"
                 onClick={toggleAudio}
                 aria-label={
                   isAudioEnabled

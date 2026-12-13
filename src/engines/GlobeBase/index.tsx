@@ -180,6 +180,7 @@ export function GlobeBase({
   const [dimensions, setDimensions] = useState({ width: 540, height: 540 });
   const [countriesGeo, setCountriesGeo] = useState<GeoFeature[]>([]);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [isGrabbing, setIsGrabbing] = useState(false);
   const [isInView, setIsInView] = useState(true);
 
   const netCopy = siteData?.network_section;
@@ -338,6 +339,7 @@ export function GlobeBase({
   useEffect(() => {
     if (!interactive) {
       setHoveredId(null);
+      setIsGrabbing(false);
     }
     const globe = globeRef.current;
     if (!globe) return;
@@ -356,6 +358,20 @@ export function GlobeBase({
       }
     }
   }, [interactive, reduceMotion]);
+
+  // Release closed-hand grab state cleanly even if pointer leaves canvas before mouseup
+  useEffect(() => {
+    if (!isGrabbing) return;
+    const releaseGrab = () => setIsGrabbing(false);
+    window.addEventListener('pointerup', releaseGrab);
+    window.addEventListener('pointercancel', releaseGrab);
+    window.addEventListener('blur', releaseGrab);
+    return () => {
+      window.removeEventListener('pointerup', releaseGrab);
+      window.removeEventListener('pointercancel', releaseGrab);
+      window.removeEventListener('blur', releaseGrab);
+    };
+  }, [isGrabbing]);
 
   // Pause rendering when well off-screen (generous 350px margin so rising intro starts already rotating!)
   useEffect(() => {
@@ -567,6 +583,7 @@ export function GlobeBase({
     const copy = netCopyRef.current;
 
     wrapper.style.cursor = isInter ? 'pointer' : 'default';
+    pin.style.cursor = isInter ? 'pointer' : 'default';
     if (isInter) {
       wrapper.setAttribute('data-cursor', 'view');
     } else {
@@ -626,7 +643,7 @@ export function GlobeBase({
     const shouldShowDetail = isInter && isSelected && canShowTooltips;
     if (shouldShowDetail && !entry.detailEl) {
       const detail = document.createElement('div');
-      detail.setAttribute('data-globe-marker', 'true');
+      detail.setAttribute('data-globe-detail', 'true');
       detail.style.position = 'absolute';
       detail.style.left = '20px';
       detail.style.top = '50%';
@@ -896,8 +913,25 @@ export function GlobeBase({
     <div
       ref={containerRef}
       data-cursor={interactive ? 'drag' : undefined}
+      data-globe-surface={
+        interactive ? (isGrabbing ? 'grabbing' : 'grab') : undefined
+      }
+      onPointerDownCapture={(ev) => {
+        if (!interactive) return;
+        const targetEl = ev.target as HTMLElement | null;
+        if (targetEl?.closest('[data-globe-marker], [data-globe-detail]')) {
+          return;
+        }
+        if (ev.button === 0 || ev.pointerType !== 'mouse') {
+          setIsGrabbing(true);
+        }
+      }}
       onClick={(ev) => {
-        if ((ev.target as HTMLElement | null)?.closest?.('[data-globe-marker]')) {
+        if (
+          (ev.target as HTMLElement | null)?.closest?.(
+            '[data-globe-marker], [data-globe-detail]'
+          )
+        ) {
           return;
         }
         if (performance.now() - lastPinClickAtRef.current < 400) return;

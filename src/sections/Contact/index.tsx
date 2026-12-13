@@ -12,7 +12,7 @@ import {
   Paperclip,
   X,
 } from '@phosphor-icons/react';
-import { gsap, useGSAP, MOTION } from '../../lib/scroll';
+import { gsap, ScrollTrigger, useGSAP, MOTION } from '../../lib/scroll';
 import { useAppStore } from '../../lib/store';
 import {
   formatFileSize,
@@ -184,65 +184,66 @@ export function Contact() {
           }
 
           if (desktopMotion) {
-            gsap.set(leftColRef.current, { opacity: 0, x: -44 });
-            gsap.set(rightColRef.current, { opacity: 0, x: 44 });
+            const tl = gsap.timeline({ paused: true });
+            tl.fromTo(
+              leftColRef.current,
+              { opacity: 0, x: -56 },
+              {
+                opacity: 1,
+                x: 0,
+                duration: 1.35,
+                ease: MOTION.easeOut,
+              },
+              0
+            ).fromTo(
+              rightColRef.current,
+              { opacity: 0, x: 56 },
+              {
+                opacity: 1,
+                x: 0,
+                duration: 1.35,
+                ease: MOTION.easeOut,
+              },
+              0
+            );
 
-            gsap
-              .timeline({
-                scrollTrigger: {
-                  trigger: sectionRef.current,
-                  start: 'top 82%',
-                  once: true,
-                },
-              })
-              .to(
-                leftColRef.current,
-                {
-                  opacity: 1,
-                  x: 0,
-                  duration: 0.85,
-                  ease: MOTION.easeOut,
-                  clearProps: 'transform,opacity',
-                },
-                0
-              )
-              .to(
-                rightColRef.current,
-                {
-                  opacity: 1,
-                  x: 0,
-                  duration: 0.85,
-                  ease: MOTION.easeOut,
-                  clearProps: 'transform,opacity',
-                },
-                0
-              );
-          } else if (mobileMotion) {
-            gsap.set([leftColRef.current, rightColRef.current], {
-              opacity: 0,
-              y: 22,
+            ScrollTrigger.create({
+              trigger: sectionRef.current,
+              start: 'top 58%',
+              onEnter: () => tl.play(),
             });
 
-            gsap
-              .timeline({
-                scrollTrigger: {
-                  trigger: sectionRef.current,
-                  start: 'top 85%',
-                  once: true,
-                },
-              })
-              .to(
-                [leftColRef.current, rightColRef.current],
-                {
-                  opacity: 1,
-                  y: 0,
-                  duration: 0.7,
-                  stagger: 0.1,
-                  ease: MOTION.easeOut,
-                  clearProps: 'transform,opacity',
-                },
-                0
-              );
+            ScrollTrigger.create({
+              trigger: sectionRef.current,
+              start: 'top 92%',
+              onLeaveBack: () => tl.pause(0),
+            });
+          } else if (mobileMotion) {
+            const tl = gsap.timeline({ paused: true });
+            tl.fromTo(
+              [leftColRef.current, rightColRef.current],
+              { opacity: 0, y: 28 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 1.05,
+                stagger: 0.14,
+                ease: MOTION.easeOut,
+              },
+              0
+            );
+
+            ScrollTrigger.create({
+              trigger: sectionRef.current,
+              start: 'top 62%',
+              onEnter: () => tl.play(),
+            });
+
+            ScrollTrigger.create({
+              trigger: sectionRef.current,
+              start: 'top 94%',
+              onLeaveBack: () => tl.pause(0),
+            });
           }
         }
       );
@@ -598,7 +599,7 @@ export function Contact() {
       id="contact"
       ref={sectionRef}
       data-nav-theme="light"
-      className="relative w-full overflow-x-clip bg-sea-salt text-deep-hull border-t border-harbour-mist/80 lg:min-h-[100dvh] flex flex-col justify-between"
+      className="relative w-full overflow-x-clip bg-sea-mist text-deep-hull border-t border-deep-hull/10 lg:min-h-[100dvh] flex flex-col justify-between"
     >
       <div className="flex-1 flex items-center pt-16 pb-3 lg:pt-[76px] lg:pb-3 px-6 md:px-12">
         <div className="mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
@@ -618,7 +619,7 @@ export function Contact() {
               <div className="flex items-start gap-3.5">
                 <span
                   aria-hidden="true"
-                  className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-deep-hull text-sea-salt shadow-hull"
+                  className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[#163868] text-sea-salt shadow-hull"
                 >
                   <MapPin size={18} weight="regular" />
                 </span>
@@ -636,7 +637,7 @@ export function Contact() {
               <div className="flex items-start gap-3.5">
                 <span
                   aria-hidden="true"
-                  className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-deep-hull text-sea-salt shadow-hull"
+                  className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[#163868] text-sea-salt shadow-hull"
                 >
                   <Phone size={18} weight="regular" />
                 </span>
@@ -671,7 +672,7 @@ export function Contact() {
               <div className="flex items-start gap-3.5">
                 <span
                   aria-hidden="true"
-                  className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-deep-hull text-sea-salt shadow-hull"
+                  className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[#163868] text-sea-salt shadow-hull"
                 >
                   <InternationalPhoneIcon size={20} />
                 </span>
@@ -694,7 +695,7 @@ export function Contact() {
               <div className="flex items-start gap-3.5">
                 <span
                   aria-hidden="true"
-                  className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-deep-hull text-sea-salt shadow-hull"
+                  className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[#163868] text-sea-salt shadow-hull"
                 >
                   <At size={18} weight="regular" />
                 </span>
@@ -719,7 +720,7 @@ export function Contact() {
             </div>
 
             {/* Company Logo (Greyscale -> Color on Hover) & Membership Logos Row */}
-            <div className="mt-5 pt-4 border-t border-harbour-mist/70 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
+            <div className="mt-5 pt-4 border-t border-deep-hull/10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
               <img
                 src="/logos/logo-trans.png"
                 alt={siteData?.website_info?.company_name ?? 'Global Marine Supplies'}
@@ -730,7 +731,7 @@ export function Contact() {
               {membershipLogos.length > 0 && (
                 <div
                   aria-label="Certifications and industry memberships"
-                  className="ml-auto flex flex-wrap sm:flex-nowrap items-center justify-end gap-2 sm:gap-2.5"
+                  className="group/memberships ml-auto flex flex-wrap sm:flex-nowrap items-center justify-end gap-2 sm:gap-2.5 py-1"
                 >
                   {membershipLogos.map((item) => {
                     const lower = item.name.toLowerCase();
@@ -748,7 +749,7 @@ export function Contact() {
                         draggable={false}
                         className={`${
                           isShipServe ? 'h-4 sm:h-5' : 'h-6 sm:h-7'
-                        } w-auto object-contain select-none grayscale opacity-75 transition-all duration-500 ease-out hover:grayscale-0 hover:opacity-100 ${trimClass}`}
+                        } w-auto object-contain select-none grayscale opacity-75 transition-all duration-500 ease-out group-hover/memberships:grayscale-0 group-hover/memberships:opacity-100 ${trimClass}`}
                       />
                     );
                   })}

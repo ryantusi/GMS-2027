@@ -94,8 +94,8 @@ const FRAGMENT_SHADER = /* glsl */ `
     float aa = 1.6 / max(uResolution.y, 1.0);
     float waterMask = 1.0 - smoothstep(waveEdge - aa, waveEdge + aa, vUv.y);
 
-    // Exact Sea Salt (#F5F9FB) above crest for a zero-seam blend with Contact section
-    vec3 seaSalt = vec3(0.9608, 0.9765, 0.9843);
+    // Exact Sea Mist (#E6EFF4) above crest for a zero-seam blend with Contact section
+    vec3 seaSalt = vec3(0.9020, 0.9373, 0.9569);
     if (waterMask <= 0.001) {
       gl_FragColor = vec4(seaSalt, 1.0);
       return;

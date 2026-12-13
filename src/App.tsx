@@ -11,6 +11,7 @@ import { initThemeObserver } from './lib/theme';
 import { Preloader } from './sections/Preloader';
 import { Navbar } from './sections/Navbar';
 import { Cursor } from './sections/Cursor';
+import { AmbientAudio } from './components/AmbientAudio';
 import { Hero } from './sections/Hero';
 import { About } from './sections/About';
 import { Memberships } from './sections/Memberships';
@@ -69,6 +70,7 @@ export default function App() {
       <Preloader />
       <Cursor />
       <Navbar />
+      <AmbientAudio />
 
       <main id="main-content" ref={mainRef}>
         <Hero />

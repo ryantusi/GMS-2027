@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap, useGSAP } from '../../lib/scroll';
 import { useAppStore } from '../../lib/store';
 
-type CursorMode = 'default' | 'hover' | 'input';
+type CursorMode = 'default' | 'hover' | 'input' | 'native';
 
 /**
  * Global Custom Cursor (desktop fine-pointer only):
@@ -108,12 +108,21 @@ export function Cursor() {
             const target = e.target as HTMLElement | null;
             if (!target) return;
 
-            // 1. Text inputs: restore native text caret
+            // 1. Text inputs or interactive globe/markers: restore native cursor cleanly
             const inputMatch = target.closest(
               'input[type="text"], input[type="email"], input[type="tel"], input[type="search"], input[type="url"], input[type="number"], input[type="password"], textarea, [contenteditable="true"]'
             );
             if (inputMatch) {
               setCursorMode('input');
+              return;
+            }
+
+            if (
+              target.closest(
+                '[data-globe-surface], [data-globe-marker], [data-globe-detail]'
+              )
+            ) {
+              setCursorMode('native');
               return;
             }
 
@@ -171,7 +180,7 @@ export function Cursor() {
 
       const pressMultiplier = isPressed ? 0.88 : 1;
 
-      if (cursorMode === 'input' || !isVisible) {
+      if (cursorMode === 'input' || cursorMode === 'native' || !isVisible) {
         gsap.to([dot, ring], {
           autoAlpha: 0,
           scale: 0.5,
