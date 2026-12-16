@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
   type TouchEvent as ReactTouchEvent,
 } from 'react';
 import { CheckCircle } from '@phosphor-icons/react';
@@ -61,6 +62,8 @@ export function Stores() {
   const tabButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const mobileChipRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const swipeStartXRef = useRef<number | null>(null);
+  const mediaCardRef = useRef<HTMLDivElement>(null);
+  const mediaGlareRef = useRef<HTMLDivElement>(null);
 
   const isInViewRef = useRef(false);
   const isPageVisibleRef = useRef(true);
@@ -418,6 +421,82 @@ export function Stores() {
     );
   };
 
+  const handleMediaPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const el = mediaCardRef.current;
+    if (!el) return;
+
+    const rect = el.getBoundingClientRect();
+    const px = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+    const py = Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1);
+
+    const relX = px * 2 - 1;
+    const relY = py * 2 - 1;
+    const maxTilt = 3.5;
+
+    const rotateX = -relY * maxTilt;
+    const rotateY = relX * maxTilt;
+    const shadowX = -relX * 14;
+    const shadowY = 24 - relY * 10;
+
+    gsap.to(el, {
+      rotateX,
+      rotateY,
+      scale: 1.014,
+      y: -4,
+      transformPerspective: 1100,
+      boxShadow: `${shadowX.toFixed(1)}px ${shadowY.toFixed(1)}px 48px -10px rgba(4, 12, 20, 0.72), 0 12px 24px -6px rgba(3, 197, 236, 0.14)`,
+      duration: 0.35,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+
+    if (mediaGlareRef.current) {
+      const pctX = (px * 100).toFixed(1);
+      const pctY = (py * 100).toFixed(1);
+      mediaGlareRef.current.style.background = `radial-gradient(520px circle at ${pctX}% ${pctY}%, rgba(255, 255, 255, 0.16), transparent 62%)`;
+      gsap.to(mediaGlareRef.current, {
+        autoAlpha: 1,
+        duration: 0.25,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
+    }
+  };
+
+  const handleMediaPointerLeave = () => {
+    const el = mediaCardRef.current;
+    if (el) {
+      gsap.to(el, {
+        rotateX: 0,
+        rotateY: 0,
+        scale: 1,
+        y: 0,
+        transformPerspective: 1100,
+        boxShadow:
+          '0 20px 44px -12px rgba(4, 12, 20, 0.55), 0 8px 20px -4px rgba(4, 12, 20, 0.35)',
+        duration: 0.55,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+    }
+    if (mediaGlareRef.current) {
+      gsap.to(mediaGlareRef.current, {
+        autoAlpha: 0,
+        duration: 0.4,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
+    }
+  };
+
   return (
     <section
       ref={sectionRef}
@@ -453,6 +532,9 @@ export function Stores() {
           {/* Left Column (50% -> 6 cols on 12-col grid): Balanced Rounded Media Panel fitting viewport */}
           <div className="lg:col-span-6">
             <div
+              ref={mediaCardRef}
+              onPointerMove={handleMediaPointerMove}
+              onPointerLeave={handleMediaPointerLeave}
               onTouchStart={(e: ReactTouchEvent<HTMLDivElement>) => {
                 swipeStartXRef.current = e.touches[0]?.clientX ?? null;
               }}
@@ -469,7 +551,13 @@ export function Stores() {
                   }
                 }
               }}
-              className="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:h-[min(64vh,520px)] xl:h-[min(68vh,580px)] overflow-hidden rounded-[var(--radius-panel)] border border-sea-salt/12 bg-night-port shadow-xl"
+              style={{
+                transformStyle: 'preserve-3d',
+                WebkitMaskImage: '-webkit-radial-gradient(white, black)',
+                boxShadow:
+                  '0 20px 44px -12px rgba(4, 12, 20, 0.55), 0 8px 20px -4px rgba(4, 12, 20, 0.35)',
+              }}
+              className="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:h-[min(64vh,520px)] xl:h-[min(68vh,580px)] overflow-hidden rounded-[var(--radius-panel)] border border-sea-salt/12 bg-night-port will-change-transform"
             >
               {/* Persistent GPU-composited image layers for silky cross-dissolve and zoom */}
               {stores.map((store, idx) => (
@@ -506,6 +594,13 @@ export function Stores() {
                   </div>
                 </div>
               )}
+
+              {/* Cursor-tracking hover glare */}
+              <div
+                ref={mediaGlareRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-30 opacity-0 mix-blend-soft-light"
+              />
             </div>
           </div>
 

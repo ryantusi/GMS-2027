@@ -883,16 +883,26 @@ export function Navbar() {
                   : navConfig?.audio_label_off
               }
               aria-pressed={isAudioEnabled}
-              className={`flex h-9 w-9 sm:h-11 sm:w-11 lg:h-10 lg:w-10 items-center justify-center rounded-full border transition-all duration-300 shadow-sm backdrop-blur-md shrink-0 cursor-pointer ${
-                isDark
-                  ? 'border-white/20 bg-white/10 text-white hover:border-sonar-cyan hover:bg-sonar-cyan/25 hover:text-sonar-cyan'
-                  : 'border-deep-hull/20 bg-deep-hull/8 text-deep-hull hover:border-sonar-cyan hover:bg-sonar-cyan/15 hover:text-[#00A8CC]'
+              className={`relative flex h-9 w-9 sm:h-11 sm:w-11 lg:h-10 lg:w-10 items-center justify-center rounded-full border transition-all duration-300 backdrop-blur-md shrink-0 cursor-pointer ${
+                isAudioEnabled
+                  ? isDark
+                    ? 'border-sonar-cyan/80 bg-gradient-to-br from-sonar-cyan/35 via-[#0B5E8E]/45 to-deep-teal/40 text-sonar-cyan shadow-[0_0_18px_-2px_rgba(3,197,236,0.55),inset_0_1px_0_rgba(255,255,255,0.28)] hover:border-sonar-cyan hover:from-sonar-cyan/45 hover:to-deep-teal/50'
+                    : 'border-[#009FC2]/85 bg-gradient-to-br from-[#0B5E8E] via-[#007D9C] to-[#03C5EC]/90 text-white shadow-[0_6px_18px_-4px_rgba(3,197,236,0.48),inset_0_1px_0_rgba(255,255,255,0.28)] hover:brightness-105'
+                  : isDark
+                    ? 'border-white/20 bg-white/10 text-white shadow-sm hover:border-sonar-cyan hover:bg-sonar-cyan/25 hover:text-sonar-cyan'
+                    : 'border-deep-hull/20 bg-deep-hull/8 text-deep-hull shadow-sm hover:border-sonar-cyan hover:bg-sonar-cyan/15 hover:text-[#00A8CC]'
               }`}
             >
+              {isAudioEnabled && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-full border border-sonar-cyan/70 animate-[audioSonarPulse_2.8s_cubic-bezier(0.22,1,0.36,1)_infinite] motion-reduce:hidden"
+                />
+              )}
               {isAudioEnabled ? (
-                <SpeakerHigh size={18} weight="bold" className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+                <SpeakerHigh size={18} weight="bold" className="relative z-10 h-4 w-4 sm:h-[18px] sm:w-[18px]" />
               ) : (
-                <SpeakerSlash size={18} weight="bold" className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+                <SpeakerSlash size={18} weight="bold" className="relative z-10 h-4 w-4 sm:h-[18px] sm:w-[18px]" />
               )}
             </button>
 
@@ -988,12 +998,22 @@ export function Navbar() {
                     : navConfig?.audio_label_off
                 }
                 aria-pressed={isAudioEnabled}
-                className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border border-deep-hull/15 text-deep-hull cursor-pointer"
+                className={`relative flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border transition-all duration-300 cursor-pointer ${
+                  isAudioEnabled
+                    ? 'border-[#009FC2]/85 bg-gradient-to-br from-[#0B5E8E] via-[#007D9C] to-[#03C5EC]/90 text-white shadow-[0_6px_16px_-4px_rgba(3,197,236,0.45)]'
+                    : 'border-deep-hull/15 text-deep-hull'
+                }`}
               >
+                {isAudioEnabled && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-[var(--radius-sm)] border border-sonar-cyan/65 animate-[audioSonarPulse_2.8s_cubic-bezier(0.22,1,0.36,1)_infinite] motion-reduce:hidden"
+                  />
+                )}
                 {isAudioEnabled ? (
-                  <SpeakerHigh size={18} weight="regular" />
+                  <SpeakerHigh size={18} weight="regular" className="relative z-10" />
                 ) : (
-                  <SpeakerSlash size={18} weight="regular" />
+                  <SpeakerSlash size={18} weight="regular" className="relative z-10" />
                 )}
               </button>
 

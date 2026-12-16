@@ -33,8 +33,8 @@ interface CertificateItem {
 }
 
 const VISIBLE_OFFSETS = [-3, -2, -1, 0, 1, 2, 3];
-const ROW_SPACING_DESKTOP = 66;
-const ROW_SPACING_MOBILE = 52;
+const ROW_SPACING_DESKTOP = 76;
+const ROW_SPACING_MOBILE = 62;
 
 function wrapIndex(idx: number, length: number): number {
   return ((idx % length) + length) % length;
@@ -741,7 +741,7 @@ export function Memberships() {
             </div>
 
             {/* Endless Vertical Wheel Picker */}
-            <div className="wheel-stage w-full max-w-[290px] sm:max-w-none sm:w-[270px] md:w-[300px] lg:w-[265px] xl:w-[290px] shrink-0">
+            <div className="wheel-stage w-full max-w-[240px] sm:max-w-none sm:w-[210px] md:w-[230px] lg:w-[220px] xl:w-[240px] shrink-0">
               <div
                 ref={wheelViewportRef}
                 data-lenis-prevent
@@ -786,7 +786,7 @@ export function Memberships() {
                   }
                 }}
                 onKeyDown={handleWheelKeyDown}
-                className="relative h-[300px] md:h-[400px] w-full touch-none select-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-sonar-cyan rounded-[var(--radius-md)]"
+                className="relative h-[330px] md:h-[430px] w-full touch-none select-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-sonar-cyan rounded-[var(--radius-md)]"
                 style={{
                   WebkitMaskImage:
                     'linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%)',
@@ -795,7 +795,7 @@ export function Memberships() {
                 }}
               >
                 {/* Virtual Wheel Items around the focal index */}
-                <div className="relative h-full w-full flex items-center justify-start">
+                <div className="relative h-full w-full flex items-center justify-center sm:justify-start">
                   {itemCount > 0 &&
                     VISIBLE_OFFSETS.map((offset) => {
                       const virtualSlot = baseInt + offset;
@@ -812,7 +812,11 @@ export function Memberships() {
                       const translateX = isMobile ? 0 : -Math.pow(absDist, 1.3) * 2.5;
                       const isFocal = absDist < 0.45;
                       const isRowHovered = hoveredSlot === virtualSlot;
-                      const isWideLogo = cert.name.toLowerCase() === 'impa';
+                      const lowerName = cert.name.toLowerCase();
+                      const isWideLogo =
+                        lowerName === 'impa' ||
+                        lowerName === 'shipserve' ||
+                        lowerName === 'procureship';
 
                       return (
                         <button
@@ -823,6 +827,7 @@ export function Memberships() {
                           }}
                           type="button"
                           role="option"
+                          aria-label={cert.name}
                           aria-selected={isFocal}
                           data-cursor="view"
                           onMouseEnter={() => setHoveredSlot(virtualSlot)}
@@ -834,33 +839,37 @@ export function Memberships() {
                             transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`,
                             opacity: isRowHovered ? Math.max(opacity, 0.96) : opacity,
                           }}
-                          className={`group absolute inset-x-1 sm:inset-x-2 min-h-[44px] flex items-center justify-center sm:justify-start gap-2 sm:gap-3 py-2 text-center sm:text-left origin-center sm:origin-left transition-[color,opacity] duration-300 will-change-transform whitespace-nowrap ${
-                            isFocal
-                              ? 'font-display text-[clamp(1.25rem,2.2vw,2.1rem)] font-medium text-deep-hull tracking-[-0.02em] leading-none'
-                              : 'font-sans text-sm sm:text-base md:text-[18px] font-normal text-deep-hull/45 hover:text-deep-hull/85 leading-none'
-                          }`}
+                          className="group absolute inset-x-1 sm:inset-x-2 min-h-[48px] flex items-center justify-center sm:justify-start py-1.5 origin-center sm:origin-left transition-[color,opacity] duration-300 will-change-transform"
                         >
-                          <span>{cert.name}</span>
-                          {cert.logo && (
+                          {cert.logo ? (
                             <img
                               src={cert.logo}
-                              alt=""
-                              aria-hidden="true"
+                              alt={cert.name}
                               draggable={false}
-                              className={`shrink-0 object-contain select-none transition-[filter,opacity,width,height] duration-300 ease-out ${
+                              className={`shrink-0 w-auto object-contain select-none transition-[filter,opacity,width,height] duration-300 ease-out ${
                                 isWideLogo
                                   ? isFocal
-                                    ? 'h-6 sm:h-8 md:h-9 w-auto max-w-[66px] sm:max-w-[88px] md:max-w-[96px]'
-                                    : 'h-4 sm:h-5 md:h-6 w-auto max-w-[46px] sm:max-w-[58px]'
+                                    ? 'h-10 sm:h-11 md:h-12 max-w-[165px] sm:max-w-[190px]'
+                                    : 'h-7 sm:h-8 md:h-9 max-w-[130px] sm:max-w-[155px]'
                                   : isFocal
-                                    ? 'h-7 w-7 sm:h-9 sm:w-9 md:h-10 md:w-10'
-                                    : 'h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7'
+                                    ? 'h-11 sm:h-12 md:h-14 max-w-[130px]'
+                                    : 'h-8 sm:h-9 md:h-10 max-w-[100px]'
                               } ${
                                 isFocal || isRowHovered
                                   ? 'grayscale-0 opacity-100 contrast-100'
-                                  : 'grayscale opacity-50 contrast-90 group-hover:grayscale-0 group-hover:opacity-100 group-hover:contrast-100'
+                                  : 'grayscale opacity-55 contrast-90 group-hover:grayscale-0 group-hover:opacity-100 group-hover:contrast-100'
                               }`}
                             />
+                          ) : (
+                            <span
+                              className={
+                                isFocal
+                                  ? 'font-display text-[clamp(1.25rem,2.2vw,2.1rem)] font-medium text-deep-hull tracking-[-0.02em] leading-none'
+                                  : 'font-sans text-sm sm:text-base md:text-[18px] font-normal text-deep-hull/45 hover:text-deep-hull/85 leading-none'
+                              }
+                            >
+                              {cert.name}
+                            </span>
                           )}
                         </button>
                       );

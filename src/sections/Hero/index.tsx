@@ -899,42 +899,48 @@ export function Hero() {
             </div>
           </BentoTiltTile>
 
-          {/* Bottom Grid / Right Column: 2 tiles (stacked on mobile, 2-col on tablet portrait, stacked 40% right col on desktop) */}
-          <div className="w-full lg:w-[40%] lg:h-full flex flex-col sm:grid sm:grid-cols-2 lg:flex lg:flex-col gap-2.5 sm:gap-3.5 lg:gap-5">
-            {/* Tile 2 (Title & Subtitle) */}
+          {/* Bottom Grid / Right Column: asymmetric split across mobile, tablet (5/7 cols), and desktop (28% / 72% stacked) */}
+          <div className="w-full lg:w-[40%] lg:h-full flex flex-col sm:grid sm:grid-cols-12 lg:flex lg:flex-col gap-2.5 sm:gap-3.5 lg:gap-4">
+            {/* Tile 2 (Top-Right Summary Card: ~28% height on desktop, compact on mobile, 5-col on tablet) */}
             <BentoTiltTile
               maxTilt={4.5}
-              className="relative lg:flex-1 lg:h-1/2 rounded-2xl lg:rounded-3xl bg-white p-3.5 sm:p-5 lg:p-7 flex flex-col justify-between border border-slate-100/90 overflow-hidden"
+              className="relative sm:col-span-5 lg:h-[28%] lg:flex-none rounded-2xl lg:rounded-3xl bg-white p-3 sm:p-4 lg:px-6 lg:py-4 flex flex-col justify-center sm:justify-between lg:justify-center border border-slate-100/90 overflow-hidden"
             >
-              <div className="my-auto flex flex-row sm:flex-col items-center sm:items-start justify-start sm:justify-center gap-3 sm:gap-0">
-                {/* Larger GMS Plain Icon from /logos/GMS-Icon.png */}
+              <div className="my-auto flex flex-row sm:flex-col items-center sm:items-start justify-start gap-3 sm:gap-0 lg:w-full">
+                {/* GMS Icon shown on mobile/tablet where vertical space allows; omitted on compact desktop top card */}
                 <img
                   src="/logos/GMS-Icon.png"
                   alt="GMS Icon"
-                  className="h-9 sm:h-12 lg:h-14 w-auto object-contain sm:mb-3 drop-shadow-sm select-none shrink-0"
+                  className="h-8 sm:h-10 lg:hidden w-auto object-contain sm:mb-2.5 drop-shadow-sm select-none shrink-0"
                 />
-                <div>
-                  <h2 className="font-display text-xl sm:text-2xl md:text-[28px] lg:text-[36px] font-semibold text-deep-hull tracking-tight leading-none">
-                    About Us
-                  </h2>
-                  <p className="font-sans text-xs sm:text-sm lg:text-[15px] text-slate-600 leading-snug sm:leading-relaxed font-normal mt-1 sm:mt-2.5">
+                <div className="w-full">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="font-display text-lg sm:text-2xl md:text-[26px] lg:text-[28px] xl:text-[32px] font-semibold text-deep-hull tracking-tight leading-none">
+                      About Us
+                    </h2>
+                    <div
+                      aria-hidden="true"
+                      className="hidden lg:block h-1 w-10 shrink-0 bg-gradient-to-r from-[#00609C] to-[#00A3E0] rounded-full"
+                    />
+                  </div>
+                  <p className="font-sans text-[11.5px] sm:text-[13px] lg:text-[13.5px] xl:text-[14px] text-slate-600 leading-snug font-normal mt-1 sm:mt-2 lg:mt-1.5">
                     Your trusted Marine Supply Partner; Ensuring smooth sailing of your vessels
                   </p>
                 </div>
               </div>
 
-              <div className="hidden sm:flex items-center justify-between pt-2.5 border-t border-slate-100 w-full">
+              <div className="hidden sm:flex lg:hidden items-center justify-between pt-2.5 border-t border-slate-100 w-full">
                 <span className="font-mono text-[10px] sm:text-[11px] text-slate-400 uppercase tracking-wider">
                   Excellence in Port Procurement
                 </span>
-                <div className="h-1 w-12 bg-gradient-to-r from-[#00609C] to-[#00A3E0] rounded-full" />
+                <div className="h-1 w-10 bg-gradient-to-r from-[#00609C] to-[#00A3E0] rounded-full" />
               </div>
             </BentoTiltTile>
 
-            {/* Tile 3 (Dynamic / Scroll-Driven Content) */}
+            {/* Tile 3 (Dynamic / Scroll-Driven Content: ~72% height on desktop, 7-col on tablet, spacious on mobile) */}
             <BentoTiltTile
               maxTilt={4.5}
-              className="relative min-h-[195px] sm:min-h-[215px] lg:min-h-0 lg:flex-1 lg:h-1/2 rounded-2xl lg:rounded-3xl bg-white p-4 sm:p-5 lg:p-7 flex flex-col justify-between border border-slate-100/90 overflow-hidden"
+              className="relative sm:col-span-7 min-h-[205px] sm:min-h-[215px] lg:min-h-0 lg:flex-1 rounded-2xl lg:rounded-3xl bg-white p-3.5 sm:p-5 lg:p-6 xl:p-7 flex flex-col justify-between border border-slate-100/90 overflow-hidden"
             >
               {/* Header: Content title and 3-Segment Progress bar with active muted part number */}
               <div className="flex items-end justify-between gap-3 border-b border-slate-100 pb-2 sm:pb-2.5 mb-2">
@@ -991,7 +997,7 @@ export function Hero() {
               <div className="relative flex-1 flex items-center my-auto overflow-hidden">
                 {/* Paragraph 1 */}
                 <div ref={contentPara1Ref} className="w-full">
-                  <p className="font-sans text-[13px] sm:text-sm lg:text-[15.5px] text-slate-700 leading-relaxed">
+                  <p className="font-sans text-[13px] sm:text-sm lg:text-[16px] text-slate-700 leading-relaxed">
                     We at Global Marine Supplies, are Complete Ship Store Suppliers (Ship Chandlers), dealing complete supplies for vessels calling any port, Globally.
                   </p>
                 </div>
@@ -1005,7 +1011,7 @@ export function Hero() {
 
                 {/* Paragraph 3 */}
                 <div ref={contentPara3Ref} className="w-full absolute inset-0 flex items-center opacity-0 pointer-events-none">
-                  <p className="font-sans text-[12px] sm:text-[12.5px] lg:text-[14px] text-slate-700 leading-snug sm:leading-relaxed">
+                  <p className="font-sans text-[12px] sm:text-[13px] lg:text-[15px] text-slate-700 leading-snug sm:leading-relaxed">
                     Our scope covers the supply of A to Z, Complete Ship Supplies which includes Provisions, Technical, Engine, Deck, Cabin, Safety/Anti Piracy, Wire &amp; Mooring Ropes, Marine Chemicals &amp; Gases, LSA FFA, Bonded Stores, etc. We also undertake various ship services like Waste Disposal, Cash to Master, Motor Rewinding, Maintenance &amp; Repair, Delivery of Spares, etc.
                   </p>
                 </div>

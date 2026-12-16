@@ -4,6 +4,7 @@ import {
   useState,
   type FormEvent,
   type ChangeEvent,
+  type PointerEvent as ReactPointerEvent,
 } from 'react';
 import {
   MapPin,
@@ -104,6 +105,7 @@ export function Contact() {
   const leftColRef = useRef<HTMLDivElement>(null);
   const rightColRef = useRef<HTMLDivElement>(null);
   const formCardRef = useRef<HTMLDivElement>(null);
+  const formGlareRef = useRef<HTMLDivElement>(null);
   const submitBtnRef = useRef<HTMLButtonElement>(null);
   const checkPathRef = useRef<SVGPathElement>(null);
 
@@ -594,6 +596,82 @@ export function Contact() {
     mailtoBodyLines
   )}`;
 
+  const handleFormPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch' || reduceMotion) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const el = formCardRef.current;
+    if (!el) return;
+
+    const rect = el.getBoundingClientRect();
+    const px = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+    const py = Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1);
+
+    const relX = px * 2 - 1;
+    const relY = py * 2 - 1;
+    const maxTilt = 3.2;
+
+    const rotateX = -relY * maxTilt;
+    const rotateY = relX * maxTilt;
+    const shadowX = -relX * 14;
+    const shadowY = 24 - relY * 10;
+
+    gsap.to(el, {
+      rotateX,
+      rotateY,
+      scale: 1.012,
+      y: -4,
+      transformPerspective: 1100,
+      boxShadow: `${shadowX.toFixed(1)}px ${shadowY.toFixed(1)}px 48px -10px rgba(8, 20, 32, 0.24), 0 12px 24px -6px rgba(14, 34, 51, 0.12)`,
+      duration: 0.35,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+
+    if (formGlareRef.current) {
+      const pctX = (px * 100).toFixed(1);
+      const pctY = (py * 100).toFixed(1);
+      formGlareRef.current.style.background = `radial-gradient(420px circle at ${pctX}% ${pctY}%, rgba(255, 255, 255, 0.85), rgba(224, 242, 254, 0.22) 42%, transparent 72%)`;
+      gsap.to(formGlareRef.current, {
+        autoAlpha: 1,
+        duration: 0.25,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
+    }
+  };
+
+  const handleFormPointerLeave = () => {
+    const el = formCardRef.current;
+    if (el) {
+      gsap.to(el, {
+        rotateX: 0,
+        rotateY: 0,
+        scale: 1,
+        y: 0,
+        transformPerspective: 1100,
+        boxShadow:
+          '0 20px 40px -12px rgba(8, 20, 32, 0.14), 0 6px 16px -4px rgba(14, 34, 51, 0.08)',
+        duration: 0.55,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+    }
+    if (formGlareRef.current) {
+      gsap.to(formGlareRef.current, {
+        autoAlpha: 0,
+        duration: 0.4,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
+    }
+  };
+
   return (
     <section
       id="contact"
@@ -762,8 +840,21 @@ export function Contact() {
           <div ref={rightColRef} className="lg:col-span-6 flex">
             <div
               ref={formCardRef}
-              className="w-full h-full rounded-[20px] bg-white text-deep-hull p-5 sm:p-6 shadow-hull-lg border border-harbour-mist/90 flex flex-col"
+              onPointerMove={handleFormPointerMove}
+              onPointerLeave={handleFormPointerLeave}
+              style={{
+                transformStyle: 'preserve-3d',
+                boxShadow:
+                  '0 20px 40px -12px rgba(8, 20, 32, 0.14), 0 6px 16px -4px rgba(14, 34, 51, 0.08)',
+              }}
+              className="relative overflow-hidden w-full h-full rounded-[20px] bg-white text-deep-hull p-5 sm:p-6 border border-harbour-mist/90 flex flex-col will-change-transform"
             >
+              {/* Cursor-tracking hover glare */}
+              <div
+                ref={formGlareRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-30 opacity-0 mix-blend-soft-light"
+              />
               <h3 className="font-display text-[22px] lg:text-[26px] font-normal leading-tight tracking-tight text-deep-hull">
                 {contactCopy?.form_title ?? 'Send an enquiry'}
               </h3>

@@ -172,6 +172,21 @@
   }
 }
 
+@keyframes audioSonarPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}
+
 /* Suppress native iOS/WebKit unclickable play icon over ambient background videos */
 video.bg-ambient-video::-webkit-media-controls,
 video.bg-ambient-video::-webkit-media-controls-enclosure,
