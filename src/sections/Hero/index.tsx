@@ -671,7 +671,7 @@ export function Hero() {
       className={`relative w-full text-white select-none ${
         isReducedMotion
           ? 'min-h-[100dvh] bg-sea-salt'
-          : 'h-[100dvh] overflow-hidden bg-deep-hull'
+          : 'h-lvh-screen overflow-hidden bg-deep-hull'
       }`}
     >
       <div
@@ -695,8 +695,10 @@ export function Hero() {
           />
         </div>
 
-        {/* Layer 2: Primary Hero Content — Centered vertically in viewport, aligned on the left with balanced breathing room */}
-        <div className="relative z-10 flex h-full w-full max-w-7xl flex-col justify-center items-start px-5 sm:pl-14 md:pl-20 lg:pl-24 xl:pl-32 sm:pr-10 md:pr-12 lg:pr-16 pb-14 sm:pb-8 text-left">
+        {/* Viewport-fitted foreground wrapper so initial load & scroll cue align to visible 100dvh even as background fills 100lvh */}
+        <div className={isReducedMotion ? 'contents' : 'relative z-10 h-[100dvh] w-full'}>
+          {/* Layer 2: Primary Hero Content — Centered vertically in viewport, aligned on the left with balanced breathing room */}
+          <div className="relative z-10 flex h-full w-full max-w-7xl flex-col justify-center items-start px-5 sm:pl-14 md:pl-20 lg:pl-24 xl:pl-32 sm:pr-10 md:pr-12 lg:pr-16 pb-14 sm:pb-8 text-left">
           <div className="flex flex-col items-start text-left max-w-3xl w-full">
             {/* Brand Logo Anchor: Defines slightly smaller starting size for the single traveling logo.
                 The #navbar-logo-slot element begins here, and glides into the Navbar on scroll. */}
@@ -825,17 +827,18 @@ export function Hero() {
       </div>
 
         {/* Center-Bottom Simplistic Scroll Indicator with Proper Line Animation */}
-        <div
-          ref={scrollCueRef}
-          className={`absolute bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 sm:gap-1.5 text-white/80 pointer-events-none select-none ${
-            isReducedMotion ? 'hidden' : ''
-          }`}
-        >
-          <span className="font-sans text-[10px] sm:text-[11px] font-semibold tracking-[0.24em] uppercase text-white/90">
-            Scroll to Explore
-          </span>
-          <div className="w-[1.5px] h-5 sm:h-7 bg-white/20 overflow-hidden relative rounded-full">
-            <div className="absolute inset-x-0 top-0 h-full bg-gradient-to-b from-transparent via-white to-transparent animate-[scrollLine_2s_cubic-bezier(0.77,0,0.175,1)_infinite]" />
+          <div
+            ref={scrollCueRef}
+            className={`absolute bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 sm:gap-1.5 text-white/80 pointer-events-none select-none ${
+              isReducedMotion ? 'hidden' : ''
+            }`}
+          >
+            <span className="font-sans text-[10px] sm:text-[11px] font-semibold tracking-[0.24em] uppercase text-white/90">
+              Scroll to Explore
+            </span>
+            <div className="w-[1.5px] h-5 sm:h-7 bg-white/20 overflow-hidden relative rounded-full">
+              <div className="absolute inset-x-0 top-0 h-full bg-gradient-to-b from-transparent via-white to-transparent animate-[scrollLine_2s_cubic-bezier(0.77,0,0.175,1)_infinite]" />
+            </div>
           </div>
         </div>
       </div>
@@ -847,7 +850,7 @@ export function Hero() {
         className={
           isReducedMotion
             ? 'pointer-events-auto relative z-20 flex items-center justify-center bg-sea-salt px-3 sm:px-5 lg:px-6 py-12 lg:py-16 opacity-100'
-            : 'pointer-events-auto absolute inset-0 z-20 flex items-center justify-center px-3 sm:px-5 lg:px-6 pt-16 sm:pt-20 lg:pt-24 pb-3 sm:pb-6 lg:pb-8 opacity-0'
+            : 'pointer-events-auto absolute inset-x-0 top-0 h-[100dvh] z-20 flex items-center justify-center px-3 sm:px-5 lg:px-6 pt-16 sm:pt-20 lg:pt-24 pb-3 sm:pb-6 lg:pb-8 opacity-0'
         }
       >
         <div className="w-[92vw] sm:w-[90vw] md:w-[88vw] lg:w-[84vw] xl:w-[78vw] max-w-5xl h-auto max-h-[calc(100dvh-5rem)] lg:h-[72vh] lg:max-h-[600px] lg:min-h-[420px] flex flex-col lg:flex-row gap-2.5 sm:gap-3.5 lg:gap-5 mt-1 sm:mt-3 lg:mt-6">

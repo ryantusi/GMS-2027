@@ -116,6 +116,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Full large-viewport height so pinned media stays edge-to-edge when mobile/iPad browser chrome hides */
+.h-lvh-screen {
+  height: 100vh;
+  height: 100lvh;
+}
+
 /* Hide scrollbars cleanly on touch carousel tracks while keeping momentum swipe */
 .no-scrollbar {
   -ms-overflow-style: none;
