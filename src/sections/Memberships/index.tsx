@@ -33,8 +33,8 @@ interface CertificateItem {
 }
 
 const VISIBLE_OFFSETS = [-3, -2, -1, 0, 1, 2, 3];
-const ROW_SPACING_DESKTOP = 76;
-const ROW_SPACING_MOBILE = 62;
+const ROW_SPACING_DESKTOP = 86;
+const ROW_SPACING_MOBILE = 68;
 
 function wrapIndex(idx: number, length: number): number {
   return ((idx % length) + length) % length;
@@ -741,7 +741,7 @@ export function Memberships() {
             </div>
 
             {/* Endless Vertical Wheel Picker */}
-            <div className="wheel-stage w-full max-w-[240px] sm:max-w-none sm:w-[210px] md:w-[230px] lg:w-[220px] xl:w-[240px] shrink-0">
+            <div className="wheel-stage w-full max-w-[290px] sm:max-w-none sm:w-[260px] md:w-[290px] lg:w-[280px] xl:w-[310px] shrink-0">
               <div
                 ref={wheelViewportRef}
                 data-lenis-prevent
@@ -786,7 +786,7 @@ export function Memberships() {
                   }
                 }}
                 onKeyDown={handleWheelKeyDown}
-                className="relative h-[330px] md:h-[430px] w-full touch-none select-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-sonar-cyan rounded-[var(--radius-md)]"
+                className="relative h-[350px] md:h-[450px] w-full touch-none select-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-sonar-cyan rounded-[var(--radius-md)]"
                 style={{
                   WebkitMaskImage:
                     'linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%)',
@@ -846,14 +846,14 @@ export function Memberships() {
                               src={cert.logo}
                               alt={cert.name}
                               draggable={false}
-                              className={`shrink-0 w-auto object-contain select-none transition-[filter,opacity,width,height] duration-300 ease-out ${
+                              className={`shrink-0 w-auto object-contain select-none transition-[filter,opacity,width,height,max-width] duration-300 ease-out ${
                                 isWideLogo
                                   ? isFocal
-                                    ? 'h-10 sm:h-11 md:h-12 max-w-[165px] sm:max-w-[190px]'
+                                    ? 'h-[51px] sm:h-[57px] md:h-[63px] max-w-[176px] sm:max-w-[200px] md:max-w-[218px]'
                                     : 'h-7 sm:h-8 md:h-9 max-w-[130px] sm:max-w-[155px]'
                                   : isFocal
-                                    ? 'h-11 sm:h-12 md:h-14 max-w-[130px]'
-                                    : 'h-8 sm:h-9 md:h-10 max-w-[100px]'
+                                    ? 'h-[56px] sm:h-[63px] md:h-[72px] max-w-[144px] sm:max-w-[165px]'
+                                    : 'h-8 sm:h-9 md:h-10 max-w-[105px]'
                               } ${
                                 isFocal || isRowHovered
                                   ? 'grayscale-0 opacity-100 contrast-100'

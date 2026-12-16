@@ -930,7 +930,7 @@ export function Hero() {
               </div>
 
               <div className="hidden sm:flex lg:hidden items-center justify-between pt-2.5 border-t border-slate-100 w-full">
-                <span className="font-mono text-[10px] sm:text-[11px] text-slate-400 uppercase tracking-wider">
+                <span className="font-sans text-[10px] sm:text-[11px] font-medium text-slate-400 uppercase tracking-wider">
                   Excellence in Port Procurement
                 </span>
                 <div className="h-1 w-10 bg-gradient-to-r from-[#00609C] to-[#00A3E0] rounded-full" />
@@ -945,17 +945,17 @@ export function Hero() {
               {/* Header: Content title and 3-Segment Progress bar with active muted part number */}
               <div className="flex items-end justify-between gap-3 border-b border-slate-100 pb-2 sm:pb-2.5 mb-2">
                 <div className="relative h-5 overflow-hidden flex-1">
-                  <div ref={stageTag1Ref} className="absolute inset-0 flex items-center font-mono text-[11px] sm:text-xs">
+                  <div ref={stageTag1Ref} className="absolute inset-0 flex items-center font-sans text-[11px] sm:text-xs">
                     <span className="text-slate-600 uppercase tracking-wider font-semibold truncate">
                       Complete Chandlers
                     </span>
                   </div>
-                  <div ref={stageTag2Ref} className="absolute inset-0 flex items-center font-mono text-[11px] sm:text-xs opacity-0">
+                  <div ref={stageTag2Ref} className="absolute inset-0 flex items-center font-sans text-[11px] sm:text-xs opacity-0">
                     <span className="text-slate-600 uppercase tracking-wider font-semibold truncate">
                       Strategic Network
                     </span>
                   </div>
-                  <div ref={stageTag3Ref} className="absolute inset-0 flex items-center font-mono text-[11px] sm:text-xs opacity-0">
+                  <div ref={stageTag3Ref} className="absolute inset-0 flex items-center font-sans text-[11px] sm:text-xs opacity-0">
                     <span className="text-slate-600 uppercase tracking-wider font-semibold truncate">
                       A to Z Supply Scope
                     </span>
@@ -966,7 +966,7 @@ export function Hero() {
                   <div className="flex flex-col items-center gap-1">
                     <span
                       ref={progNum1Ref}
-                      className="font-mono text-[9.5px] sm:text-[10px] leading-none text-slate-400 uppercase tracking-wider tabular-nums select-none"
+                      className="font-sans font-medium text-[9.5px] sm:text-[10px] leading-none text-slate-400 uppercase tracking-wider tabular-nums select-none"
                     >
                       01
                     </span>
@@ -975,7 +975,7 @@ export function Hero() {
                   <div className="flex flex-col items-center gap-1">
                     <span
                       ref={progNum2Ref}
-                      className="font-mono text-[9.5px] sm:text-[10px] leading-none text-slate-400 uppercase tracking-wider tabular-nums select-none opacity-0"
+                      className="font-sans font-medium text-[9.5px] sm:text-[10px] leading-none text-slate-400 uppercase tracking-wider tabular-nums select-none opacity-0"
                     >
                       02
                     </span>
@@ -984,7 +984,7 @@ export function Hero() {
                   <div className="flex flex-col items-center gap-1">
                     <span
                       ref={progNum3Ref}
-                      className="font-mono text-[9.5px] sm:text-[10px] leading-none text-slate-400 uppercase tracking-wider tabular-nums select-none opacity-0"
+                      className="font-sans font-medium text-[9.5px] sm:text-[10px] leading-none text-slate-400 uppercase tracking-wider tabular-nums select-none opacity-0"
                     >
                       03
                     </span>

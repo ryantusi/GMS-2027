@@ -9,18 +9,6 @@ export type DialogType =
   | 'directory'
   | null;
 
-const AUDIO_STORAGE_KEY = 'gms_audio_enabled';
-
-function getInitialAudioState(): boolean {
-  if (typeof window === 'undefined') return true;
-  try {
-    const stored = window.sessionStorage.getItem(AUDIO_STORAGE_KEY);
-    return stored === null ? true : stored === 'true';
-  } catch {
-    return true;
-  }
-}
-
 export interface AppState {
   /* Preloader & Readiness */
   isPreloaded: boolean;
@@ -86,7 +74,7 @@ export const useAppStore = create<AppState>((set) => ({
   bottomTheme: 'light',
   activeSection: 'hero',
   scrollProgress: 0,
-  isAudioEnabled: getInitialAudioState(),
+  isAudioEnabled: true,
   isHeroPinned: true,
   isContactVisible: false,
   isMobileMenuOpen: false,
@@ -107,15 +95,7 @@ export const useAppStore = create<AppState>((set) => ({
   setActiveSection: (section) => set({ activeSection: section }),
   setScrollProgress: (progress) => set({ scrollProgress: progress }),
   toggleAudio: () =>
-    set((state) => {
-      const next = !state.isAudioEnabled;
-      try {
-        window.sessionStorage.setItem(AUDIO_STORAGE_KEY, String(next));
-      } catch {
-        // Ignore storage errors in private browsing
-      }
-      return { isAudioEnabled: next };
-    }),
+    set((state) => ({ isAudioEnabled: !state.isAudioEnabled })),
   setHeroPinned: (pinned) => set({ isHeroPinned: pinned }),
   setContactVisible: (visible) => set({ isContactVisible: visible }),
   setMobileMenuOpen: (open) => set({ isMobileMenuOpen: open }),

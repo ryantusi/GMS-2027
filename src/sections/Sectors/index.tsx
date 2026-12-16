@@ -6,7 +6,6 @@ import {
   type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import { gsap, ScrollTrigger, useGSAP, MOTION } from '../../lib/scroll';
 import { useAppStore } from '../../lib/store';
 import sectorsData from '../../content/sectors.json';
@@ -241,22 +240,21 @@ export function Sectors() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const videoWrapRef = useRef<HTMLDivElement>(null);
-  const whiteEntryVeilRef = useRef<HTMLDivElement>(null);
   const goldenWarmOverlayRef = useRef<HTMLDivElement>(null);
-  const daylightExitVeilRef = useRef<HTMLDivElement>(null);
   const mobileTrackRef = useRef<HTMLDivElement>(null);
 
   const countSpanRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const mobileCountSpanRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const startCardCounterRef = useRef<((idx: number) => void) | null>(null);
+  const mobileActiveIdxRef = useRef(0);
+  const isMobileSectionVisibleRef = useRef(false);
 
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [mobileActiveIdx, setMobileActiveIdx] = useState(0);
   const [tabletActiveIdx, setTabletActiveIdx] = useState<number | null>(null);
-  const [desktopActiveIdx, setDesktopActiveIdx] = useState<number | null>(null);
   const [viewportMode, setViewportMode] = useState<'mobile' | 'tablet' | 'desktop'>('desktop');
 
-  const activeDialog = useAppStore((s) => s.activeDialog);
   const sectionCopy = sectorsData?.section;
   const videoSrc = sectionCopy?.background_video ?? '/sectors/Sectors1.mp4';
 
@@ -283,12 +281,13 @@ export function Sectors() {
     };
   }, []);
 
-  // Clear desktop zoom if switching away from desktop view
+  // Trigger mobile card's 2-second counter as soon as it snaps into view while section is active
   useEffect(() => {
-    if (viewportMode !== 'desktop') {
-      setDesktopActiveIdx(null);
+    mobileActiveIdxRef.current = mobileActiveIdx;
+    if (viewportMode === 'mobile' && isMobileSectionVisibleRef.current) {
+      startCardCounterRef.current?.(mobileActiveIdx);
     }
-  }, [viewportMode]);
+  }, [mobileActiveIdx, viewportMode]);
 
   const sectors: SectorEntry[] = useMemo(() => {
     const raw = sectorsData?.sectors_served ?? [];
@@ -383,24 +382,6 @@ export function Sectors() {
     setMobileActiveIdx(Math.max(0, Math.min(sectors.length - 1, closestIdx)));
   };
 
-  // Keyboard ArrowLeft / ArrowRight / Escape support for desktop ship focus view
-  useEffect(() => {
-    if (viewportMode !== 'desktop' || desktopActiveIdx === null || activeDialog !== null) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setDesktopActiveIdx(null);
-      } else if (e.key === 'ArrowRight') {
-        setDesktopActiveIdx((prev) =>
-          prev !== null && prev < sectors.length - 1 ? prev + 1 : prev
-        );
-      } else if (e.key === 'ArrowLeft') {
-        setDesktopActiveIdx((prev) => (prev !== null && prev > 0 ? prev - 1 : prev));
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [viewportMode, desktopActiveIdx, activeDialog, sectors.length]);
-
   // Horizontal video object-position strictly for mobile & tablet/iPad views (desktop stays centered)
   const getSectorVideoPositionClass = (idx: number | null): string => {
     if (idx === 0) return 'object-[0%_50%]';
@@ -415,25 +396,7 @@ export function Sectors() {
         ? getSectorVideoPositionClass(tabletActiveIdx)
         : 'object-[50%_50%]';
 
-  // Desktop zoom & pan transform targeting each vessel cleanly without exposing edges:
-  // Card 0 (Left) -> +34%, Card 1 (Left-Center) -> +10.2%, Card 2 (Right-Center) -> -15%, Card 3 (Right) -> -34%
-  const desktopVideoTransform = useMemo(() => {
-    if (viewportMode !== 'desktop' || desktopActiveIdx === null) {
-      return 'translate3d(0%, 0%, 0) scale(1)';
-    }
-    const txByIdx = ['34%', '10.2%', '-15%', '-34%'];
-    const tx = txByIdx[desktopActiveIdx] ?? '0%';
-    return `translate3d(${tx}, 3.4%, 0) scale(1.68)`;
-  }, [viewportMode, desktopActiveIdx]);
-
-  const showDesktopPrev =
-    viewportMode === 'desktop' && desktopActiveIdx !== null && desktopActiveIdx > 0;
-  const showDesktopNext =
-    viewportMode === 'desktop' &&
-    desktopActiveIdx !== null &&
-    desktopActiveIdx < sectors.length - 1;
-
-  // GSAP Pinned 200% Scroll Choreography (entry/exit veils, optical drift, card count-up)
+  // GSAP Pinned Scroll Choreography (optical drift, per-card arrival & automatic 2s counters)
   useGSAP(
     () => {
       const section = sectionRef.current;
@@ -450,12 +413,6 @@ export function Sectors() {
           const { reduceMotion } = context.conditions ?? {};
 
           if (reduceMotion) {
-            if (whiteEntryVeilRef.current) {
-              gsap.set(whiteEntryVeilRef.current, { opacity: 0 });
-            }
-            if (daylightExitVeilRef.current) {
-              gsap.set(daylightExitVeilRef.current, { opacity: 0 });
-            }
             cardRefs.current.forEach((card) => {
               if (card) gsap.set(card, { opacity: 1, y: 0 });
             });
@@ -470,51 +427,59 @@ export function Sectors() {
           }
 
           const countProxies = sectors.map(() => ({ val: 0 }));
-          let countersStarted = false;
-          let counterTweens: gsap.core.Tween[] = [];
+          const cardCountersStarted = sectors.map(() => false);
+          const cardCounterTweens: (gsap.core.Tween | null)[] = sectors.map(() => null);
 
-          const setCounterTexts = (formattedValues?: string[]) => {
+          const setCounterTexts = () => {
             sectors.forEach((_, idx) => {
-              const valueStr = formattedValues ? formattedValues[idx] : '0';
               const desktopSpan = countSpanRefs.current[idx];
               const mobileSpan = mobileCountSpanRefs.current[idx];
-              if (desktopSpan) desktopSpan.textContent = valueStr;
-              if (mobileSpan) mobileSpan.textContent = valueStr;
+              if (desktopSpan) desktopSpan.textContent = '0';
+              if (mobileSpan) mobileSpan.textContent = '0';
             });
           };
 
           const killCounterTweens = () => {
-            counterTweens.forEach((t) => t.kill());
-            counterTweens = [];
-          };
-
-          const startCounters = () => {
-            if (countersStarted) return;
-            countersStarted = true;
-            killCounterTweens();
-
-            counterTweens = sectors.map((s, idx) => {
-              const proxy = countProxies[idx];
-              proxy.val = 0;
-              return gsap.to(proxy, {
-                val: s.numericTarget,
-                duration: 2,
-                ease: 'power2.out',
-                overwrite: true,
-                onUpdate: () => {
-                  const formatted = Math.round(proxy.val).toLocaleString('en-US');
-                  const desktopSpan = countSpanRefs.current[idx];
-                  const mobileSpan = mobileCountSpanRefs.current[idx];
-                  if (desktopSpan) desktopSpan.textContent = formatted;
-                  if (mobileSpan) mobileSpan.textContent = formatted;
-                },
-              });
+            cardCounterTweens.forEach((t, idx) => {
+              t?.kill();
+              cardCounterTweens[idx] = null;
             });
           };
 
+          const startCardCounter = (idx: number) => {
+            const sector = sectors[idx];
+            if (!sector || cardCountersStarted[idx]) return;
+            cardCountersStarted[idx] = true;
+            cardCounterTweens[idx]?.kill();
+
+            const proxy = countProxies[idx];
+            proxy.val = 0;
+            cardCounterTweens[idx] = gsap.to(proxy, {
+              val: sector.numericTarget,
+              duration: 2,
+              ease: 'power2.out',
+              overwrite: true,
+              onUpdate: () => {
+                const formatted = Math.round(proxy.val).toLocaleString('en-US');
+                const desktopSpan = countSpanRefs.current[idx];
+                const mobileSpan = mobileCountSpanRefs.current[idx];
+                if (desktopSpan) desktopSpan.textContent = formatted;
+                if (mobileSpan) mobileSpan.textContent = formatted;
+              },
+            });
+          };
+
+          startCardCounterRef.current = startCardCounter;
+
           const resetCounters = () => {
-            if (!countersStarted) return;
-            countersStarted = false;
+            let anyStarted = false;
+            for (let i = 0; i < cardCountersStarted.length; i++) {
+              if (cardCountersStarted[i]) {
+                anyStarted = true;
+                cardCountersStarted[i] = false;
+              }
+            }
+            if (!anyStarted) return;
             killCounterTweens();
             countProxies.forEach((p) => {
               p.val = 0;
@@ -531,8 +496,14 @@ export function Sectors() {
           const tl = gsap.timeline({
             defaults: { ease: 'none' },
             onUpdate: () => {
-              if (window.innerWidth >= 768 && tl.progress() >= 0.505) {
-                startCounters();
+              if (window.innerWidth >= 768) {
+                const currentTime = tl.time();
+                sectors.forEach((_, idx) => {
+                  // Trigger each card's 2-second counter right as that card finishes appearing
+                  if (currentTime >= 4 + idx * 11 + 13.5) {
+                    startCardCounter(idx);
+                  }
+                });
               }
             },
             scrollTrigger: {
@@ -543,16 +514,22 @@ export function Sectors() {
               scrub: MOTION.scrub,
               invalidateOnRefresh: true,
               onEnter: () => {
+                isMobileSectionVisibleRef.current = true;
                 useAppStore.getState().setNavTheme('dark');
                 useAppStore.getState().setBottomTheme('dark');
                 if (window.innerWidth < 768) {
-                  startCounters();
+                  startCardCounter(mobileActiveIdxRef.current);
                 }
               },
               onEnterBack: () => {
+                isMobileSectionVisibleRef.current = true;
                 useAppStore.getState().setNavTheme('dark');
                 useAppStore.getState().setBottomTheme('dark');
-                startCounters();
+                if (window.innerWidth < 768) {
+                  startCardCounter(mobileActiveIdxRef.current);
+                } else {
+                  sectors.forEach((_, idx) => startCardCounter(idx));
+                }
               },
               onLeaveBack: () => {
                 useAppStore.getState().setNavTheme('light');
@@ -567,57 +544,40 @@ export function Sectors() {
                   useAppStore.getState().setBottomTheme('light');
                 }
 
-                // Mobile carousel cards are already visible immediately when active
                 if (window.innerWidth < 768 && self.isActive) {
-                  startCounters();
+                  isMobileSectionVisibleRef.current = true;
+                  startCardCounter(mobileActiveIdxRef.current);
                 }
               },
             },
           });
 
-          // Mobile: start counters automatically as soon as entry veil clears (cards always visible);
-          // All views: reset counters only after scrolling completely back above #sectors
+          // Switch navbar contrast cleanly as #sectors enters navbar band; trigger visible mobile card counter
           ScrollTrigger.create({
             trigger: section,
-            start: 'top 48%',
+            start: 'top 60px',
             onEnter: () => {
+              isMobileSectionVisibleRef.current = true;
+              useAppStore.getState().setNavTheme('dark');
+              useAppStore.getState().setBottomTheme('dark');
               if (window.innerWidth < 768) {
-                startCounters();
+                startCardCounter(mobileActiveIdxRef.current);
               }
+            },
+            onLeaveBack: () => {
+              useAppStore.getState().setNavTheme('light');
+              useAppStore.getState().setBottomTheme('light');
             },
           });
 
           ScrollTrigger.create({
             trigger: section,
             start: 'top 98%',
-            onLeaveBack: resetCounters,
+            onLeaveBack: () => {
+              isMobileSectionVisibleRef.current = false;
+              resetCounters();
+            },
           });
-
-          // Quick edge crossfade from WhyUs into Sectors as it enters the viewport (zero blank white gap)
-          if (whiteEntryVeilRef.current) {
-            gsap.fromTo(
-              whiteEntryVeilRef.current,
-              { opacity: 1 },
-              {
-                opacity: 0,
-                ease: 'power1.out',
-                scrollTrigger: {
-                  trigger: section,
-                  start: 'top 92%',
-                  end: 'top 50%',
-                  scrub: MOTION.scrub,
-                  onUpdate: (self) => {
-                    if (self.progress >= 0.55) {
-                      useAppStore.getState().setNavTheme('dark');
-                    } else {
-                      useAppStore.getState().setNavTheme('light');
-                    }
-                    useAppStore.getState().setBottomTheme(self.progress >= 0.3 ? 'dark' : 'light');
-                  },
-                },
-              }
-            );
-          }
 
           // 0–100%: Gentle optical drift on video layer
           if (videoWrapRef.current) {
@@ -629,7 +589,7 @@ export function Sectors() {
             );
           }
 
-          // 4–51%: Lower-ocean frosted cards reveal left-to-right (counters trigger automatically once full)
+          // 4–51%: Lower-ocean frosted cards reveal left-to-right (each counter triggers once its card is full)
           sectors.forEach((_, idx) => {
             const startAt = 4 + idx * 11;
             const card = cardRefs.current[idx];
@@ -658,25 +618,8 @@ export function Sectors() {
             );
           }
 
-          // Subtle Sea Salt edge dissolve only as Sectors unpins and scrolls out into Network
-          if (daylightExitVeilRef.current) {
-            gsap.fromTo(
-              daylightExitVeilRef.current,
-              { opacity: 0 },
-              {
-                opacity: 0.85,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: section,
-                  start: 'bottom 95%',
-                  end: 'bottom 25%',
-                  scrub: MOTION.scrub,
-                },
-              }
-            );
-          }
-
           return () => {
+            startCardCounterRef.current = null;
             killCounterTweens();
           };
         }
@@ -699,26 +642,18 @@ export function Sectors() {
         ref={videoWrapRef}
         className="pointer-events-none absolute inset-0 z-0 will-change-transform"
       >
-        <div
-          className="h-full w-full will-change-transform transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-          style={{
-            transform: desktopVideoTransform,
-            transformOrigin: '50% 50%',
-          }}
-        >
-          <video
-            ref={videoRef}
-            src={videoSrc}
-            autoPlay
-            muted
-            loop
-            playsInline
-            disablePictureInPicture
-            preload="auto"
-            aria-hidden="true"
-            className={`bg-ambient-video h-full w-full object-cover transition-[object-position] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${videoPositionClass}`}
-          />
-        </div>
+        <video
+          ref={videoRef}
+          src={videoSrc}
+          autoPlay
+          muted
+          loop
+          playsInline
+          disablePictureInPicture
+          preload="auto"
+          aria-hidden="true"
+          className={`bg-ambient-video h-full w-full object-cover transition-[object-position] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${videoPositionClass}`}
+        />
 
         {/* Subtle Top Dark Atmospheric Scrim for Header Readability over Sunset Sky */}
         <div
@@ -763,68 +698,12 @@ export function Sectors() {
         </p>
       </header>
 
-      {/* DESKTOP Round Frosted Glass Prev/Next Navigation Buttons */}
-      <div className="pointer-events-none absolute inset-x-0 top-[46%] z-20 hidden -translate-y-1/2 items-center justify-between px-6 lg:flex xl:px-10">
-        <button
-          type="button"
-          onClick={() =>
-            setDesktopActiveIdx((prev) => (prev !== null && prev > 0 ? prev - 1 : prev))
-          }
-          tabIndex={showDesktopPrev ? 0 : -1}
-          aria-hidden={!showDesktopPrev}
-          aria-label="Previous vessel sector"
-          style={{
-            boxShadow:
-              '0 14px 32px -12px rgba(4, 12, 20, 0.65), 0 4px 12px -4px rgba(4, 12, 20, 0.45)',
-          }}
-          className={`flex h-12 w-12 items-center justify-center rounded-full border border-sea-salt/18 bg-night-port/26 text-sea-salt backdrop-blur-[1.5px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-sonar-cyan/65 hover:bg-night-port/42 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sonar-cyan motion-reduce:transition-none ${
-            showDesktopPrev
-              ? 'pointer-events-auto scale-100 opacity-100 cursor-pointer'
-              : 'pointer-events-none scale-90 opacity-0'
-          }`}
-        >
-          <CaretLeft size={20} weight="regular" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            setDesktopActiveIdx((prev) =>
-              prev !== null && prev < sectors.length - 1 ? prev + 1 : prev
-            )
-          }
-          tabIndex={showDesktopNext ? 0 : -1}
-          aria-hidden={!showDesktopNext}
-          aria-label="Next vessel sector"
-          style={{
-            boxShadow:
-              '0 14px 32px -12px rgba(4, 12, 20, 0.65), 0 4px 12px -4px rgba(4, 12, 20, 0.45)',
-          }}
-          className={`flex h-12 w-12 items-center justify-center rounded-full border border-sea-salt/18 bg-night-port/26 text-sea-salt backdrop-blur-[1.5px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-sonar-cyan/65 hover:bg-night-port/42 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sonar-cyan motion-reduce:transition-none ${
-            showDesktopNext
-              ? 'pointer-events-auto scale-100 opacity-100 cursor-pointer'
-              : 'pointer-events-none scale-90 opacity-0'
-          }`}
-        >
-          <CaretRight size={20} weight="regular" />
-        </button>
-      </div>
-
       {/* DESKTOP & IPAD PORTRAIT Dark Frosted Glass Cards Over Lower Ocean Band (2x2 on md, 4-col on lg+) */}
       <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 hidden md:block lg:bottom-8">
         <div className="mx-auto grid w-full max-w-[1440px] grid-cols-2 lg:grid-cols-4 items-stretch gap-3.5 px-6 sm:px-8 md:px-10 lg:gap-5 lg:px-12">
           {sectors.map((item, idx) => {
-            const activeCardIdx =
-              viewportMode === 'desktop'
-                ? desktopActiveIdx
-                : viewportMode === 'tablet'
-                  ? tabletActiveIdx
-                  : null;
-            const isSelected = activeCardIdx === idx;
-            const isDimmed =
-              hoveredIdx !== null
-                ? hoveredIdx !== idx
-                : viewportMode === 'desktop' && desktopActiveIdx !== null && desktopActiveIdx !== idx;
+            const isSelected = viewportMode === 'tablet' && tabletActiveIdx === idx;
+            const isDimmed = hoveredIdx !== null && hoveredIdx !== idx;
 
             return (
               <SectorTiltCard
@@ -834,12 +713,10 @@ export function Sectors() {
                 isHovered={hoveredIdx === idx}
                 isSelected={isSelected}
                 isDimmed={isDimmed}
-                isClickable={viewportMode === 'desktop' || viewportMode === 'tablet'}
+                isClickable={viewportMode === 'tablet'}
                 onHoverChange={setHoveredIdx}
                 onSelect={(selectedIdx) => {
-                  if (viewportMode === 'desktop') {
-                    setDesktopActiveIdx((prev) => (prev === selectedIdx ? null : selectedIdx));
-                  } else if (viewportMode === 'tablet') {
+                  if (viewportMode === 'tablet') {
                     setTabletActiveIdx(selectedIdx);
                   }
                 }}
@@ -936,20 +813,6 @@ export function Sectors() {
           ))}
         </div>
       </div>
-
-      {/* Quick Edge Crossfade Entry Veil from WhyUs */}
-      <div
-        ref={whiteEntryVeilRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-30 bg-sea-mist opacity-0"
-      />
-
-      {/* Soft Exit Veil as Sectors Unpins into Network */}
-      <div
-        ref={daylightExitVeilRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-30 bg-sea-salt opacity-0"
-      />
     </section>
   );
 }

@@ -26,6 +26,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uTime;
   uniform vec2 uResolution;
   uniform sampler2D uRippleMap;
+  uniform vec3 uCrestBg;
 
   varying vec2 vUv;
 
@@ -94,8 +95,8 @@ const FRAGMENT_SHADER = /* glsl */ `
     float aa = 1.6 / max(uResolution.y, 1.0);
     float waterMask = 1.0 - smoothstep(waveEdge - aa, waveEdge + aa, vUv.y);
 
-    // Exact Sea Mist (#E6EFF4) above crest for a zero-seam blend with Contact section
-    vec3 seaSalt = vec3(0.9020, 0.9373, 0.9569);
+    // Match Contact section background (--sea-mist) above the wave crest
+    vec3 seaSalt = uCrestBg;
     if (waterMask <= 0.001) {
       gl_FragColor = vec4(seaSalt, 1.0);
       return;
@@ -160,6 +161,24 @@ const FRAGMENT_SHADER = /* glsl */ `
     gl_FragColor = vec4(finalColor, 1.0);
   }
 `;
+
+function readCssHexToSrgbVec3(varName: string, fallback: THREE.Vector3): THREE.Vector3 {
+  try {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+    const hex = raw.startsWith('#') ? raw.slice(1) : '';
+    if (hex.length === 6) {
+      const r = parseInt(hex.slice(0, 2), 16);
+      const g = parseInt(hex.slice(2, 4), 16);
+      const b = parseInt(hex.slice(4, 6), 16);
+      if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+        return new THREE.Vector3(r / 255, g / 255, b / 255);
+      }
+    }
+  } catch {
+    // Fallback to #ECF6FC if CSS custom property is unavailable
+  }
+  return fallback;
+}
 
 function detectSoftwareWebGL(): boolean {
   try {
@@ -255,6 +274,12 @@ export function OceanWaveCanvas({
       uTime: { value: 0 },
       uResolution: { value: new THREE.Vector2(1, 1) },
       uRippleMap: { value: rippleTexture },
+      uCrestBg: {
+        value: readCssHexToSrgbVec3(
+          '--sea-mist',
+          new THREE.Vector3(0.9255, 0.9647, 0.9882)
+        ),
+      },
     };
 
     const geometry = new THREE.PlaneGeometry(2, 2);

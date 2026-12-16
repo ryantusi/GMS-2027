@@ -323,7 +323,7 @@ function WhyFlipTiltCard({
     <div
       ref={cardSlotRef}
       style={{ perspective: '1200px' }}
-      className={`why-card relative h-[224px] sm:h-[228px] lg:h-[225px] ${className}`}
+      className={`why-card relative h-[222px] sm:h-[224px] lg:h-[220px] xl:h-[225px] ${className}`}
     >
       {/* Hover 3D Tilt Wrapper (no overflow-hidden so preserve-3d stays intact) */}
       <div
@@ -601,40 +601,42 @@ export function WhyUs() {
       data-section="why-us"
       data-nav-theme="light"
       aria-label={sectionCopy?.heading ?? 'Why Choose Us?'}
-      className="relative min-h-[100dvh] w-full flex items-center bg-sea-mist text-deep-hull pt-16 pb-6 md:pt-[72px] md:pb-4 overflow-hidden"
+      className="relative w-full bg-sea-mist text-deep-hull pb-12 sm:pb-14 lg:pb-16 overflow-hidden"
     >
-      <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 md:px-12 lg:px-16">
-        {/* Centered Header Lockup */}
-        <div
-          ref={headerRef}
-          className="mx-auto max-w-2xl text-center"
-        >
-          <h2 className="font-display text-[length:clamp(1.8rem,3vw,2.6rem)] font-normal tracking-[-0.02em] text-deep-hull leading-[1.1] text-balance">
-            {sectionCopy?.heading}
-          </h2>
-          {sectionCopy?.subtitle && (
-            <p className="mt-2.5 mx-auto max-w-2xl font-sans text-sm md:text-[15px] text-deep-hull/75 leading-relaxed">
-              {sectionCopy.subtitle}
-            </p>
-          )}
-        </div>
+      <div className="min-h-[100dvh] w-full flex items-center pt-20 pb-8 md:pt-[84px] md:pb-10">
+        <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 md:px-12 lg:px-16">
+          {/* Centered Header Lockup */}
+          <div
+            ref={headerRef}
+            className="mx-auto max-w-2xl text-center"
+          >
+            <h2 className="font-display text-[length:clamp(1.8rem,3vw,2.6rem)] font-normal tracking-[-0.02em] text-deep-hull leading-[1.1] text-balance">
+              {sectionCopy?.heading}
+            </h2>
+            {sectionCopy?.subtitle && (
+              <p className="mt-2.5 mx-auto max-w-2xl font-sans text-sm md:text-[15px] text-deep-hull/75 leading-relaxed">
+                {sectionCopy.subtitle}
+              </p>
+            )}
+          </div>
 
-        {/* Mirrored Diagonal 4-Card 3D Flip Bento Grid fitting cleanly in one viewport */}
-        <div
-          ref={gridRef}
-          className="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 lg:gap-5"
-        >
-          {items.map((item) => (
-            <WhyFlipTiltCard
-              key={item.id}
-              item={item}
-              isFlipped={Boolean(flippedMap[item.id])}
-              onToggleFlip={() => toggleCardFlip(item.id)}
-              onFlipToFront={() => flipCardToFront(item.id)}
-              maxTilt={4}
-              className={getSpanClasses(item.span)}
-            />
-          ))}
+          {/* Mirrored Diagonal 4-Card 3D Flip Bento Grid fitting cleanly in one viewport */}
+          <div
+            ref={gridRef}
+            className="mt-6 md:mt-7 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 xl:gap-5"
+          >
+            {items.map((item) => (
+              <WhyFlipTiltCard
+                key={item.id}
+                item={item}
+                isFlipped={Boolean(flippedMap[item.id])}
+                onToggleFlip={() => toggleCardFlip(item.id)}
+                onFlipToFront={() => flipCardToFront(item.id)}
+                maxTilt={4}
+                className={getSpanClasses(item.span)}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </section>

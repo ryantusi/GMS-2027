@@ -136,7 +136,7 @@ export function Footer() {
       id="footer"
       data-section="footer"
       data-nav-theme="dark"
-      className="relative w-full min-h-[128px] md:min-h-[140px] overflow-hidden bg-[#005268] text-sea-salt select-none"
+      className="relative w-full min-h-[128px] md:min-h-[140px] overflow-hidden bg-sea-mist text-sea-salt select-none"
     >
       {/* Interactive Silky Ocean Wave Canvas + Undulating Top Crest */}
       <OceanWaveCanvas interactionRootRef={footerRef} />

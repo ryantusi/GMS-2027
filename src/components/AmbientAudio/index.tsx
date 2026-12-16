@@ -54,6 +54,10 @@ export function AmbientAudio() {
       capture: true,
       passive: true,
     });
+    window.addEventListener('touchend', onGesture, {
+      capture: true,
+      passive: true,
+    });
     window.addEventListener('keydown', onGesture, {
       capture: true,
       passive: true,
@@ -70,6 +74,7 @@ export function AmbientAudio() {
 
       window.removeEventListener('pointerdown', onGesture, { capture: true });
       window.removeEventListener('touchstart', onGesture, { capture: true });
+      window.removeEventListener('touchend', onGesture, { capture: true });
       window.removeEventListener('keydown', onGesture, { capture: true });
       window.removeEventListener('click', onGesture, { capture: true });
 
