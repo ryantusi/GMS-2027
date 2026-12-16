@@ -1,7 +1,7 @@
 {
   "section": {
     "heading": "Why Choose Us?",
-    "subtitle": "Our commitment to professionalism, excellence and vessel satisfaction sets us apart as the perfect Ship Chandler"
+    "subtitle": "We combine uncompromised store quality with competitive pricing to keep your vessels well-stocked and on schedule. Supported by round-the-clock 24/7 customer service and an exceptional global network, our team guarantees reliable, responsive, and cost-effective ship supply solutions at every port of call worldwide."
   },
   "why_choose_us": [
     {
@@ -11,7 +11,7 @@
       "video": "/why/quality.mp4",
       "href": "#memberships",
       "feature": "Uncompromised Quality of Stores",
-      "description": "Committed to procuring and supplying only the best quality of stores for vessel’s complete satisfaction and reliability; virtually removing any chance of supply related issues."
+      "description": "We adhere to strict quality control and international maritime standards across every department—from fresh provisions to technical engine and deck supplies. By sourcing exclusively from certified manufacturers and trusted vendors, we ensure that every item delivered onboard is durable, compliant, and ready for demanding sea conditions."
     },
     {
       "id": "availability",
@@ -20,7 +20,7 @@
       "video": "/why/avail.mp4",
       "href": "#contact",
       "feature": "24/7 Availability & Support",
-      "description": "We are available round the clock, across 10+ time zones, determined to assist you 24x7 regarding any queries, issues concerns and general assistance. Our all forms of contact is always monitored and replied swiftly."
+      "description": "Shipping schedules never sleep, and neither our operations team. Available 24 hours a day, 365 days a year, our dedicated coordinators respond promptly to urgent requisitions, last-minute itinerary changes, and tight port turnarounds to keep your vessel moving without delay."
     },
     {
       "id": "pricing",
@@ -29,7 +29,7 @@
       "video": "/why/price.mp4",
       "href": "#contact",
       "feature": "Competitive Prices for Enquiries",
-      "description": "Ensuring to quote our best and most competitive prices for our services and ship store enquiries. While others claim to assist in the most cost effective manner, we assure the same, while also promising zero compromise to quality and quantity."
+      "description": "Our pricing structure helps ship owners and managers optimize vessel operating budgets without ever sacrificing product reliability or service speed. While others claim to assist in the most cost-effective manner, we assure the same, while also promising zero compromise to quality and quantity."
     },
     {
       "id": "network",
@@ -38,7 +38,7 @@
       "video": "/why/network.mp4",
       "href": "#network",
       "feature": "Exceptional Global Network & Reach",
-      "description": "With our offices and warehouses across various parts of the globe, spread across 24 different time zones and across 5 continents, we are your one stop Ship Chandler assisting your complete vessel needs at all Major and Minor ports of most countries, worldwide."
+      "description": "With our offices and warehouses across various parts of the globe, spread across 24 different time zones and across 5 continents, we deliver seamless supply solutions wherever your fleet sails. Whether at berth or anchorage, our global reach guarantees consistent & dependable service across every international shipping routes."
     }
   ]
 }

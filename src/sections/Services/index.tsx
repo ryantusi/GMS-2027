@@ -9,8 +9,10 @@ import {
 } from 'react';
 import {
   Anchor,
+  Boat,
   Drop,
   Engine,
+  Gauge,
   GearSix,
   Handshake,
   Package,
@@ -99,6 +101,8 @@ function CashBundleIcon({ size = 22, className = '' }: ServiceIconProps) {
 
 const SERVICE_ICON_MAP: Record<string, ComponentType<ServiceIconProps>> = {
   gear: GearSix,
+  gauge: Gauge,
+  boat: Boat,
   drop: Drop,
   package: Package,
   handshake: Handshake,

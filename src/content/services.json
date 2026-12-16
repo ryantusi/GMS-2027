@@ -1,39 +1,39 @@
 {
   "ship_services": {
     "eyebrow": "Technical Ship Services",
-    "title": "Complete Marine Engineering and Ship Services for smooth sailing",
-    "description": "With the help of well established group of technicians and professional workers at every Major port across the globe, Global Marine Supplies provides various marine services.",
+    "title": "Complete Marine Engineering and Ship Services for Smooth Sailing",
+    "description": "With the help of well-established group of technicians and professional service experts at every major port across the globe, we provide numerous marine related services no matter where your vessel calls.",
     "media": {
       "photo": "/services/ship.png",
       "blueprint": "/services/blueprint.png",
       "vessel_designation": "VLCC / Technical Service General Arrangement · Scale 1:500"
     },
     "services_list": [
-      "Maintenance & Repair",
-      "Delivery of Spares (Onboard)",
-      "Motor Rewinding",
-      "Waste and Garbage Disposal",
-      "Cash to Master",
-      "Procurement of Ship Spares",
-      "Tank Cleaning Services",
-      "Underwater Services",
-      "Agency Services (at selected ports)"
+      "Barge Arrangements",
+      "Tank & Deck Cleaning",
+      "Ship Spares Delivery",
+      "Agency Services",
+      "Cash-To-Master",
+      "Waste Disposal",
+      "Calibration Services",
+      "Machinery Repair & Rewinding",
+      "Underwater Services"
     ],
     "items": [
       {
-        "name": "Procurement of Ship Spares",
-        "icon": "gear",
-        "zone": "Forward Forecastle",
-        "description": "Global OEM and class-certified spare part sourcing for deck machinery, valves and pumps.",
+        "name": "Barge Arrangements",
+        "icon": "boat",
+        "zone": "ALONGSIDE VESSEL",
+        "description": "Coordinated launch-boat and bunker or supply barge transfers alongside vessel at berth or anchorage.",
         "boxX": 9.2,
         "boxY": 50,
         "hullX": 23.5,
         "hullY": 50
       },
       {
-        "name": "Tank Cleaning Services",
+        "name": "Tank & Deck Cleaning",
         "icon": "drop",
-        "zone": "Cargo Tanks",
+        "zone": "CARGO & BALLAST TANKS",
         "description": "High-pressure butterworth washing, gas-freeing, mucking and cargo hold preparation.",
         "boxX": 27,
         "boxY": 13,
@@ -41,9 +41,9 @@
         "hullY": 41
       },
       {
-        "name": "Delivery of Spares (Onboard)",
+        "name": "Ship Spares Delivery",
         "icon": "package",
-        "zone": "Midship Crane & Manifold",
+        "zone": "MAIN DECK",
         "description": "Customs clearance, warehousing and launch-boat or crane transfer directly onto the deck.",
         "boxX": 48.5,
         "boxY": 13,
@@ -51,9 +51,9 @@
         "hullY": 40
       },
       {
-        "name": "Agency Services (at selected ports)",
+        "name": "Agency Services",
         "icon": "handshake",
-        "zone": "Bridge & Navigation",
+        "zone": "SHIP’S OFFICE",
         "description": "Full port clearance, husbandry, crew change logistics and port authority coordination.",
         "boxX": 70,
         "boxY": 13,
@@ -61,9 +61,9 @@
         "hullY": 38
       },
       {
-        "name": "Cash to Master",
+        "name": "Cash-To-Master",
         "icon": "cash",
-        "zone": "Master's Cabin",
+        "zone": "MASTER’S CABIN",
         "description": "Secure, insured onboard USD cash delivery directly to the Master with full port compliance.",
         "boxX": 91,
         "boxY": 13,
@@ -71,9 +71,9 @@
         "hullY": 44
       },
       {
-        "name": "Waste and Garbage Disposal",
+        "name": "Waste Disposal",
         "icon": "trash",
-        "zone": "MARPOL Reception",
+        "zone": "AFT & GARBAGE STATION",
         "description": "Certified MARPOL Annex I–V sludge, bilge water and segregated garbage barge reception.",
         "boxX": 27,
         "boxY": 87,
@@ -81,20 +81,20 @@
         "hullY": 59
       },
       {
-        "name": "Maintenance & Repair",
-        "icon": "wrench",
-        "zone": "Aft Machinery Space",
-        "description": "Riding squads and certified port technicians for structural welding, pipework and valve overhauls.",
+        "name": "Calibration Services",
+        "icon": "gauge",
+        "zone": "ECR & CCR",
+        "description": "Class-certified calibration and testing for pressure, temperature, gas detection and control instruments.",
         "boxX": 48.5,
         "boxY": 87,
         "hullX": 80,
         "hullY": 59
       },
       {
-        "name": "Motor Rewinding",
+        "name": "Machinery Repair & Rewinding",
         "icon": "engine",
         "zone": "Engine Room",
-        "description": "Rapid shore-workshop and voyage rewinding, dynamic balancing and varnish curing for marine motors.",
+        "description": "Rapid shore-workshop and voyage rewinding, dynamic balancing and machinery overhauls.",
         "boxX": 70,
         "boxY": 87,
         "hullX": 93,
@@ -103,7 +103,7 @@
       {
         "name": "Underwater Services",
         "icon": "anchor",
-        "zone": "Hull & Propeller",
+        "zone": "HULL & PROPELLER",
         "description": "Class-approved hull cleaning, propeller polishing, CCTV inspection and sea-chest grating work.",
         "boxX": 91,
         "boxY": 87,

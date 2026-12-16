@@ -33,9 +33,9 @@
     "max_timeout_ms": 8000
   },
   "network_section": {
-    "eyebrow": "Global presence",
+    "eyebrow": "Our Global Presence",
     "title": "Worldwide Locations",
-    "subtitle": "Explore our extensive list of global offices, with operations at all ports of each country",
+    "subtitle": "Explore our extensive list of global offices, warehouses and supply points with operations at every port, anchorage & OPL area of each country:",
     "search_placeholder": "Search a country...",
     "office_badge": "Office",
     "coverage_badge": "Coverage",
@@ -49,7 +49,7 @@
   },
   "contact_section": {
     "heading": "Let's Connect",
-    "reassurance": "Our central operations desk is available 24/7. Reach out for a specialised quote or to enquire about our ship supply services.",
+    "reassurance": "Our operations & customer support is available round the clock 24/7. Reach out to us for a specialised quote for your rfq’s, or enquire about our extensive global services and supply scope.",
     "operations_online_label": "Operations online",
     "head_office_city": "Dubai",
     "head_office_longitude": 55.2708,

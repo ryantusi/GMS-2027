@@ -660,7 +660,7 @@ export function Network() {
             }`}
           >
             {netCopy?.subtitle && (
-              <p className="mt-3 max-w-[46ch] font-sans text-sm md:text-[15px] leading-relaxed text-deep-hull/75">
+              <p className="mt-3 max-w-[52ch] font-sans text-sm md:text-[15px] leading-relaxed text-deep-hull/75">
                 {netCopy.subtitle}
               </p>
             )}

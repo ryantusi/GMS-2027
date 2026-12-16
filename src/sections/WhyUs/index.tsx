@@ -426,12 +426,12 @@ function WhyFlipTiltCard({
               WebkitBackfaceVisibility: 'hidden',
               boxShadow: backRestShadow,
             }}
-            className={`absolute inset-0 overflow-hidden rounded-3xl p-5 sm:p-6 md:p-7 flex flex-col justify-between gap-3 ${backSurfaceClasses} ${
+            className={`absolute inset-0 overflow-hidden rounded-3xl p-4 sm:p-5 md:p-6 flex flex-col justify-between gap-2 ${backSurfaceClasses} ${
               isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
             <p
-              className={`font-sans text-[13px] sm:text-[13.5px] lg:text-[14.5px] leading-snug sm:leading-relaxed ${
+              className={`font-sans text-[12px] sm:text-[13px] lg:text-[13.5px] xl:text-[14px] leading-snug sm:leading-[1.45] ${
                 isDarkVariant ? 'text-sea-salt/85' : 'text-deep-hull/80'
               }`}
             >
@@ -608,13 +608,13 @@ export function WhyUs() {
           {/* Centered Header Lockup */}
           <div
             ref={headerRef}
-            className="mx-auto max-w-2xl text-center"
+            className="mx-auto max-w-3xl text-center"
           >
             <h2 className="font-display text-[length:clamp(1.8rem,3vw,2.6rem)] font-normal tracking-[-0.02em] text-deep-hull leading-[1.1] text-balance">
               {sectionCopy?.heading}
             </h2>
             {sectionCopy?.subtitle && (
-              <p className="mt-2.5 mx-auto max-w-2xl font-sans text-sm md:text-[15px] text-deep-hull/75 leading-relaxed">
+              <p className="mt-2.5 mx-auto max-w-3xl font-sans text-sm md:text-[15px] text-deep-hull/75 leading-relaxed">
                 {sectionCopy.subtitle}
               </p>
             )}

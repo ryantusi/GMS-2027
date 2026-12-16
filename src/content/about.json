@@ -1,11 +1,11 @@
 {
   "about_us": {
     "eyebrow": "Who we are",
-    "heading": "Your trusted Marine Supply partner; Ensuring smooth sailing of your vessels",
+    "heading": "Your trusted global marine supply partner, ensuring smooth & uninterrupted sailing of your vessels",
     "subheading": "One stop Ship Chandlers; At a Global level",
-    "description": "We at Global Marine Supplies, are Complete Ship Store Suppliers (Ship Chandlers), dealing complete supplies for vessels calling any port, Globally. With our head office in the UAE, and warehouse branches at India, Egypt, Turkey, Singapore, Sri Lanka & Bangladesh, Our group comprises a team of highly skilled and professional workforce, with more than 30+ years of experience in the maritime supply industry.",
+    "description": "We at Global Marine Supplies are Complete Ship Store Suppliers (Shipchandlers), providing comprehensive vessel requirements at any ports globally. With our GMS offices and operational network at every major maritime hub, our group comprises teams of highly skilled and professional workforce, with more than 30+ years of experience in the maritime supply industry.",
     "scope_eyebrow": "Our scope of supply",
-    "scope_summary": "Our scope covers the supply of A to Z, Complete Ship Supplies which includes Provisions, Technical, Engine, Deck, Cabin, Safety/Anti Piracy, Wire & Mooring Ropes, Marine Chemicals & Gases, LSA FFA, Bonded Stores, etc. We also undertake various ship services like Waste Disposal, Cash to Master, Motor Rewinding, Maintenance & Repair, Delivery of Spares, etc.",
+    "scope_summary": "We are capable of fulfilling all types of vessel store requirements such as Provision, Technical, Engine, Deck, Cabin, Wire & Mooring Ropes, LSA & FFA, Marine Chemicals, Gases & Paints, Bonded, Anti-Piracy, Safety, Medicines, General Ship Stores, etc. In addition to ship supplies, we also undertake a wide range of marine-related services, including Machinery Maintenance & Repair, Ship Spares, Motor Rewinding, Calibration Services, Waste Disposal, Barge arrangements, Cash-to-master, Agency Services, and much more.",
     "collage": [
       {
         "id": "warehouse",
@@ -36,17 +36,17 @@
   "counter": [
     {
       "text": "Countries Served",
-      "count": 75,
+      "count": 100,
       "suffix": "+"
     },
     {
       "text": "Ports Served",
-      "count": 1000,
+      "count": 1250,
       "suffix": "+"
     },
     {
       "text": "Vessels Served",
-      "count": 2500,
+      "count": 2000,
       "suffix": "+"
     }
   ]

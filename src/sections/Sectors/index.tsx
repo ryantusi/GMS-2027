@@ -700,9 +700,9 @@ export function Sectors() {
         <h2 className="font-display text-3xl font-normal leading-[1.08] tracking-[-0.02em] text-sea-salt drop-shadow-[0_2px_18px_rgba(8,20,32,0.45)] sm:text-4xl lg:text-[2.75rem]">
           {sectionCopy?.heading ?? 'Sectors We Serve'}
         </h2>
-        <p className="mt-2.5 max-w-xl font-sans text-sm leading-relaxed text-sea-salt/85 drop-shadow-[0_1px_10px_rgba(8,20,32,0.5)] sm:text-[15px]">
+        <p className="mt-2.5 max-w-xl md:max-w-2xl lg:max-w-3xl font-sans text-sm leading-relaxed text-sea-salt/85 drop-shadow-[0_1px_10px_rgba(8,20,32,0.5)] sm:text-[15px]">
           {sectionCopy?.subtitle ??
-            'We serve, supply and cater any ship requirements across various shipping sectors'}
+            'From high-capacity commercial fleets and major cruise liners to hard-working tug boats and specialized naval vessels; we cater complete ship supplies and services across every major maritime sector. Backed by extensive global experience to ensure prompt, compliant, and seamless support for every vessel that calls at port.'}
         </p>
       </header>
 

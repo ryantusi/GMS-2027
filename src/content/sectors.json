@@ -1,21 +1,22 @@
 {
   "section": {
     "heading": "Sectors We Serve",
-    "subtitle": "We serve, supply and cater any ship requirements across various shipping sectors",
+    "subtitle": "From high-capacity commercial fleets and major cruise liners to hard-working tug boats and specialized naval vessels; we cater complete ship supplies and services across every major maritime sector. Backed by extensive global experience to ensure prompt, compliant, and seamless support for every vessel that calls at port.",
     "background_video": "/sectors/Sectors1.mp4"
   },
   "sectors_served": [
     {
       "id": "commercial",
       "sector": "Commercial Vessels",
-      "data": "2000",
+      "data": "1500",
       "suffix": "+",
       "subtypes": [
-        "Container Feeders & ULCVs",
+        "Container Ships",
         "Bulk Carriers",
-        "VLCC / Chemical Tankers",
+        "Crude & Oil Tankers",
         "LNG & LPG Carriers",
-        "Ro-Ro & General Cargo"
+        "Ro-Ro Carriers",
+        "General Cargo Vessels"
       ]
     },
     {
@@ -24,34 +25,40 @@
       "data": "50",
       "suffix": "+",
       "subtypes": [
-        "Ocean Cruise Liners",
-        "Expedition Cruise Ships",
-        "Ro-Pax Ferries",
-        "Superyachts"
+        "Ocean Cruise Liner",
+        "Expedition Cruises",
+        "Passenger Ferries",
+        "Cruise Boats",
+        "Super & Mega Yacht",
+        "Passenger Liners"
       ]
     },
     {
       "id": "tugs",
-      "sector": "Tug Boats",
-      "data": "500",
+      "sector": "Tug Boats & Offshore",
+      "data": "250",
       "suffix": "+",
       "subtypes": [
         "Harbour & Terminal Tugs",
-        "Anchor Handling (AHTS)",
-        "Platform Supply (PSV)",
-        "Offshore Support & Crew Boats"
+        "Anchor Handling Tugs",
+        "Salvage Tugs",
+        "Platform Supply Vessels",
+        "Offshore & Crew Boats",
+        "Barge-Handling & Pusher Tugs"
       ]
     },
     {
       "id": "navy",
       "sector": "Navy Vessels",
-      "data": "15",
+      "data": "25",
       "suffix": "+",
       "subtypes": [
-        "Frigates & Corvettes",
+        "Frigates & Destroyers",
+        "Corvettes & Attack Craft",
         "Fleet Replenishment Oilers",
-        "Offshore Patrol Vessels (OPV)",
-        "Coast Guard Cutters"
+        "Offshore Patrol Vessels",
+        "Coast Guard Cutters",
+        "Landing & Survey Ships"
       ]
     }
   ]

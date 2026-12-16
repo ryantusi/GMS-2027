@@ -3,7 +3,11 @@
     "eyebrow": "Accreditations & Memberships",
     "heading": "Our Memberships",
     "runway_label": "Accredited",
-    "subtitle": "Every requisition, bonded cold-chain transfer, and technical dispatch operates under internationally audited maritime and quality management frameworks—delivering verifiable compliance across every major port and anchorage.",
+    "subtitle": "As a fully accredited ship chandling company, we are committed to delivering reliable maritime supply solutions at the highest industry standards. Through our active memberships in leading global maritime associations, as well as major digital procurement platforms including ShipServ, ProcureShip, and MESPAS, we ensure seamless and efficient service for vessels worldwide. Furthermore, our operations are backed by internationally recognized ISO 9001 and ISO 22000 certifications, guaranteeing strict adherence to quality management and safety standards across every delivery.",
+    "subtitle_paragraphs": [
+      "As a fully accredited ship chandling company, we are committed to delivering reliable maritime supply solutions at the highest industry standards. Through our active memberships in leading global maritime associations, as well as major digital procurement platforms including ShipServ, ProcureShip, and MESPAS, we ensure seamless and efficient service for vessels worldwide.",
+      "Furthermore, our operations are backed by internationally recognized ISO 9001 and ISO 22000 certifications, guaranteeing strict adherence to quality management and safety standards across every delivery."
+    ],
     "interaction_hint": "Drag, scroll or press ↑ ↓ to inspect · Click to view certificate",
     "viewer_labels": {
       "issuer": "Issuing body",

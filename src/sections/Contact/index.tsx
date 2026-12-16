@@ -687,7 +687,7 @@ export function Contact() {
               <h2 className="font-display text-[clamp(2rem,2.9vw,2.75rem)] font-normal leading-[1.06] tracking-tight text-deep-hull text-balance">
                 {contactCopy?.heading ?? "Let's Connect"}
               </h2>
-              <p className="mt-2 max-w-[46ch] font-sans text-[14px] leading-relaxed text-deep-hull/72">
+              <p className="mt-2 max-w-[52ch] font-sans text-[14px] leading-relaxed text-deep-hull/72">
                 {contactCopy?.reassurance}
               </p>
 

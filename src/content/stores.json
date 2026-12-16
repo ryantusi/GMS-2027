@@ -15,11 +15,14 @@
       "icon": "package",
       "description": "Your one-stop shop for daily essentials, quality groceries, and fresh produce",
       "items": [
-        "Fresh produce (fruits and vegetables)",
-        "Dairy products and eggs",
-        "Meat, poultry, and seafood",
-        "Dry groceries and pantry essentials",
-        "Beverages and canned goods"
+        "Fresh Fruits & Vegetables",
+        "Frozen Meats & Poultry",
+        "Fresh & Frozen Seafood",
+        "Dairy & Eggs",
+        "Dry Stores & Grains",
+        "Canned & Preserved Goods",
+        "Cooking Oils, Spices & Condiments",
+        "Bakery & Beverages"
       ]
     },
     {
@@ -29,11 +32,14 @@
       "icon": "wrench",
       "description": "High-quality engine parts, lubricants, and accessories for all your maintenance needs",
       "items": [
-        "Engine spare parts and accessories",
-        "Lubricants and oils",
-        "Valves, cocks, and fittings",
-        "Gaskets, packings, and jointings",
-        "Hand tools and pneumatic tools"
+        "Hand, Power & Cutting Tools",
+        "Fasteners, Metals & Raw Materials",
+        "Pipes, Fittings & Valves",
+        "Packings, Jointings & Seals",
+        "Welding, Brazing & Pneumatic Equipment",
+        "Measuring, Testing & Electrical Instruments",
+        "Pumps, Filters & Engine Spare Parts",
+        "Marine Lubricants & Workshop Consumables"
       ]
     },
     {
@@ -43,11 +49,14 @@
       "icon": "anchor",
       "description": "Comprehensive selection of tools, equipment, and supplies for a well-equipped and safe deck",
       "items": [
-        "Wire and mooring ropes",
-        "Rigging hardware and shackles",
-        "Paints, brushes, and coating supplies",
-        "Anti-piracy equipment and security gear",
-        "Cleaning equipment and deck maintenance tools"
+        "Mooring Ropes, Wire Ropes & Rigging",
+        "Marine Paints, Coatings & Painting Equipment",
+        "Personal Protective Equipment (PPE) & Workwear",
+        "Hoses, Couplings & Deck Wash Equipment",
+        "Deck Hardware, Anchoring & Cargo Gear",
+        "Nautical Charts & Publications",
+        "Navigation & Bridge Supplies",
+        "Cleaning, Maintenance & Pneumatic Tools"
       ]
     },
     {
@@ -57,11 +66,14 @@
       "icon": "lightning",
       "description": "Reliable electrical supplies, cables, and components to meet all your power needs",
       "items": [
-        "Marine cables and wiring",
-        "Lighting fixtures and LED bulbs",
-        "Electrical switches, plugs, and sockets",
-        "Fuses, circuit breakers, and relays",
-        "Motors and electrical accessories"
+        "Marine Cables, Wires & Cable Management",
+        "Marine Lighting, Lamps & Fixtures",
+        "Switchgear, Circuit Breakers & Fuses",
+        "Plugs, Sockets, Switches & Junction Boxes",
+        "Batteries, Chargers & Power Supplies",
+        "Motors, Fans & Heating Elements",
+        "Electrical Testing Instruments & Tools",
+        "Electrical Consumables, Sensors & Automation Parts"
       ]
     },
     {
@@ -71,11 +83,14 @@
       "icon": "cube",
       "description": "Comfortable, stylish furnishings, and amenities to enhance your cabin's comfort",
       "items": [
-        "Bedding, linens, pillows, and blankets",
-        "Galley utensils, tableware, and messroom supplies",
-        "Bathroom amenities and toiletries",
-        "Furnishings, curtains, and carpets",
-        "Cleaning supplies and laundry products"
+        "Galley Utensils, Cookware & Appliances",
+        "Tableware, Crockery & Cutlery",
+        "Bedding, Linens & Soft Furnishings",
+        "Cleaning Chemicals, Detergents & Disinfectants",
+        "Janitorial Supplies & Cleaning Equipment",
+        "Paper Products & Disposables",
+        "Crew Toiletries & Personal Care",
+        "Cabin Hardware Items"
       ]
     },
     {
@@ -85,11 +100,14 @@
       "icon": "lifebuoy",
       "description": "Comprehensive safety gear, protective equipment, and supplies to ensure your protection",
       "items": [
-        "Personal Protective Equipment (PPE)",
-        "Life-Saving Appliances (LSA)",
-        "Fire-Fighting Appliances (FFA)",
-        "Gas detectors and safety harnesses",
-        "First aid kits and emergency supplies"
+        "Lifesaving Appliances (LSA)",
+        "Firefighting Equipment (FFA)",
+        "Respiratory & Breathing Apparatus",
+        "Pyrotechnics & Distress Signals",
+        "Fall Protection & Confined Space Gear",
+        "IMO Safety Signs, Tapes & Reflective Markings",
+        "Marine Medical, First Aid & Spill Control",
+        "Gas Detection & Emergency Escape Equipment"
       ]
     },
     {
@@ -99,10 +117,14 @@
       "icon": "file",
       "description": "Essential office supplies and work related instruments to ensure smooth and uninterrupted workflow",
       "items": [
-        "Logbooks, navigation charts, and publications",
-        "Printer paper, pens, notebooks, and binders",
-        "Office stationery and filing essentials",
-        "Calculators and measuring instruments"
+        "Paper, Writing & Correction Supplies",
+        "Filing, Archiving & Binding Supplies",
+        "Desk Organizers & Fastening Accessories",
+        "Adhesives, Tapes & Mailing Supplies",
+        "Marine Logbooks, Forms & Certificates",
+        "Navigation & Chartroom Stationery",
+        "Printer Cartridges & Spare Toners",
+        "IT Hardware & Software"
       ]
     },
     {
@@ -112,10 +134,14 @@
       "icon": "shield",
       "description": "A wide range of duty-free goods, including electronics, spirits, and more for your convenience",
       "items": [
-        "Duty-free spirits, beers, and wines",
-        "Tobacco and cigarettes",
-        "Duty-free electronics and gadgets",
-        "Confectionery, snacks, and personal care items"
+        "Spirits & Liquors (Duty-Free)",
+        "Beers, Wines & Ciders",
+        "Tobacco & Smoking Accessories",
+        "Confectionery, Chocolates & Gourmet Snacks",
+        "Soft Drinks, Juices & Energy Drinks",
+        "Perfumes, Cosmetics & Personal Care",
+        "Crew Apparel, Footwear & Slop Chest",
+        "Crew Electronics, Gifts & Recreation"
       ]
     },
     {
@@ -125,10 +151,14 @@
       "icon": "drop",
       "description": "Specialized chemicals, industrial gases, and solutions for various applications",
       "items": [
-        "Industrial gases (Oxygen, Acetylene, Nitrogen, Refrigerants)",
-        "Boiler and water treatment chemicals",
-        "Tank cleaning and cargo hold cleaning chemicals",
-        "Degreasers, solvents, and maintenance chemicals"
+        "Boiler & Cooling Water Treatment Chemicals",
+        "Fuel Oil & Lube Oil Additives",
+        "Tank Cleaning & Cargo Hold Chemicals",
+        "Engine Room & Deck Maintenance Cleaners",
+        "Sewage, Potable Water & Accommodation Chemicals",
+        "Refrigerant Gases (HVAC & Reefer Systems)",
+        "Welding, Cutting & Purging Gases",
+        "Calibration, Span & Specialty Medical Gases"
       ]
     }
   ]

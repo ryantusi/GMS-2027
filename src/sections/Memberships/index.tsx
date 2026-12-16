@@ -57,7 +57,7 @@ export function Memberships() {
   const sectionRef = useRef<HTMLElement>(null);
   const contentWrapRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const missionRef = useRef<HTMLParagraphElement>(null);
+  const missionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const dissolveOverlayRef = useRef<HTMLDivElement>(null);
   const wheelViewportRef = useRef<HTMLDivElement>(null);
@@ -698,14 +698,18 @@ export function Memberships() {
               </span>
             )}
 
-            {sectionCopy?.subtitle && (
-              <p
+            {(sectionCopy?.subtitle_paragraphs?.length || sectionCopy?.subtitle) && (
+              <div
                 ref={missionRef}
-                aria-label={sectionCopy.subtitle}
-                className="mt-5 max-w-[38ch] font-sans text-[15px] sm:text-base md:text-[17px] font-normal leading-[1.68] text-deep-hull"
+                aria-label={sectionCopy?.subtitle}
+                className="mt-5 max-w-[44ch] space-y-4 font-sans text-[15px] sm:text-[15.5px] md:text-[16.5px] font-normal leading-[1.64] text-deep-hull"
               >
-                {sectionCopy.subtitle}
-              </p>
+                {(sectionCopy.subtitle_paragraphs ?? [sectionCopy.subtitle]).map(
+                  (para, i) => (
+                    <p key={i}>{para}</p>
+                  )
+                )}
+              </div>
             )}
           </div>
 

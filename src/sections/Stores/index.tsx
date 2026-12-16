@@ -665,12 +665,12 @@ export function Stores() {
                   {activeStore.items.map((item) => (
                     <li
                       key={item}
-                      className="overflow-hidden flex items-center gap-2 font-sans text-xs text-sea-salt/75"
+                      className="overflow-hidden flex items-start gap-2 font-sans text-xs text-sea-salt/75 leading-snug"
                     >
                       <CheckCircle
                         size={14}
                         weight="fill"
-                        className="shrink-0 text-sonar-cyan"
+                        className="mt-0.5 shrink-0 text-sonar-cyan"
                       />
                       <span className="store-detail-line">{item}</span>
                     </li>
@@ -762,17 +762,17 @@ export function Stores() {
                           </p>
                         </div>
 
-                        <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5">
+                        <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
                           {store.items.map((item) => (
                             <li
                               key={item}
-                              className="overflow-hidden flex items-center gap-1.5 font-sans text-xs text-sea-salt/75 truncate"
+                              className="overflow-hidden flex items-start gap-1.5 font-sans text-[11.5px] xl:text-xs text-sea-salt/75 leading-snug"
                             >
                               <span
                                 aria-hidden="true"
-                                className="h-1 w-1 shrink-0 rounded-full bg-sonar-cyan"
+                                className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sonar-cyan"
                               />
-                              <span className="store-detail-line truncate">
+                              <span className="store-detail-line">
                                 {item}
                               </span>
                             </li>

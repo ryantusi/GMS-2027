@@ -738,7 +738,7 @@ export function Hero() {
               </span>
               <p className="max-w-[260px] sm:max-w-[340px] md:max-w-[380px] lg:max-w-[420px] font-sans text-xs sm:text-sm lg:text-[15px] font-normal leading-snug text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]">
                 {hero?.subtitle ??
-                  'Determined to serve your vessels with Complete Ship Store requirements across every Major & Minor Ports, Globally.'}
+                  'Determined to serve your vessels with complete ship store requirements across every major and minor ports, globally.'}
               </p>
             </div>
 
@@ -853,12 +853,12 @@ export function Hero() {
             : 'pointer-events-auto absolute inset-x-0 top-0 h-[100dvh] z-20 flex items-center justify-center px-3 sm:px-5 lg:px-6 pt-16 sm:pt-20 lg:pt-24 pb-3 sm:pb-6 lg:pb-8 opacity-0'
         }
       >
-        <div className="w-[92vw] sm:w-[90vw] md:w-[88vw] lg:w-[84vw] xl:w-[78vw] max-w-5xl h-auto max-h-[calc(100dvh-5rem)] lg:h-[72vh] lg:max-h-[600px] lg:min-h-[420px] flex flex-col lg:flex-row gap-2.5 sm:gap-3.5 lg:gap-5 mt-1 sm:mt-3 lg:mt-6">
+        <div className="w-[92vw] sm:w-[90vw] md:w-[88vw] lg:w-[84vw] xl:w-[78vw] max-w-5xl h-auto max-h-[calc(100dvh-5rem)] lg:h-[74vh] lg:max-h-[630px] lg:min-h-[440px] flex flex-col lg:flex-row gap-2.5 sm:gap-3.5 lg:gap-5 mt-1 sm:mt-3 lg:mt-6">
           {/* Tile 1: Landscape Visual Banner (< 1024px) / Left 60% Carousel (>= 1024px) */}
           <BentoTiltTile
             isImageTile
             maxTilt={3}
-            className="relative w-full h-[145px] sm:h-[210px] md:h-[260px] lg:w-[60%] lg:h-full shrink-0 rounded-2xl lg:rounded-3xl overflow-hidden bg-white flex flex-col justify-end"
+            className="relative w-full h-[125px] sm:h-[200px] md:h-[245px] lg:w-[60%] lg:h-full shrink-0 rounded-2xl lg:rounded-3xl overflow-hidden bg-white flex flex-col justify-end"
           >
             {/* Image 1 (Base): Provisions & Ship Stores */}
             <img
@@ -902,12 +902,12 @@ export function Hero() {
             </div>
           </BentoTiltTile>
 
-          {/* Bottom Grid / Right Column: asymmetric split across mobile, tablet (5/7 cols), and desktop (28% / 72% stacked) */}
+          {/* Bottom Grid / Right Column: asymmetric split across mobile, tablet (5/7 cols), and desktop (26% / 74% stacked) */}
           <div className="w-full lg:w-[40%] lg:h-full flex flex-col sm:grid sm:grid-cols-12 lg:flex lg:flex-col gap-2.5 sm:gap-3.5 lg:gap-4">
-            {/* Tile 2 (Top-Right Summary Card: ~28% height on desktop, compact on mobile, 5-col on tablet) */}
+            {/* Tile 2 (Top-Right Summary Card: ~26% height on desktop, compact on mobile, 5-col on tablet) */}
             <BentoTiltTile
               maxTilt={4.5}
-              className="relative sm:col-span-5 lg:h-[28%] lg:flex-none rounded-2xl lg:rounded-3xl bg-white p-3 sm:p-4 lg:px-6 lg:py-4 flex flex-col justify-center sm:justify-between lg:justify-center border border-slate-100/90 overflow-hidden"
+              className="relative sm:col-span-5 lg:h-[26%] lg:flex-none rounded-2xl lg:rounded-3xl bg-white p-3 sm:p-4 lg:px-6 lg:py-4 flex flex-col justify-center sm:justify-between lg:justify-center border border-slate-100/90 overflow-hidden"
             >
               <div className="my-auto flex flex-row sm:flex-col items-center sm:items-start justify-start gap-3 sm:gap-0 lg:w-full">
                 {/* GMS Icon shown on mobile/tablet where vertical space allows; omitted on compact desktop top card */}
@@ -918,7 +918,7 @@ export function Hero() {
                 />
                 <div className="w-full">
                   <div className="flex items-center justify-between gap-3">
-                    <h2 className="font-display text-lg sm:text-2xl md:text-[26px] lg:text-[28px] xl:text-[32px] font-semibold text-deep-hull tracking-tight leading-none">
+                    <h2 className="font-display text-lg sm:text-2xl md:text-[26px] lg:text-[28px] xl:text-[30px] font-semibold text-deep-hull tracking-tight leading-none">
                       About Us
                     </h2>
                     <div
@@ -926,8 +926,8 @@ export function Hero() {
                       className="hidden lg:block h-1 w-10 shrink-0 bg-gradient-to-r from-[#00609C] to-[#00A3E0] rounded-full"
                     />
                   </div>
-                  <p className="font-sans text-[11.5px] sm:text-[13px] lg:text-[13.5px] xl:text-[14px] text-slate-600 leading-snug font-normal mt-1 sm:mt-2 lg:mt-1.5">
-                    Your trusted Marine Supply Partner; Ensuring smooth sailing of your vessels
+                  <p className="font-sans text-[11.5px] sm:text-[13px] lg:text-[13px] xl:text-[13.5px] text-slate-600 leading-snug font-normal mt-1 sm:mt-2 lg:mt-1.5">
+                    Your trusted global marine supply partner, ensuring smooth &amp; uninterrupted sailing of your vessels
                   </p>
                 </div>
               </div>
@@ -940,17 +940,17 @@ export function Hero() {
               </div>
             </BentoTiltTile>
 
-            {/* Tile 3 (Dynamic / Scroll-Driven Content: ~72% height on desktop, 7-col on tablet, spacious on mobile) */}
+            {/* Tile 3 (Dynamic / Scroll-Driven Content: ~74% height on desktop, 7-col on tablet, spacious on mobile) */}
             <BentoTiltTile
               maxTilt={4.5}
-              className="relative sm:col-span-7 min-h-[205px] sm:min-h-[215px] lg:min-h-0 lg:flex-1 rounded-2xl lg:rounded-3xl bg-white p-3.5 sm:p-5 lg:p-6 xl:p-7 flex flex-col justify-between border border-slate-100/90 overflow-hidden"
+              className="relative sm:col-span-7 min-h-[205px] sm:min-h-[225px] lg:min-h-0 lg:flex-1 rounded-2xl lg:rounded-3xl bg-white p-3.5 sm:p-5 lg:p-6 xl:p-7 flex flex-col justify-between border border-slate-100/90 overflow-hidden"
             >
               {/* Header: Content title and 3-Segment Progress bar with active muted part number */}
               <div className="flex items-end justify-between gap-3 border-b border-slate-100 pb-2 sm:pb-2.5 mb-2">
                 <div className="relative h-5 overflow-hidden flex-1">
                   <div ref={stageTag1Ref} className="absolute inset-0 flex items-center font-sans text-[11px] sm:text-xs">
                     <span className="text-slate-600 uppercase tracking-wider font-semibold truncate">
-                      Complete Chandlers
+                      Complete Suppliers
                     </span>
                   </div>
                   <div ref={stageTag2Ref} className="absolute inset-0 flex items-center font-sans text-[11px] sm:text-xs opacity-0">
@@ -996,26 +996,46 @@ export function Hero() {
                 </div>
               </div>
 
-              {/* Dynamic Paragraphs (User's exact texts, zero clipping across breakpoints) */}
-              <div className="relative flex-1 flex items-center my-auto overflow-hidden">
-                {/* Paragraph 1 */}
-                <div ref={contentPara1Ref} className="w-full">
-                  <p className="font-sans text-[13px] sm:text-sm lg:text-[16px] text-slate-700 leading-relaxed">
-                    We at Global Marine Supplies, are Complete Ship Store Suppliers (Ship Chandlers), dealing complete supplies for vessels calling any port, Globally.
+              {/* Dynamic Two-Paragraph Stages stacked in a shared CSS grid cell so height always accommodates tallest stage */}
+              <div className="relative flex-1 grid grid-cols-1 items-center my-auto">
+                {/* Part 1 */}
+                <div ref={contentPara1Ref} className="col-start-1 row-start-1 w-full space-y-2 lg:space-y-2.5">
+                  <p className="font-sans text-[11.5px] sm:text-[12.5px] lg:text-[13.5px] xl:text-[14.5px] text-slate-700 leading-snug lg:leading-relaxed">
+                    We at Global Marine Supplies are{' '}
+                    <strong className="font-semibold text-deep-hull">Complete Ship Store Suppliers</strong>{' '}
+                    (Shipchandlers), providing comprehensive vessel requirements at any ports{' '}
+                    <strong className="font-semibold text-deep-hull">globally</strong>.
+                  </p>
+                  <p className="font-sans text-[11.5px] sm:text-[12.5px] lg:text-[13.5px] xl:text-[14.5px] text-slate-700 leading-snug lg:leading-relaxed">
+                    With extensive technical expertise and marine industry knowledge, we are capable of fulfilling all types of vessel requirements, while adhering to IMPA and ISSA standards. We are an ISO-certified and verified company, ensuring consistent quality and professional service.
                   </p>
                 </div>
 
-                {/* Paragraph 2 */}
-                <div ref={contentPara2Ref} className="w-full absolute inset-0 flex items-center opacity-0 pointer-events-none">
-                  <p className="font-sans text-[12.5px] sm:text-[13.5px] lg:text-[15.5px] text-slate-700 leading-snug sm:leading-relaxed">
-                    With our head office in the UAE, and warehouse branches at India, Egypt, Turkey, Singapore, Sri Lanka &amp; Bangladesh, Our group comprises a team of highly skilled and professional workforce, with more than 30+ years of experience in the maritime supply industry.
+                {/* Part 2 */}
+                <div ref={contentPara2Ref} className="col-start-1 row-start-1 w-full space-y-2 lg:space-y-2.5 opacity-0 pointer-events-none">
+                  <p className="font-sans text-[11.5px] sm:text-[12.5px] lg:text-[13.5px] xl:text-[14.5px] text-slate-700 leading-snug lg:leading-relaxed">
+                    With our GMS offices and operational network at every major maritime hub, we are well-equipped to efficiently supply quality ship stores at every port, even at short notices.
+                  </p>
+                  <p className="font-sans text-[11.5px] sm:text-[12.5px] lg:text-[13.5px] xl:text-[14.5px] text-slate-700 leading-snug lg:leading-relaxed">
+                    Our group comprises teams of highly skilled and professional workforce, with more than 30+ years of experience in the maritime supply industry.
                   </p>
                 </div>
 
-                {/* Paragraph 3 */}
-                <div ref={contentPara3Ref} className="w-full absolute inset-0 flex items-center opacity-0 pointer-events-none">
-                  <p className="font-sans text-[12px] sm:text-[13px] lg:text-[15px] text-slate-700 leading-snug sm:leading-relaxed">
-                    Our scope covers the supply of A to Z, Complete Ship Supplies which includes Provisions, Technical, Engine, Deck, Cabin, Safety/Anti Piracy, Wire &amp; Mooring Ropes, Marine Chemicals &amp; Gases, LSA FFA, Bonded Stores, etc. We also undertake various ship services like Waste Disposal, Cash to Master, Motor Rewinding, Maintenance &amp; Repair, Delivery of Spares, etc.
+                {/* Part 3 */}
+                <div ref={contentPara3Ref} className="col-start-1 row-start-1 w-full space-y-1.5 sm:space-y-2 lg:space-y-2.5 opacity-0 pointer-events-none">
+                  <p className="font-sans text-[11px] sm:text-[12px] lg:text-[13px] xl:text-[14px] text-slate-700 leading-snug lg:leading-relaxed">
+                    We are capable of fulfilling all types of vessel store requirements such as{' '}
+                    <strong className="font-semibold text-deep-hull">
+                      Provision, Technical, Engine, Deck, Cabin, Wire &amp; Mooring Ropes, LSA &amp; FFA, Marine Chemicals, Gases &amp; Paints, Bonded, Anti-Piracy, Safety, Medicines, General Ship Stores
+                    </strong>
+                    , etc.
+                  </p>
+                  <p className="font-sans text-[11px] sm:text-[12px] lg:text-[13px] xl:text-[14px] text-slate-700 leading-snug lg:leading-relaxed">
+                    In addition to ship supplies, we also undertake a wide range of marine-related services, including{' '}
+                    <strong className="font-semibold text-deep-hull">
+                      Machinery Maintenance &amp; Repair, Ship Spares, Motor Rewinding, Calibration Services, Waste Disposal, Barge arrangements, Cash-to-master, Agency Services
+                    </strong>
+                    , and much more.
                   </p>
                 </div>
               </div>
