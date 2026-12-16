@@ -17,7 +17,8 @@ import {
   Trash,
   Wrench,
 } from '@phosphor-icons/react';
-import { gsap, SplitText, useGSAP, MOTION } from '../../lib/scroll';
+import { gsap, ScrollTrigger, SplitText, useGSAP, MOTION } from '../../lib/scroll';
+import { getLenis, scrollToTarget } from '../../lib/lenis';
 import { useAppStore } from '../../lib/store';
 import servicesData from '../../content/services.json';
 
@@ -696,6 +697,9 @@ export function Services() {
   const blueprintClipRef = useRef<HTMLDivElement>(null);
   const scanLineRef = useRef<HTMLDivElement>(null);
   const boxesContainerRef = useRef<HTMLDivElement>(null);
+  const mobileToggleBtnRef = useRef<HTMLButtonElement>(null);
+  const hasMountedMobileToggleRef = useRef(false);
+  const userToggledMobileRef = useRef(false);
 
   const [photoImgValid, setPhotoImgValid] = useState<boolean | null>(null);
   const [blueprintImgValid, setBlueprintImgValid] = useState<boolean | null>(null);
@@ -755,6 +759,56 @@ export function Services() {
     probeImage(photoSrc, setPhotoImgValid);
     probeImage(blueprintSrc, setBlueprintImgValid);
   }, [photoSrc, blueprintSrc]);
+
+  // Recalculate ScrollTrigger pin-spacer height when mobile service list expands/collapses
+  // so expanded cards never overflow behind the following section (#why-us)
+  useEffect(() => {
+    if (!hasMountedMobileToggleRef.current) {
+      hasMountedMobileToggleRef.current = true;
+      return;
+    }
+
+    const wasUserToggle = userToggledMobileRef.current;
+    userToggledMobileRef.current = false;
+
+    const rafId = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+
+      if (!wasUserToggle || window.innerWidth >= 768) return;
+
+      const sectionEl = sectionRef.current;
+      const servicesTrigger = sectionEl
+        ? ScrollTrigger.getAll().find((st) => st.trigger === sectionEl && st.vars.pin)
+        : null;
+
+      if (showAllMobileServices) {
+        const bottomEdge =
+          mobileToggleBtnRef.current?.getBoundingClientRect().bottom ??
+          sectionEl?.getBoundingClientRect().bottom ??
+          0;
+        const overflowAmt = bottomEdge - (window.innerHeight - 20);
+        if (overflowAmt > 0) {
+          const baseY = servicesTrigger
+            ? Math.max(window.scrollY, servicesTrigger.end)
+            : window.scrollY;
+          const targetY = baseY + overflowAmt;
+          if (getLenis()) {
+            scrollToTarget(targetY, { offset: 0, duration: 0.55 });
+          } else {
+            window.scrollTo({ top: targetY, behavior: 'smooth' });
+          }
+        }
+      } else if (servicesTrigger && window.scrollY > servicesTrigger.end) {
+        if (getLenis()) {
+          scrollToTarget(servicesTrigger.end, { offset: 0, duration: 0.45 });
+        } else {
+          window.scrollTo({ top: servicesTrigger.end, behavior: 'smooth' });
+        }
+      }
+    });
+
+    return () => window.cancelAnimationFrame(rafId);
+  }, [showAllMobileServices]);
 
   // Main pinned 350% scroll sequence + Transition In from Stores
   useGSAP(
@@ -873,7 +927,7 @@ export function Services() {
             });
             const sRect = section.getBoundingClientRect();
             const tRect = titleWrapRef.current.getBoundingClientRect();
-            const vh = sRect.height || window.innerHeight;
+            const vh = window.innerHeight || sRect.height;
             const navH = window.innerWidth >= 1024 ? 72 : 64;
             const localCenterY = tRect.top - sRect.top + tRect.height / 2;
             const visualCenterY = navH + (vh - navH) * 0.48;
@@ -1085,7 +1139,7 @@ export function Services() {
       data-section="services"
       data-nav-theme="light"
       aria-label={servicesCopy?.eyebrow ?? 'Marine Services'}
-      className="relative min-h-[100dvh] w-full overflow-hidden bg-sea-salt text-deep-hull flex flex-col justify-between pt-20 pb-6 md:pt-24 md:pb-10"
+      className="relative min-h-[100dvh] w-full overflow-x-clip bg-sea-salt text-deep-hull flex flex-col justify-between pt-20 pb-8 md:pt-24 md:pb-10"
     >
 
       {/* Receding Dark Veil for clean Transition In from Stores */}
@@ -1364,8 +1418,13 @@ export function Services() {
 
             {serviceItems.length > 4 && (
               <button
+                ref={mobileToggleBtnRef}
                 type="button"
-                onClick={() => setShowAllMobileServices((prev) => !prev)}
+                aria-expanded={showAllMobileServices}
+                onClick={() => {
+                  userToggledMobileRef.current = true;
+                  setShowAllMobileServices((prev) => !prev);
+                }}
                 className="self-center min-h-[44px] inline-flex items-center px-4 md:hidden font-sans text-xs font-semibold uppercase tracking-[0.08em] text-signal-blue hover:text-deep-hull underline underline-offset-4 transition-colors cursor-pointer"
               >
                 {showAllMobileServices

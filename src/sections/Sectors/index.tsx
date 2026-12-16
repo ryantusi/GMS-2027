@@ -382,10 +382,18 @@ export function Sectors() {
     setMobileActiveIdx(Math.max(0, Math.min(sectors.length - 1, closestIdx)));
   };
 
-  // Horizontal video object-position strictly for mobile & tablet/iPad views (desktop stays centered)
+  // Horizontal video object-position per card for mobile & tablet/iPad views (desktop stays centered)
+  const SECTOR_VIDEO_POSITIONS = [
+    'object-[0%_50%]',   // 1st card: Left
+    'object-[40%_50%]',  // 2nd card: Center-left
+    'object-[67%_50%]',  // 3rd card: Center-right
+    'object-[100%_50%]', // 4th card: Right
+  ] as const;
+
   const getSectorVideoPositionClass = (idx: number | null): string => {
-    if (idx === 0) return 'object-[0%_50%]';
-    if (idx === 3) return 'object-[100%_50%]';
+    if (idx !== null && SECTOR_VIDEO_POSITIONS[idx]) {
+      return SECTOR_VIDEO_POSITIONS[idx];
+    }
     return 'object-[50%_50%]';
   };
 
@@ -742,7 +750,20 @@ export function Sectors() {
             return (
               <div
                 key={item.id}
-                className={`flex w-[78vw] max-w-[320px] shrink-0 snap-center flex-col rounded-2xl border p-4 backdrop-blur-[1.5px] transition-all duration-300 ${
+                onClick={() => {
+                  const track = mobileTrackRef.current;
+                  if (track) {
+                    const cardEl = track.children[idx] as HTMLElement | undefined;
+                    if (cardEl) {
+                      track.scrollTo({
+                        left: Math.max(0, cardEl.offsetLeft - (track.clientWidth - cardEl.clientWidth) / 2),
+                        behavior: 'smooth',
+                      });
+                    }
+                  }
+                  setMobileActiveIdx(idx);
+                }}
+                className={`flex w-[78vw] max-w-[320px] shrink-0 snap-center flex-col rounded-2xl border p-4 backdrop-blur-[1.5px] transition-all duration-300 cursor-pointer ${
                   isFocused
                     ? 'border-sonar-cyan/60 bg-night-port/40 shadow-[0_16px_34px_-12px_rgba(4,12,20,0.6)] opacity-100'
                     : 'border-sea-salt/18 bg-night-port/26 opacity-85'
