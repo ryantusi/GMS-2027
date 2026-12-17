@@ -696,11 +696,11 @@ export function Sectors() {
       />
 
       {/* Centered Header Lockup Over Upper Sky */}
-      <header className="relative z-20 mx-auto flex w-full max-w-4xl flex-col items-center px-6 pt-20 text-center sm:px-10 sm:pt-24">
+      <header className="relative z-20 mx-auto flex w-full max-w-6xl flex-col items-center px-6 pt-20 text-center sm:px-10 sm:pt-24">
         <h2 className="font-display text-3xl font-normal leading-[1.08] tracking-[-0.02em] text-sea-salt drop-shadow-[0_2px_18px_rgba(8,20,32,0.45)] sm:text-4xl lg:text-[2.75rem]">
           {sectionCopy?.heading ?? 'Sectors We Serve'}
         </h2>
-        <p className="mt-2.5 max-w-xl md:max-w-2xl lg:max-w-3xl font-sans text-sm leading-relaxed text-sea-salt/85 drop-shadow-[0_1px_10px_rgba(8,20,32,0.5)] sm:text-[15px]">
+        <p className="mt-2.5 max-w-2xl md:max-w-4xl lg:max-w-5xl font-sans text-sm leading-relaxed text-sea-salt/85 drop-shadow-[0_1px_10px_rgba(8,20,32,0.5)] sm:text-[15px]">
           {sectionCopy?.subtitle ??
             'From high-capacity commercial fleets and major cruise liners to hard-working tug boats and specialized naval vessels; we cater complete ship supplies and services across every major maritime sector. Backed by extensive global experience to ensure prompt, compliant, and seamless support for every vessel that calls at port.'}
         </p>

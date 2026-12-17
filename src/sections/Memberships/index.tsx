@@ -33,8 +33,8 @@ interface CertificateItem {
 }
 
 const VISIBLE_OFFSETS = [-3, -2, -1, 0, 1, 2, 3];
-const ROW_SPACING_DESKTOP = 62;
-const ROW_SPACING_MOBILE = 50;
+const ROW_SPACING_DESKTOP = 72;
+const ROW_SPACING_MOBILE = 58;
 
 function wrapIndex(idx: number, length: number): number {
   return ((idx % length) + length) % length;
@@ -745,7 +745,7 @@ export function Memberships() {
             </div>
 
             {/* Endless Vertical Wheel Picker */}
-            <div className="wheel-stage w-full max-w-[270px] sm:max-w-none sm:w-[245px] md:w-[275px] lg:w-[265px] xl:w-[295px] shrink-0">
+            <div className="wheel-stage w-full max-w-[310px] sm:max-w-none sm:w-[275px] md:w-[310px] lg:w-[285px] xl:w-[335px] shrink-0">
               <div
                 ref={wheelViewportRef}
                 data-lenis-prevent
@@ -790,7 +790,7 @@ export function Memberships() {
                   }
                 }}
                 onKeyDown={handleWheelKeyDown}
-                className="relative h-[300px] md:h-[380px] w-full touch-none select-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-sonar-cyan rounded-[var(--radius-md)]"
+                className="relative h-[340px] md:h-[430px] w-full touch-none select-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-sonar-cyan rounded-[var(--radius-md)]"
                 style={{
                   WebkitMaskImage:
                     'linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%)',
@@ -843,7 +843,7 @@ export function Memberships() {
                             transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`,
                             opacity: isRowHovered ? Math.max(opacity, 0.96) : opacity,
                           }}
-                          className="group absolute inset-x-1 sm:inset-x-2 min-h-[44px] flex items-center justify-center sm:justify-start gap-2.5 sm:gap-3 py-1 origin-center sm:origin-left transition-[color,opacity] duration-300 will-change-transform"
+                          className="group absolute inset-x-1 sm:inset-x-2 min-h-[44px] flex items-center justify-center sm:justify-start gap-3 sm:gap-3.5 py-1 origin-center sm:origin-left transition-[color,opacity] duration-300 will-change-transform"
                         >
                           {cert.logo && (
                             <img
@@ -854,11 +854,11 @@ export function Memberships() {
                               className={`shrink-0 object-contain select-none transition-[filter,opacity,width,height,max-width] duration-300 ease-out ${
                                 isWideLogo
                                   ? isFocal
-                                    ? 'h-5 sm:h-6 md:h-7 w-auto max-w-[68px] sm:max-w-[82px]'
-                                    : 'h-4 sm:h-[18px] w-auto max-w-[52px] sm:max-w-[62px]'
+                                    ? 'h-8 sm:h-9 md:h-10 w-auto max-w-[105px] sm:max-w-[125px]'
+                                    : 'h-6 sm:h-7 w-auto max-w-[78px] sm:max-w-[92px]'
                                   : isFocal
-                                    ? 'h-7 w-7 sm:h-8 sm:w-8 md:h-9 md:w-9'
-                                    : 'h-5 w-5 sm:h-6 sm:w-6'
+                                    ? 'h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12'
+                                    : 'h-7 w-7 sm:h-8 sm:w-8'
                               } ${
                                 isFocal || isRowHovered
                                   ? 'grayscale-0 opacity-100 contrast-100'

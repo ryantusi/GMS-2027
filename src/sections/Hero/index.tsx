@@ -927,7 +927,7 @@ export function Hero() {
                     />
                   </div>
                   <p className="font-sans text-[11.5px] sm:text-[13px] lg:text-[13px] xl:text-[13.5px] text-slate-600 leading-snug font-normal mt-1 sm:mt-2 lg:mt-1.5">
-                    Your trusted global marine supply partner, ensuring smooth &amp; uninterrupted sailing of your vessels
+                    Your trusted marine supply partner, ensuring smooth &amp; uninterrupted sailing of your vessels
                   </p>
                 </div>
               </div>
@@ -999,7 +999,7 @@ export function Hero() {
               {/* Dynamic Two-Paragraph Stages stacked in a shared CSS grid cell so height always accommodates tallest stage */}
               <div className="relative flex-1 grid grid-cols-1 items-center my-auto">
                 {/* Part 1 */}
-                <div ref={contentPara1Ref} className="col-start-1 row-start-1 w-full space-y-2 lg:space-y-2.5">
+                <div ref={contentPara1Ref} className="col-start-1 row-start-1 w-full space-y-4 sm:space-y-5 lg:space-y-[22px]">
                   <p className="font-sans text-[11.5px] sm:text-[12.5px] lg:text-[13.5px] xl:text-[14.5px] text-slate-700 leading-snug lg:leading-relaxed">
                     We at Global Marine Supplies are{' '}
                     <strong className="font-semibold text-deep-hull">Complete Ship Store Suppliers</strong>{' '}
@@ -1012,7 +1012,7 @@ export function Hero() {
                 </div>
 
                 {/* Part 2 */}
-                <div ref={contentPara2Ref} className="col-start-1 row-start-1 w-full space-y-2 lg:space-y-2.5 opacity-0 pointer-events-none">
+                <div ref={contentPara2Ref} className="col-start-1 row-start-1 w-full space-y-4 sm:space-y-5 lg:space-y-[22px] opacity-0 pointer-events-none">
                   <p className="font-sans text-[11.5px] sm:text-[12.5px] lg:text-[13.5px] xl:text-[14.5px] text-slate-700 leading-snug lg:leading-relaxed">
                     With our GMS offices and operational network at every major maritime hub, we are well-equipped to efficiently supply quality ship stores at every port, even at short notices.
                   </p>
@@ -1022,7 +1022,7 @@ export function Hero() {
                 </div>
 
                 {/* Part 3 */}
-                <div ref={contentPara3Ref} className="col-start-1 row-start-1 w-full space-y-1.5 sm:space-y-2 lg:space-y-2.5 opacity-0 pointer-events-none">
+                <div ref={contentPara3Ref} className="col-start-1 row-start-1 w-full space-y-4 sm:space-y-5 lg:space-y-[22px] opacity-0 pointer-events-none">
                   <p className="font-sans text-[11px] sm:text-[12px] lg:text-[13px] xl:text-[14px] text-slate-700 leading-snug lg:leading-relaxed">
                     We are capable of fulfilling all types of vessel store requirements such as{' '}
                     <strong className="font-semibold text-deep-hull">

@@ -856,7 +856,7 @@ export function Contact() {
                 className="pointer-events-none absolute inset-0 z-30 opacity-0 mix-blend-soft-light"
               />
               <h3 className="font-display text-[22px] lg:text-[26px] font-normal leading-tight tracking-tight text-deep-hull">
-                {contactCopy?.form_title ?? 'Send an enquiry'}
+                {contactCopy?.form_title ?? 'How Can We Help You?'}
               </h3>
 
               <form
@@ -934,7 +934,7 @@ export function Contact() {
                       value={values.subject}
                       onChange={(e) => handleFieldChange('subject', e.target.value)}
                       onBlur={() => handleFieldBlur('subject')}
-                      placeholder={fieldsCopy?.subject_placeholder ?? 'Vessel name, IMO, or enquiry subject'}
+                      placeholder={fieldsCopy?.subject_placeholder ?? 'Vessel name, port of call/country'}
                       aria-invalid={Boolean(errors.subject)}
                       aria-describedby={
                         errors.subject ? 'contact-subject-error' : undefined

@@ -1157,7 +1157,7 @@ export function Services() {
         {/* Top Stage: Big Title (0–15% centre -> 15–30% scaled top heading) + Description */}
         <div
           ref={headerStageRef}
-          className="relative z-20 mx-auto max-w-3xl text-center pt-1 md:pt-2"
+          className="relative z-20 mx-auto max-w-5xl text-center pt-1 md:pt-2"
         >
           <div ref={titleWrapRef} className="mx-auto max-w-2xl will-change-transform">
             {servicesCopy?.eyebrow && (
@@ -1174,7 +1174,7 @@ export function Services() {
           </div>
           <p
             ref={descRef}
-            className="mt-3 mx-auto max-w-2xl font-sans text-[15px] md:text-base text-deep-hull/75 leading-relaxed"
+            className="mt-3 mx-auto max-w-5xl font-sans text-[15px] md:text-base text-deep-hull/75 leading-relaxed"
           >
             {servicesCopy?.description}
           </p>

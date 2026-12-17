@@ -655,13 +655,7 @@ export function Stores() {
                 aria-labelledby={`store-mobile-tab-${activeStore.id}`}
                 className="rounded-2xl border border-sea-salt/12 bg-sea-salt/[0.04] p-5"
               >
-                <div className="overflow-hidden">
-                  <p className="store-detail-line font-sans text-sm text-sea-salt/85 leading-relaxed">
-                    {activeStore.description}
-                  </p>
-                </div>
-
-                <ul className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {activeStore.items.map((item) => (
                     <li
                       key={item}
@@ -754,15 +748,9 @@ export function Stores() {
                         id={`store-panel-${store.id}`}
                         role="tabpanel"
                         aria-labelledby={`store-tab-${store.id}`}
-                        className="pb-2.5 pt-0.5 flex flex-col gap-2"
+                        className="pb-3 pt-1"
                       >
-                        <div className="overflow-hidden">
-                          <p className="store-detail-line font-sans text-xs text-sea-salt/80 leading-relaxed line-clamp-2">
-                            {store.description}
-                          </p>
-                        </div>
-
-                        <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
+                        <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5">
                           {store.items.map((item) => (
                             <li
                               key={item}
