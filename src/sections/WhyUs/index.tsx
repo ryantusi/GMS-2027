@@ -31,7 +31,7 @@ interface WhyItem {
   description: string;
 }
 
-const FLIP_HOLD_SECONDS = 8;
+const FLIP_HOLD_SECONDS = 15;
 
 function renderFrontIcon(id: string) {
   switch (id) {

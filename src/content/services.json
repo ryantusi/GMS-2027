@@ -9,47 +9,17 @@
       "vessel_designation": "VLCC / Technical Service General Arrangement · Scale 1:500"
     },
     "services_list": [
-      "Barge Arrangements",
-      "Tank & Deck Cleaning",
-      "Ship Spares Delivery",
       "Agency Services",
-      "Cash-To-Master",
-      "Waste Disposal",
+      "Barge Arrangements",
       "Calibration Services",
+      "Cash-To-Master",
       "Machinery Repair & Rewinding",
-      "Underwater Services"
+      "Ship Spares Delivery",
+      "Tank & Deck Cleaning",
+      "Underwater Services",
+      "Waste Disposal"
     ],
     "items": [
-      {
-        "name": "Barge Arrangements",
-        "icon": "boat",
-        "zone": "ALONGSIDE VESSEL",
-        "description": "Coordinated launch-boat and bunker or supply barge transfers alongside vessel at berth or anchorage.",
-        "boxX": 9.2,
-        "boxY": 50,
-        "hullX": 23.5,
-        "hullY": 50
-      },
-      {
-        "name": "Tank & Deck Cleaning",
-        "icon": "drop",
-        "zone": "CARGO & BALLAST TANKS",
-        "description": "High-pressure butterworth washing, gas-freeing, mucking and cargo hold preparation.",
-        "boxX": 27,
-        "boxY": 13,
-        "hullX": 40,
-        "hullY": 41
-      },
-      {
-        "name": "Ship Spares Delivery",
-        "icon": "package",
-        "zone": "MAIN DECK",
-        "description": "Customs clearance, warehousing and launch-boat or crane transfer directly onto the deck.",
-        "boxX": 48.5,
-        "boxY": 13,
-        "hullX": 56,
-        "hullY": 40
-      },
       {
         "name": "Agency Services",
         "icon": "handshake",
@@ -61,24 +31,14 @@
         "hullY": 38
       },
       {
-        "name": "Cash-To-Master",
-        "icon": "cash",
-        "zone": "MASTER’S CABIN",
-        "description": "Secure, insured onboard USD cash delivery directly to the Master with full port compliance.",
-        "boxX": 91,
-        "boxY": 13,
-        "hullX": 92,
-        "hullY": 44
-      },
-      {
-        "name": "Waste Disposal",
-        "icon": "trash",
-        "zone": "AFT & GARBAGE STATION",
-        "description": "Certified MARPOL Annex I–V sludge, bilge water and segregated garbage barge reception.",
-        "boxX": 27,
-        "boxY": 87,
-        "hullX": 56,
-        "hullY": 59
+        "name": "Barge Arrangements",
+        "icon": "boat",
+        "zone": "ALONGSIDE VESSEL",
+        "description": "Coordinated launch-boat and bunker or supply barge transfers alongside vessel at berth or anchorage.",
+        "boxX": 9.2,
+        "boxY": 50,
+        "hullX": 23.5,
+        "hullY": 50
       },
       {
         "name": "Calibration Services",
@@ -91,6 +51,16 @@
         "hullY": 59
       },
       {
+        "name": "Cash-To-Master",
+        "icon": "cash",
+        "zone": "MASTER’S CABIN",
+        "description": "Secure, insured onboard USD cash delivery directly to the Master with full port compliance.",
+        "boxX": 91,
+        "boxY": 13,
+        "hullX": 92,
+        "hullY": 44
+      },
+      {
         "name": "Machinery Repair & Rewinding",
         "icon": "engine",
         "zone": "Engine Room",
@@ -101,6 +71,26 @@
         "hullY": 56
       },
       {
+        "name": "Ship Spares Delivery",
+        "icon": "package",
+        "zone": "MAIN DECK",
+        "description": "Customs clearance, warehousing and launch-boat or crane transfer directly onto the deck.",
+        "boxX": 48.5,
+        "boxY": 13,
+        "hullX": 56,
+        "hullY": 40
+      },
+      {
+        "name": "Tank & Deck Cleaning",
+        "icon": "drop",
+        "zone": "CARGO & BALLAST TANKS",
+        "description": "High-pressure butterworth washing, gas-freeing, mucking and cargo hold preparation.",
+        "boxX": 27,
+        "boxY": 13,
+        "hullX": 40,
+        "hullY": 41
+      },
+      {
         "name": "Underwater Services",
         "icon": "anchor",
         "zone": "HULL & PROPELLER",
@@ -109,6 +99,16 @@
         "boxY": 87,
         "hullX": 97,
         "hullY": 57
+      },
+      {
+        "name": "Waste Disposal",
+        "icon": "trash",
+        "zone": "AFT & GARBAGE STATION",
+        "description": "Certified MARPOL Annex I–V sludge, bilge water and segregated garbage barge reception.",
+        "boxX": 27,
+        "boxY": 87,
+        "hullX": 56,
+        "hullY": 59
       }
     ]
   }

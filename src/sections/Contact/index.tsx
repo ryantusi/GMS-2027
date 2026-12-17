@@ -902,7 +902,7 @@ export function Contact() {
                       aria-describedby={
                         errors.email ? 'contact-email-error' : undefined
                       }
-                      className={`w-full min-h-[44px] rounded-[10px] border bg-sea-salt/70 px-3 py-2 font-sans text-base md:text-[13.5px] text-deep-hull placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white ${
+                      className={`w-full min-h-[44px] rounded-[10px] border bg-sea-salt/70 px-3 py-2 font-sans text-base md:text-[13.5px] leading-normal text-deep-hull placeholder:font-sans placeholder:text-base md:placeholder:text-[13.5px] placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white ${
                         errors.email
                           ? 'border-red-600'
                           : 'border-harbour-mist focus:border-signal-blue'
@@ -939,7 +939,7 @@ export function Contact() {
                       aria-describedby={
                         errors.subject ? 'contact-subject-error' : undefined
                       }
-                      className={`w-full min-h-[44px] rounded-[10px] border bg-sea-salt/70 px-3 py-2 font-sans text-base md:text-[13.5px] text-deep-hull placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white ${
+                      className={`w-full min-h-[44px] rounded-[10px] border bg-sea-salt/70 px-3 py-2 font-sans text-base md:text-[13.5px] leading-normal text-deep-hull placeholder:font-sans placeholder:text-base md:placeholder:text-[13.5px] placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white ${
                         errors.subject
                           ? 'border-red-600'
                           : 'border-harbour-mist focus:border-signal-blue'
@@ -978,7 +978,7 @@ export function Contact() {
                     aria-describedby={
                       errors.message ? 'contact-message-error' : undefined
                     }
-                    className={`flex-1 w-full min-h-[112px] rounded-[10px] border bg-sea-salt/70 px-3 py-2.5 font-sans text-base md:text-[13.5px] text-deep-hull placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white resize-none ${
+                    className={`flex-1 w-full min-h-[112px] rounded-[10px] border bg-sea-salt/70 px-3 py-2.5 font-sans text-base md:text-[13.5px] leading-normal text-deep-hull placeholder:font-sans placeholder:text-base md:placeholder:text-[13.5px] placeholder:text-deep-hull/40 transition-colors duration-200 focus:bg-white resize-none ${
                       errors.message
                         ? 'border-red-600'
                         : 'border-harbour-mist focus:border-signal-blue'

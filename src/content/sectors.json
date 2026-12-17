@@ -7,7 +7,7 @@
   "sectors_served": [
     {
       "id": "commercial",
-      "sector": "Commercial Vessels",
+      "sector": "Commercial Vessels Served",
       "data": "1500",
       "suffix": "+",
       "subtypes": [
@@ -21,7 +21,7 @@
     },
     {
       "id": "passenger",
-      "sector": "Passenger Vessels",
+      "sector": "Passenger Vessels Served",
       "data": "50",
       "suffix": "+",
       "subtypes": [
@@ -35,7 +35,7 @@
     },
     {
       "id": "tugs",
-      "sector": "Tug Boats & Offshore",
+      "sector": "Tug Boats & Offshore Vessels Served",
       "data": "250",
       "suffix": "+",
       "subtypes": [
@@ -49,7 +49,7 @@
     },
     {
       "id": "navy",
-      "sector": "Navy Vessels",
+      "sector": "Navy Vessels Served",
       "data": "25",
       "suffix": "+",
       "subtypes": [

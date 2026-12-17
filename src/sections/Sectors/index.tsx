@@ -207,7 +207,7 @@ function SectorTiltCard({
             )}
           </div>
 
-          <h3 className="mt-2 font-sans text-[15px] font-semibold leading-snug tracking-[-0.01em] text-sea-salt lg:text-base">
+          <h3 className="mt-2 font-sans text-[15px] font-semibold leading-snug tracking-[-0.01em] text-sea-salt md:min-h-[2.75em] lg:text-base">
             {item.sector}
           </h3>
 
@@ -218,9 +218,20 @@ function SectorTiltCard({
             }`}
           />
 
-          <p className="font-sans text-[11.5px] leading-relaxed text-sea-salt/88 drop-shadow-[0_1px_4px_rgba(4,12,20,0.55)] lg:text-xs">
-            {item.subtypes.join(' · ')}
-          </p>
+          <ul className="grid grid-cols-2 gap-x-2.5 xl:gap-x-3.5 gap-y-1.5">
+            {item.subtypes.map((subtype) => (
+              <li
+                key={subtype}
+                className="min-w-0 flex items-start gap-1.5 font-sans text-[10.5px] xl:text-[11.5px] leading-snug text-sea-salt/88 drop-shadow-[0_1px_4px_rgba(4,12,20,0.55)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sonar-cyan"
+                />
+                <span className="min-w-0">{subtype}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>
@@ -791,9 +802,20 @@ export function Sectors() {
                   className="my-3 h-px w-full bg-sea-salt/15"
                 />
 
-                <p className="font-sans text-[11.5px] leading-relaxed text-sea-salt/88 drop-shadow-[0_1px_4px_rgba(4,12,20,0.55)]">
-                  {item.subtypes.join(' · ')}
-                </p>
+                <ul className="grid grid-cols-2 gap-x-2.5 gap-y-1.5">
+                  {item.subtypes.map((subtype) => (
+                    <li
+                      key={subtype}
+                      className="min-w-0 flex items-start gap-1.5 font-sans text-[11px] leading-snug text-sea-salt/88 drop-shadow-[0_1px_4px_rgba(4,12,20,0.55)]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sonar-cyan"
+                      />
+                      <span className="min-w-0">{subtype}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             );
           })}

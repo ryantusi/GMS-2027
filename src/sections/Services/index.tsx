@@ -1153,7 +1153,7 @@ export function Services() {
         className="pointer-events-none absolute inset-0 z-20 bg-deep-hull opacity-0"
       />
 
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-1 flex-col justify-between px-6 sm:px-10 md:px-12 lg:px-16">
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-[1400px] flex-1 flex-col justify-between px-6 sm:px-10 md:px-10 lg:px-6 xl:px-12">
         {/* Top Stage: Big Title (0–15% centre -> 15–30% scaled top heading) + Description */}
         <div
           ref={headerStageRef}
@@ -1188,10 +1188,10 @@ export function Services() {
           {/* Fixed Aspect Ratio Vessel Container & Tightly Framed Service Cards */}
           <div
             ref={boxesContainerRef}
-            className="relative mx-auto w-full max-w-[1140px] flex flex-col"
+            className="relative mx-auto w-full max-w-[1280px] flex flex-col"
           >
             {/* Desktop Top Row: 5 aligned cards pulled close to upper hull (>= 1024px) */}
-            <div className="relative z-30 hidden lg:grid grid-cols-5 gap-3 lg:gap-4 items-stretch w-full pointer-events-none lg:-mb-[7.5%]">
+            <div className="relative z-30 hidden lg:grid grid-cols-5 gap-3 xl:gap-4 items-stretch w-full pointer-events-none lg:-mb-[7.5%]">
               {topRowServices.map((item, idx) => {
                 const IconComp = SERVICE_ICON_MAP[item.icon] ?? Wrench;
                 const isActive = activeServiceIdx === idx;
@@ -1218,31 +1218,31 @@ export function Services() {
                       onClick={() =>
                         setActiveServiceIdx((curr) => (curr === idx ? null : idx))
                       }
-                      className={`h-full w-full rounded-2xl border px-2.5 py-2 lg:px-3.5 lg:py-2.5 text-left backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 flex items-center ${
+                      className={`h-[64px] xl:h-[68px] w-full rounded-2xl border px-2 py-1.5 xl:px-2 xl:py-1.5 text-left backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 flex items-center ${
                         isActive
                           ? 'bg-sea-salt/60 border-sonar-cyan/80 ring-1 ring-sonar-cyan/35'
                           : 'bg-sea-salt/45 border-white/75 ring-1 ring-deep-hull/8 hover:bg-sea-salt/60 hover:border-sonar-cyan/70 hover:ring-sonar-cyan/25'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 lg:gap-3">
+                      <div className="flex items-center gap-1.5">
                         <span
-                          className={`flex h-9 w-9 lg:h-10 lg:w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ease-out ${
+                          className={`flex h-7 w-7 xl:h-8 xl:w-8 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ease-out ${
                             isActive
                               ? 'bg-deep-hull text-sonar-cyan border-deep-hull shadow-sm'
                               : 'bg-white/55 text-signal-blue border-deep-hull/12 group-hover:bg-deep-hull group-hover:text-sonar-cyan group-hover:border-deep-hull group-hover:shadow-sm'
                           }`}
                         >
                           <IconComp
-                            size={22}
+                            size={18}
                             weight="duotone"
                             className="transition-colors duration-300"
                           />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="font-sans text-[11px] lg:text-xs font-semibold text-deep-hull leading-snug">
+                          <p className="font-sans text-[9.5px] xl:text-[12px] min-[1360px]:text-[13.5px] font-semibold tracking-[-0.015em] text-deep-hull leading-tight whitespace-nowrap">
                             {item.name}
                           </p>
-                          <p className="font-sans text-[9px] lg:text-[10px] font-medium uppercase tracking-[0.06em] text-deep-teal/85 truncate">
+                          <p className="mt-0.5 font-sans text-[9px] xl:text-[10.5px] min-[1360px]:text-[11.5px] font-medium uppercase tracking-[0.02em] text-deep-teal/85 leading-tight whitespace-nowrap">
                             {item.zone}
                           </p>
                         </div>
@@ -1306,8 +1306,8 @@ export function Services() {
               />
             </div>
 
-            {/* Desktop Bottom Row: 4 aligned cards pulled close to lower hull (>= 1024px) */}
-            <div className="relative z-30 hidden lg:grid grid-cols-4 gap-3 lg:gap-5 items-stretch w-full max-w-[84%] mx-auto pointer-events-none lg:-mt-[7.8%]">
+            {/* Desktop Bottom Row: 4 aligned cards matching exact top-row card width (>= 1024px) */}
+            <div className="relative z-30 hidden lg:grid grid-cols-4 gap-3 xl:gap-4 items-stretch w-[calc(80%-0.15rem)] xl:w-[calc(80%-0.2rem)] mx-auto pointer-events-none lg:-mt-[7.8%]">
               {bottomRowServices.map((item, offsetIdx) => {
                 const idx = offsetIdx + 5;
                 const IconComp = SERVICE_ICON_MAP[item.icon] ?? Wrench;
@@ -1335,31 +1335,31 @@ export function Services() {
                       onClick={() =>
                         setActiveServiceIdx((curr) => (curr === idx ? null : idx))
                       }
-                      className={`h-full w-full rounded-2xl border px-2.5 py-2 lg:px-3.5 lg:py-2.5 text-left backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 flex items-center ${
+                      className={`h-[64px] xl:h-[68px] w-full rounded-2xl border px-2 py-1.5 xl:px-2 xl:py-1.5 text-left backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 flex items-center ${
                         isActive
                           ? 'bg-sea-salt/60 border-sonar-cyan/80 ring-1 ring-sonar-cyan/35'
                           : 'bg-sea-salt/45 border-white/75 ring-1 ring-deep-hull/8 hover:bg-sea-salt/60 hover:border-sonar-cyan/70 hover:ring-sonar-cyan/25'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 lg:gap-3">
+                      <div className="flex items-center gap-1.5">
                         <span
-                          className={`flex h-9 w-9 lg:h-10 lg:w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ease-out ${
+                          className={`flex h-7 w-7 xl:h-8 xl:w-8 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ease-out ${
                             isActive
                               ? 'bg-deep-hull text-sonar-cyan border-deep-hull shadow-sm'
                               : 'bg-white/55 text-signal-blue border-deep-hull/12 group-hover:bg-deep-hull group-hover:text-sonar-cyan group-hover:border-deep-hull group-hover:shadow-sm'
                           }`}
                         >
                           <IconComp
-                            size={22}
+                            size={18}
                             weight="duotone"
                             className="transition-colors duration-300"
                           />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="font-sans text-[11px] lg:text-xs font-semibold text-deep-hull leading-snug">
+                          <p className="font-sans text-[9.5px] xl:text-[12px] min-[1360px]:text-[13.5px] font-semibold tracking-[-0.015em] text-deep-hull leading-tight whitespace-nowrap">
                             {item.name}
                           </p>
-                          <p className="font-sans text-[9px] lg:text-[10px] font-medium uppercase tracking-[0.06em] text-deep-teal/85 truncate">
+                          <p className="mt-0.5 font-sans text-[9px] xl:text-[10.5px] min-[1360px]:text-[11.5px] font-medium uppercase tracking-[0.02em] text-deep-teal/85 leading-tight whitespace-nowrap">
                             {item.zone}
                           </p>
                         </div>
@@ -1374,10 +1374,13 @@ export function Services() {
           {/* Mobile & iPad Portrait Service Cards Below Vessel Drawing (< 1024px) */}
           <div className="mt-3 sm:mt-4 flex flex-col gap-2.5 lg:hidden">
             {/* Phone (< md): Compact toggleable grid fitting cleanly inside pinned viewport */}
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 sm:gap-2.5 md:hidden">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 auto-rows-fr gap-2 sm:gap-2.5 md:hidden">
               {mobileVisibleServices.map((item, idx) => {
                 const IconComp = SERVICE_ICON_MAP[item.icon] ?? Wrench;
                 const isActive = activeServiceIdx === idx;
+                const isLastOddMobileCard =
+                  mobileVisibleServices.length % 2 === 1 &&
+                  idx === mobileVisibleServices.length - 1;
                 return (
                   <ServiceTiltCard
                     key={item.name}
@@ -1386,31 +1389,35 @@ export function Services() {
                     onClick={() =>
                       setActiveServiceIdx((curr) => (curr === idx ? null : idx))
                     }
-                    className={`min-h-[54px] rounded-2xl border p-2.5 sm:p-3.5 text-left backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 cursor-pointer ${
+                    className={`h-full min-h-[60px] rounded-2xl border p-2 sm:p-2.5 text-left backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 cursor-pointer flex items-center ${
+                      isLastOddMobileCard
+                        ? 'min-[360px]:col-span-2 min-[360px]:justify-self-center min-[360px]:w-[calc(50%-0.25rem)] sm:w-[calc(50%-0.3125rem)] '
+                        : 'w-full '
+                    }${
                       isActive
                         ? 'bg-sea-salt/60 border-sonar-cyan/80 ring-1 ring-sonar-cyan/35'
                         : 'bg-sea-salt/45 border-white/75 ring-1 ring-deep-hull/8 hover:bg-sea-salt/60 hover:border-sonar-cyan/70'
                     }`}
                   >
-                    <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="flex items-center gap-2">
                       <span
-                        className={`flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ease-out ${
+                        className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ease-out ${
                           isActive
                             ? 'bg-deep-hull text-sonar-cyan border-deep-hull shadow-sm'
                             : 'bg-white/55 text-signal-blue border-deep-hull/12 group-hover:bg-deep-hull group-hover:text-sonar-cyan group-hover:border-deep-hull group-hover:shadow-sm'
                         }`}
                       >
                         <IconComp
-                          size={19}
+                          size={18}
                           weight="duotone"
                           className="transition-colors duration-300"
                         />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <span className="block font-sans text-[11px] sm:text-xs font-semibold text-deep-hull leading-snug">
+                        <span className="block font-sans text-[13px] sm:text-[14px] font-semibold tracking-[-0.01em] text-deep-hull leading-tight">
                           {item.name}
                         </span>
-                        <span className="block font-sans text-[9.5px] sm:text-[10px] font-medium uppercase tracking-[0.06em] text-deep-teal/85 truncate">
+                        <span className="mt-0.5 block font-sans text-[10.5px] sm:text-[11.5px] font-medium uppercase tracking-[0.04em] text-deep-teal/85 leading-tight truncate">
                           {item.zone}
                         </span>
                       </div>
@@ -1438,7 +1445,7 @@ export function Services() {
             )}
 
             {/* iPad Portrait (768px–1023px): Spacious 3-Column Glass Card Grid */}
-            <div className="hidden md:grid grid-cols-3 gap-3">
+            <div className="hidden md:grid grid-cols-3 auto-rows-fr gap-3">
               {serviceItems.map((item, idx) => {
                 const IconComp = SERVICE_ICON_MAP[item.icon] ?? Wrench;
                 const isActive = activeServiceIdx === idx;
@@ -1450,31 +1457,31 @@ export function Services() {
                     onClick={() =>
                       setActiveServiceIdx((curr) => (curr === idx ? null : idx))
                     }
-                    className={`min-h-[60px] rounded-2xl border px-3.5 py-3 text-left backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 cursor-pointer ${
+                    className={`h-[64px] w-full rounded-2xl border px-2 py-1.5 text-left backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 cursor-pointer flex items-center ${
                       isActive
                         ? 'bg-sea-salt/60 border-sonar-cyan/80 ring-1 ring-sonar-cyan/35'
                         : 'bg-sea-salt/45 border-white/75 ring-1 ring-deep-hull/8 hover:bg-sea-salt/60 hover:border-sonar-cyan/70'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1.5">
                       <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ease-out ${
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ease-out ${
                           isActive
                             ? 'bg-deep-hull text-sonar-cyan border-deep-hull shadow-sm'
                             : 'bg-white/55 text-signal-blue border-deep-hull/12 group-hover:bg-deep-hull group-hover:text-sonar-cyan group-hover:border-deep-hull group-hover:shadow-sm'
                         }`}
                       >
                         <IconComp
-                          size={20}
+                          size={18}
                           weight="duotone"
                           className="transition-colors duration-300"
                         />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <span className="block font-sans text-xs font-semibold text-deep-hull leading-snug">
+                        <span className="block font-sans text-[12px] font-semibold tracking-[-0.015em] text-deep-hull leading-tight whitespace-nowrap">
                           {item.name}
                         </span>
-                        <span className="block font-sans text-[10px] font-medium uppercase tracking-[0.06em] text-deep-teal/85 truncate">
+                        <span className="mt-0.5 block font-sans text-[10px] font-medium uppercase tracking-[0.02em] text-deep-teal/85 leading-tight whitespace-nowrap">
                           {item.zone}
                         </span>
                       </div>
