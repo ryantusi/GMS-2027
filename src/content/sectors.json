@@ -39,12 +39,12 @@
       "data": "250",
       "suffix": "+",
       "subtypes": [
-        "Harbour & Terminal Tugs",
+        "Terminal Tugs",
         "Anchor Handling Tugs",
         "Salvage Tugs",
-        "Platform Supply Vessels",
+        "Platform Vessels",
         "Offshore & Crew Boats",
-        "Barge-Handling & Pusher Tugs"
+        "Barge-Handling Tugs"
       ]
     },
     {
@@ -54,11 +54,11 @@
       "suffix": "+",
       "subtypes": [
         "Frigates & Destroyers",
-        "Corvettes & Attack Craft",
-        "Fleet Replenishment Oilers",
-        "Offshore Patrol Vessels",
+        "Corvettes Craft",
+        "Replenishment Oilers",
+        "Patrol Vessels",
         "Coast Guard Cutters",
-        "Landing & Survey Ships"
+        "Landing Ships"
       ]
     }
   ]

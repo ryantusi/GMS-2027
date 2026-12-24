@@ -614,7 +614,7 @@ export function WhyUs() {
               {sectionCopy?.heading}
             </h2>
             {sectionCopy?.subtitle && (
-              <p className="mt-2.5 mx-auto max-w-5xl font-sans text-sm md:text-[15px] text-deep-hull/75 leading-relaxed">
+              <p className="mt-2.5 mx-auto max-w-3xl font-sans text-sm md:text-[15px] text-deep-hull/75 leading-relaxed">
                 {sectionCopy.subtitle}
               </p>
             )}

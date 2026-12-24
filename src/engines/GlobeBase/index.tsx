@@ -47,8 +47,14 @@ interface MarkerRegistryEntry {
   wrapper: HTMLDivElement;
   pin: HTMLButtonElement;
   normal: THREE.Vector3;
-  previewEl: HTMLDivElement | null;
-  detailEl: HTMLDivElement | null;
+}
+
+interface OverlayCardEntry {
+  id: string;
+  node: LocationNode;
+  normal: THREE.Vector3;
+  el: HTMLDivElement;
+  isDetail: boolean;
 }
 
 // Software-WebGL probe (runs once, cleans up immediately) per Three.js renderer discipline
@@ -175,9 +181,13 @@ export function GlobeBase({
   className = '',
 }: GlobeBaseProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
 
   const [dimensions, setDimensions] = useState({ width: 540, height: 540 });
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth >= 1024
+  );
   const [countriesGeo, setCountriesGeo] = useState<GeoFeature[]>([]);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [isGrabbing, setIsGrabbing] = useState(false);
@@ -192,6 +202,8 @@ export function GlobeBase({
   const netCopyRef = useRef(netCopy);
   const lastPinClickAtRef = useRef<number>(0);
   const markerRegistryRef = useRef<Map<string, MarkerRegistryEntry>>(new Map());
+  const activePreviewRef = useRef<OverlayCardEntry | null>(null);
+  const activeDetailRef = useRef<OverlayCardEntry | null>(null);
   const studioLightsRef = useRef<{
     key: THREE.DirectionalLight;
     rim: THREE.DirectionalLight;
@@ -256,12 +268,17 @@ export function GlobeBase({
       const layoutWidth = el.clientWidth || el.getBoundingClientRect().width;
       const size = Math.max(220, Math.min(layoutWidth, 760));
       setDimensions({ width: size, height: size });
+      setIsDesktop(window.innerWidth >= 1024);
     };
 
     updateSize();
     const ro = new ResizeObserver(updateSize);
     ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener('resize', updateSize);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updateSize);
+    };
   }, []);
 
   // Ensure CSS2DRenderer overlay never clips selected detail tooltips along canvas bounds
@@ -406,7 +423,62 @@ export function GlobeBase({
     };
   }, [isInView]);
 
-  // Per-frame 3D hemisphere horizon marker culling + camera-locked studio light orientation
+  // Position and fade a floating overlay card relative to its active 3D pin (strictly above CSS2DRenderer layer)
+  const syncOverlayCardTransform = useCallback(
+    (card: OverlayCardEntry | null, camDir: THREE.Vector3) => {
+      if (!card) return;
+      const globe = globeRef.current;
+      const overlayEl = overlayRef.current;
+      if (!globe || !overlayEl) return;
+
+      const isInter = interactiveRef.current;
+      const dot = card.normal.dot(camDir);
+      const cutoff = 0.14;
+
+      if (!isInter || dot <= cutoff) {
+        card.el.style.opacity = '0';
+        card.el.style.visibility = 'hidden';
+        card.el.style.pointerEvents = 'none';
+        return;
+      }
+
+      const coords = globe.getScreenCoords?.(
+        card.node.latitude,
+        card.node.longitude,
+        0.012
+      );
+      if (
+        !coords ||
+        !Number.isFinite(coords.x) ||
+        !Number.isFinite(coords.y)
+      ) {
+        card.el.style.opacity = '0';
+        card.el.style.visibility = 'hidden';
+        card.el.style.pointerEvents = 'none';
+        return;
+      }
+
+      const overlayRect = overlayEl.getBoundingClientRect();
+      const scaleX = overlayEl.offsetWidth
+        ? overlayRect.width / overlayEl.offsetWidth
+        : 1;
+      const viewportX = overlayRect.left + coords.x * scaleX;
+      const flipThreshold = card.isDetail ? 320 : 200;
+      const gap = card.isDetail ? 20 : 18;
+      const flipLeft = viewportX > window.innerWidth - flipThreshold;
+      const shiftX = flipLeft ? `calc(-100% - ${gap}px)` : `${gap}px`;
+
+      const fade = Math.min(1, (dot - cutoff) / 0.19);
+      card.el.style.transform = `translate3d(${coords.x.toFixed(1)}px, ${coords.y.toFixed(1)}px, 0) translate(${shiftX}, -50%)`;
+      card.el.style.opacity = fade.toFixed(3);
+      card.el.style.visibility = 'visible';
+      card.el.style.pointerEvents =
+        card.isDetail && isInter && fade > 0.35 ? 'auto' : 'none';
+    },
+    []
+  );
+
+  // Per-frame 3D hemisphere horizon marker culling, overlay tracking + camera-locked studio light orientation
   useEffect(() => {
     if (!isInView) return;
 
@@ -496,6 +568,10 @@ export function GlobeBase({
                     : '2';
           }
         });
+
+        // Keep dedicated top-layer hover tooltip & detail card locked to their active pins
+        syncOverlayCardTransform(activePreviewRef.current, _camDir);
+        syncOverlayCardTransform(activeDetailRef.current, _camDir);
       }
 
       rafId = window.requestAnimationFrame(syncFrame);
@@ -503,7 +579,7 @@ export function GlobeBase({
 
     rafId = window.requestAnimationFrame(syncFrame);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isInView]);
+  }, [isInView, syncOverlayCardTransform]);
 
   // Fly camera to selected country (~1.2s, --ease-in-out) and pause autoRotate while inspecting
   useEffect(() => {
@@ -577,10 +653,8 @@ export function GlobeBase({
   const syncMarkerEntry = useCallback((entry: MarkerRegistryEntry) => {
     const { node, wrapper, pin } = entry;
     const isInter = interactiveRef.current;
-    const isOffice = node.type === 'office';
     const isSelected = isInter && node.id === selectedIdRef.current;
     const isHovered = isInter && node.id === hoveredIdRef.current && !isSelected;
-    const copy = netCopyRef.current;
 
     wrapper.style.cursor = isInter ? 'pointer' : 'default';
     pin.style.cursor = isInter ? 'pointer' : 'default';
@@ -605,23 +679,52 @@ export function GlobeBase({
         '0 0 0 2px rgba(229, 181, 59, 0.34), 0 1.5px 4px rgba(8, 20, 32, 0.45)';
     }
 
-    const canShowTooltips = typeof window !== 'undefined' && window.innerWidth >= 1024;
+    if (isSelected) {
+      wrapper.style.zIndex = '40';
+    } else if (isHovered) {
+      wrapper.style.zIndex = '30';
+    }
+  }, []);
 
-    // Hover Preview Tooltip (desktop pinned beside pointer)
-    const shouldShowPreview = isInter && isHovered && canShowTooltips;
-    if (shouldShowPreview && !entry.previewEl) {
+  // Mount/update desktop hover preview tooltip in the dedicated top overlay layer
+  useEffect(() => {
+    const overlayEl = overlayRef.current;
+    if (!overlayEl) return;
+
+    const clearPreview = () => {
+      if (activePreviewRef.current) {
+        activePreviewRef.current.el.remove();
+        activePreviewRef.current = null;
+      }
+    };
+
+    const camera = globeRef.current?.camera?.();
+    if (camera) {
+      _camDir.copy(camera.position).normalize();
+    }
+
+    const previewId =
+      interactive && isDesktop && hoveredId && hoveredId !== selectedCountryId
+        ? hoveredId
+        : null;
+    if (!previewId) {
+      clearPreview();
+      return;
+    }
+
+    const node = NETWORK_DATA.byId.get(previewId);
+    const normal = nodeNormals.get(previewId);
+    if (!node || !normal) {
+      clearPreview();
+      return;
+    }
+
+    if (activePreviewRef.current?.id !== previewId) {
+      clearPreview();
       const preview = document.createElement('div');
       preview.style.position = 'absolute';
-      const wrapperRect = wrapper.getBoundingClientRect();
-      if (wrapperRect.left > window.innerWidth - 200) {
-        preview.style.left = 'auto';
-        preview.style.right = '18px';
-      } else {
-        preview.style.left = '18px';
-        preview.style.right = 'auto';
-      }
-      preview.style.top = '50%';
-      preview.style.transform = 'translateY(-50%)';
+      preview.style.left = '0';
+      preview.style.top = '0';
       preview.style.backgroundColor = 'rgba(245, 249, 251, 0.96)';
       preview.style.color = 'var(--deep-hull)';
       preview.style.border = '1px solid var(--harbour-mist)';
@@ -630,7 +733,9 @@ export function GlobeBase({
       preview.style.boxShadow = 'var(--shadow-tinted)';
       preview.style.whiteSpace = 'nowrap';
       preview.style.pointerEvents = 'none';
-      preview.style.zIndex = '30';
+      preview.style.zIndex = '10';
+      preview.style.opacity = '0';
+      preview.style.visibility = 'hidden';
 
       const titleLine = document.createElement('div');
       titleLine.style.fontFamily = 'var(--font-display)';
@@ -639,177 +744,219 @@ export function GlobeBase({
       titleLine.textContent = node.country;
       preview.appendChild(titleLine);
 
-      wrapper.appendChild(preview);
-      entry.previewEl = preview;
-    } else if (!shouldShowPreview && entry.previewEl) {
-      entry.previewEl.remove();
-      entry.previewEl = null;
+      overlayEl.appendChild(preview);
+      activePreviewRef.current = {
+        id: previewId,
+        node,
+        normal,
+        el: preview,
+        isDetail: false,
+      };
     }
 
-    // Selected Detail Tooltip (desktop pinned beside pointer so it travels with the globe)
-    const shouldShowDetail = isInter && isSelected && canShowTooltips;
-    if (shouldShowDetail && !entry.detailEl) {
-      const detail = document.createElement('div');
-      detail.setAttribute('data-globe-detail', 'true');
-      detail.style.position = 'absolute';
-      const wrapperRect = wrapper.getBoundingClientRect();
-      if (wrapperRect.left > window.innerWidth - 320) {
-        detail.style.left = 'auto';
-        detail.style.right = '20px';
-      } else {
-        detail.style.left = '20px';
-        detail.style.right = 'auto';
+    if (camera) {
+      syncOverlayCardTransform(activePreviewRef.current, _camDir);
+    }
+  }, [hoveredId, selectedCountryId, interactive, isDesktop, nodeNormals, syncOverlayCardTransform]);
+
+  // Mount/update desktop selected country detail card in the dedicated top overlay layer
+  useEffect(() => {
+    const overlayEl = overlayRef.current;
+    if (!overlayEl) return;
+
+    const clearDetail = () => {
+      if (activeDetailRef.current) {
+        activeDetailRef.current.el.remove();
+        activeDetailRef.current = null;
       }
-      detail.style.top = '50%';
-      detail.style.transform = 'translateY(-50%)';
-      detail.style.width = 'min(276px, calc(100vw - 32px))';
-      detail.style.backgroundColor = 'var(--sea-salt)';
-      detail.style.color = 'var(--deep-hull)';
-      detail.style.border = '1px solid var(--deep-teal)';
-      detail.style.borderRadius = '16px';
-      detail.style.padding = '14px 16px';
-      detail.style.boxShadow = 'var(--shadow-tinted-lg)';
-      detail.style.zIndex = '40';
-      detail.style.cursor = 'default';
-      detail.addEventListener('pointerdown', (ev) => ev.stopPropagation());
-      detail.addEventListener('click', (ev) => ev.stopPropagation());
+    };
 
-      const localTime = getLocalTimeAtLongitude(node.longitude);
-      const mapsQuery = encodeURIComponent(
-        node.address ? `${node.address}, ${node.country}` : `${node.city}, ${node.country}`
-      );
+    const camera = globeRef.current?.camera?.();
+    if (camera) {
+      _camDir.copy(camera.position).normalize();
+    }
 
-      const headerRow = document.createElement('div');
-      headerRow.style.display = 'flex';
-      headerRow.style.alignItems = 'center';
-      headerRow.style.justifyContent = 'space-between';
-      headerRow.style.gap = '8px';
+    const detailId = interactive && isDesktop && selectedCountryId ? selectedCountryId : null;
+    if (!detailId) {
+      clearDetail();
+    } else {
+      const node = NETWORK_DATA.byId.get(detailId);
+      const normal = nodeNormals.get(detailId);
+      if (!node || !normal) {
+        clearDetail();
+      } else {
+        // Recreate cleanly on country switch or copy change
+        clearDetail();
+        const isOffice = node.type === 'office';
+        const copy = netCopyRef.current;
 
-      const nameEl = document.createElement('div');
-      nameEl.style.fontFamily = 'var(--font-display)';
-      nameEl.style.fontSize = '17px';
-      nameEl.style.fontWeight = '600';
-      nameEl.textContent = node.country;
+        const detail = document.createElement('div');
+        detail.setAttribute('data-globe-detail', 'true');
+        detail.style.position = 'absolute';
+        detail.style.left = '0';
+        detail.style.top = '0';
+        detail.style.width = 'min(276px, calc(100vw - 32px))';
+        detail.style.backgroundColor = 'var(--sea-salt)';
+        detail.style.color = 'var(--deep-hull)';
+        detail.style.border = '1px solid var(--deep-teal)';
+        detail.style.borderRadius = '16px';
+        detail.style.padding = '14px 16px';
+        detail.style.boxShadow = 'var(--shadow-tinted-lg)';
+        detail.style.zIndex = '20';
+        detail.style.cursor = 'default';
+        detail.style.opacity = '0';
+        detail.style.visibility = 'hidden';
+        detail.style.pointerEvents = 'none';
+        detail.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+        detail.addEventListener('click', (ev) => ev.stopPropagation());
 
-      const closeBtn = document.createElement('button');
-      closeBtn.type = 'button';
-      closeBtn.textContent = '×';
-      closeBtn.setAttribute('aria-label', copy?.clear_selection_label ?? 'Close');
-      closeBtn.style.fontSize = '17px';
-      closeBtn.style.lineHeight = '1';
-      closeBtn.style.minWidth = '40px';
-      closeBtn.style.minHeight = '40px';
-      closeBtn.style.display = 'inline-flex';
-      closeBtn.style.alignItems = 'center';
-      closeBtn.style.justifyContent = 'center';
-      closeBtn.style.margin = '-8px -8px 0 0';
-      closeBtn.style.borderRadius = '8px';
-      closeBtn.style.cursor = 'pointer';
-      closeBtn.style.color = 'rgba(14, 34, 51, 0.65)';
-      closeBtn.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        lastPinClickAtRef.current = performance.now();
-        onSelectCountryRef.current(null);
-      });
+        const localTime = getLocalTimeAtLongitude(node.longitude);
+        const mapsQuery = encodeURIComponent(
+          node.address ? `${node.address}, ${node.country}` : `${node.city}, ${node.country}`
+        );
 
-      headerRow.appendChild(nameEl);
-      headerRow.appendChild(closeBtn);
-      detail.appendChild(headerRow);
+        const headerRow = document.createElement('div');
+        headerRow.style.display = 'flex';
+        headerRow.style.alignItems = 'center';
+        headerRow.style.justifyContent = 'space-between';
+        headerRow.style.gap = '8px';
 
-      const timeRow = document.createElement('div');
-      timeRow.style.marginTop = '4px';
-      timeRow.style.fontSize = '11px';
-      timeRow.style.color = 'var(--deep-teal)';
-      timeRow.style.fontVariantNumeric = 'tabular-nums';
-      timeRow.textContent = `${localTime} · ${copy?.open_24_7_badge ?? '24/7 Operations'}`;
-      detail.appendChild(timeRow);
+        const nameEl = document.createElement('div');
+        nameEl.style.fontFamily = 'var(--font-display)';
+        nameEl.style.fontSize = '17px';
+        nameEl.style.fontWeight = '600';
+        nameEl.textContent = node.country;
 
-      if (isOffice) {
-        if (node.address) {
-          const addr = document.createElement('p');
-          addr.style.marginTop = '8px';
-          addr.style.fontSize = '12px';
-          addr.style.lineHeight = '1.45';
-          addr.style.color = 'rgba(14, 34, 51, 0.8)';
-          addr.textContent = node.address;
-          detail.appendChild(addr);
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.textContent = '×';
+        closeBtn.setAttribute('aria-label', copy?.clear_selection_label ?? 'Close');
+        closeBtn.style.fontSize = '17px';
+        closeBtn.style.lineHeight = '1';
+        closeBtn.style.minWidth = '40px';
+        closeBtn.style.minHeight = '40px';
+        closeBtn.style.display = 'inline-flex';
+        closeBtn.style.alignItems = 'center';
+        closeBtn.style.justifyContent = 'center';
+        closeBtn.style.margin = '-8px -8px 0 0';
+        closeBtn.style.borderRadius = '8px';
+        closeBtn.style.cursor = 'pointer';
+        closeBtn.style.color = 'rgba(14, 34, 51, 0.65)';
+        closeBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          lastPinClickAtRef.current = performance.now();
+          onSelectCountryRef.current(null);
+        });
+
+        headerRow.appendChild(nameEl);
+        headerRow.appendChild(closeBtn);
+        detail.appendChild(headerRow);
+
+        const timeRow = document.createElement('div');
+        timeRow.style.marginTop = '4px';
+        timeRow.style.fontSize = '11px';
+        timeRow.style.color = 'var(--deep-teal)';
+        timeRow.style.fontVariantNumeric = 'tabular-nums';
+        timeRow.textContent = `${localTime} · ${copy?.open_24_7_badge ?? '24/7 Operations'}`;
+        detail.appendChild(timeRow);
+
+        if (isOffice) {
+          if (node.address) {
+            const addr = document.createElement('p');
+            addr.style.marginTop = '8px';
+            addr.style.fontSize = '12px';
+            addr.style.lineHeight = '1.45';
+            addr.style.color = 'rgba(14, 34, 51, 0.8)';
+            addr.textContent = node.address;
+            detail.appendChild(addr);
+          }
+
+          const linksWrap = document.createElement('div');
+          linksWrap.style.marginTop = '10px';
+          linksWrap.style.display = 'flex';
+          linksWrap.style.flexDirection = 'column';
+          linksWrap.style.gap = '4px';
+          linksWrap.style.fontSize = '12px';
+          linksWrap.style.fontVariantNumeric = 'tabular-nums';
+
+          const phoneLink = document.createElement('a');
+          phoneLink.href = `tel:${node.phone}`;
+          phoneLink.style.color = 'var(--signal-blue)';
+          phoneLink.style.fontWeight = '500';
+          phoneLink.textContent = node.phone;
+          linksWrap.appendChild(phoneLink);
+
+          const emailLink = document.createElement('a');
+          emailLink.href = `mailto:${node.email}`;
+          emailLink.style.color = 'var(--signal-blue)';
+          emailLink.textContent = node.email;
+          linksWrap.appendChild(emailLink);
+
+          const dirLink = document.createElement('a');
+          dirLink.href = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+          dirLink.target = '_blank';
+          dirLink.rel = 'noopener noreferrer';
+          dirLink.style.marginTop = '4px';
+          dirLink.style.color = 'var(--deep-teal)';
+          dirLink.style.fontWeight = '500';
+          dirLink.textContent = `${copy?.directions_label ?? 'Get directions'} →`;
+          linksWrap.appendChild(dirLink);
+
+          detail.appendChild(linksWrap);
+        } else {
+          const servingOffice = node.servingOfficeId
+            ? NETWORK_DATA.byId.get(node.servingOfficeId)
+            : null;
+
+          if (servingOffice) {
+            const contactDiv = document.createElement('div');
+            contactDiv.style.marginTop = '8px';
+            contactDiv.style.display = 'flex';
+            contactDiv.style.flexDirection = 'column';
+            contactDiv.style.gap = '4px';
+            contactDiv.style.fontSize = '12px';
+            contactDiv.style.fontVariantNumeric = 'tabular-nums';
+
+            const phoneA = document.createElement('a');
+            phoneA.href = `tel:${servingOffice.phone}`;
+            phoneA.style.color = 'var(--signal-blue)';
+            phoneA.style.fontWeight = '500';
+            phoneA.textContent = servingOffice.phone;
+            contactDiv.appendChild(phoneA);
+
+            const emailA = document.createElement('a');
+            emailA.href = `mailto:${servingOffice.email}`;
+            emailA.style.color = 'var(--signal-blue)';
+            emailA.textContent = servingOffice.email;
+            contactDiv.appendChild(emailA);
+
+            detail.appendChild(contactDiv);
+          }
         }
 
-        const linksWrap = document.createElement('div');
-        linksWrap.style.marginTop = '10px';
-        linksWrap.style.display = 'flex';
-        linksWrap.style.flexDirection = 'column';
-        linksWrap.style.gap = '4px';
-        linksWrap.style.fontSize = '12px';
-        linksWrap.style.fontVariantNumeric = 'tabular-nums';
-
-        const phoneLink = document.createElement('a');
-        phoneLink.href = `tel:${node.phone}`;
-        phoneLink.style.color = 'var(--signal-blue)';
-        phoneLink.style.fontWeight = '500';
-        phoneLink.textContent = node.phone;
-        linksWrap.appendChild(phoneLink);
-
-        const emailLink = document.createElement('a');
-        emailLink.href = `mailto:${node.email}`;
-        emailLink.style.color = 'var(--signal-blue)';
-        emailLink.textContent = node.email;
-        linksWrap.appendChild(emailLink);
-
-        const dirLink = document.createElement('a');
-        dirLink.href = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
-        dirLink.target = '_blank';
-        dirLink.rel = 'noopener noreferrer';
-        dirLink.style.marginTop = '4px';
-        dirLink.style.color = 'var(--deep-teal)';
-        dirLink.style.fontWeight = '500';
-        dirLink.textContent = `${copy?.directions_label ?? 'Get directions'} →`;
-        linksWrap.appendChild(dirLink);
-
-        detail.appendChild(linksWrap);
-      } else {
-        const servingOffice = node.servingOfficeId
-          ? NETWORK_DATA.byId.get(node.servingOfficeId)
-          : null;
-
-        if (servingOffice) {
-          const contactDiv = document.createElement('div');
-          contactDiv.style.marginTop = '8px';
-          contactDiv.style.display = 'flex';
-          contactDiv.style.flexDirection = 'column';
-          contactDiv.style.gap = '4px';
-          contactDiv.style.fontSize = '12px';
-          contactDiv.style.fontVariantNumeric = 'tabular-nums';
-
-          const phoneA = document.createElement('a');
-          phoneA.href = `tel:${servingOffice.phone}`;
-          phoneA.style.color = 'var(--signal-blue)';
-          phoneA.style.fontWeight = '500';
-          phoneA.textContent = servingOffice.phone;
-          contactDiv.appendChild(phoneA);
-
-          const emailA = document.createElement('a');
-          emailA.href = `mailto:${servingOffice.email}`;
-          emailA.style.color = 'var(--signal-blue)';
-          emailA.textContent = servingOffice.email;
-          contactDiv.appendChild(emailA);
-
-          detail.appendChild(contactDiv);
+        overlayEl.appendChild(detail);
+        activeDetailRef.current = {
+          id: detailId,
+          node,
+          normal,
+          el: detail,
+          isDetail: true,
+        };
+        if (camera) {
+          syncOverlayCardTransform(activeDetailRef.current, _camDir);
         }
       }
-
-      wrapper.appendChild(detail);
-      entry.detailEl = detail;
-    } else if (!shouldShowDetail && entry.detailEl) {
-      entry.detailEl.remove();
-      entry.detailEl = null;
     }
+  }, [selectedCountryId, interactive, isDesktop, netCopy, nodeNormals, syncOverlayCardTransform]);
 
-    if (isSelected) {
-      wrapper.style.zIndex = '40';
-    } else if (isHovered) {
-      wrapper.style.zIndex = '30';
-    }
+  // Clean up any mounted overlay cards on unmount
+  useEffect(() => {
+    return () => {
+      activePreviewRef.current?.el.remove();
+      activePreviewRef.current = null;
+      activeDetailRef.current?.el.remove();
+      activeDetailRef.current = null;
+    };
   }, []);
 
   // Keep persistent marker elements visually synced whenever selection, hover, or docked interactivity changes
@@ -891,8 +1038,6 @@ export function GlobeBase({
         wrapper,
         pin,
         normal: unitNormal,
-        previewEl: null,
-        detailEl: null,
       };
       markerRegistryRef.current.set(node.id, entry);
       syncMarkerEntry(entry);
@@ -965,12 +1110,17 @@ export function GlobeBase({
         interactive ? 'pointer-events-auto' : 'pointer-events-none'
       } ${className}`}
     >
-      {/* Decorative 3D WebGL Globe Sphere */}
+      {/* Sized stage pairing the z-10 WebGL/CSS2D globe stack with a dedicated z-30 overlay layer */}
       <div
-        aria-hidden="true"
         style={{ width: dimensions.width, height: dimensions.height }}
-        className="relative z-10 flex items-center justify-center rounded-full"
+        className="relative"
       >
+        {/* Decorative 3D WebGL Globe Sphere */}
+        <div
+          aria-hidden="true"
+          style={{ width: dimensions.width, height: dimensions.height }}
+          className="relative z-10 flex items-center justify-center rounded-full"
+        >
         <Globe
           ref={globeRef}
           width={dimensions.width}
@@ -1054,7 +1204,14 @@ export function GlobeBase({
                 'radial-gradient(ellipse at center, rgba(6, 15, 25, 0.62) 0%, rgba(8, 20, 32, 0.26) 55%, rgba(8, 20, 32, 0) 80%)',
             }}
           />
+          </div>
         </div>
+
+        {/* Dedicated Top Overlay Layer for Desktop Hover Tooltip & Selected Country Detail Card */}
+        <div
+          ref={overlayRef}
+          className="pointer-events-none absolute inset-0 z-30 overflow-visible"
+        />
       </div>
     </div>
   );

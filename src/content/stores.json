@@ -38,7 +38,7 @@
         "Packings, Jointings & Seals",
         "Welding, Brazing & Pneumatic Equipment",
         "Measuring, Testing & Electrical Instruments",
-        "Pumps, Filters & Engine Spare Parts",
+        "Pumps, Filters, Bearings, & Engine Spare Parts",
         "Marine Lubricants & Workshop Consumables"
       ]
     },
@@ -50,12 +50,12 @@
       "description": "Comprehensive selection of tools, equipment, and supplies for a well-equipped and safe deck",
       "items": [
         "Mooring Ropes, Wire Ropes & Rigging",
-        "Marine Paints, Coatings & Painting Equipment",
+        "Anchoring & Cargo Gear",
+        "Navigation & Bridge Supplies",
+        "Nautical Charts & Publications",
         "Personal Protective Equipment (PPE) & Workwear",
         "Hoses, Couplings & Deck Wash Equipment",
-        "Deck Hardware, Anchoring & Cargo Gear",
-        "Nautical Charts & Publications",
-        "Navigation & Bridge Supplies",
+        "Marine Paints, Coatings & Painting Equipment",
         "Cleaning, Maintenance & Pneumatic Tools"
       ]
     },
@@ -66,13 +66,13 @@
       "icon": "lightning",
       "description": "Reliable electrical supplies, cables, and components to meet all your power needs",
       "items": [
-        "Marine Cables, Wires & Cable Management",
+        "Marine Cables & Wires",
         "Marine Lighting, Lamps & Fixtures",
         "Switchgear, Circuit Breakers & Fuses",
-        "Plugs, Sockets, Switches & Junction Boxes",
+        "Electrical Testing Instruments & Tools",
         "Batteries, Chargers & Power Supplies",
         "Motors, Fans & Heating Elements",
-        "Electrical Testing Instruments & Tools",
+        "Plugs, Sockets, Switches & Junction Boxes",
         "Electrical Consumables, Sensors & Automation Parts"
       ]
     },
@@ -86,11 +86,11 @@
         "Galley Utensils, Cookware & Appliances",
         "Tableware, Crockery & Cutlery",
         "Bedding, Linens & Soft Furnishings",
-        "Cleaning Chemicals, Detergents & Disinfectants",
-        "Janitorial Supplies & Cleaning Equipment",
         "Paper Products & Disposables",
         "Crew Toiletries & Personal Care",
-        "Cabin Hardware Items"
+        "Cabin Hardware Items",
+        "Janitorial Supplies & Cleaning Equipment",
+        "Cleaning Chemicals, Detergents & Disinfectants"
       ]
     },
     {
@@ -105,8 +105,8 @@
         "Respiratory & Breathing Apparatus",
         "Pyrotechnics & Distress Signals",
         "Fall Protection & Confined Space Gear",
-        "IMO Safety Signs, Tapes & Reflective Markings",
         "Marine Medical, First Aid & Spill Control",
+        "IMO Safety Signs, Tapes & Reflective Markings",
         "Gas Detection & Emergency Escape Equipment"
       ]
     },
@@ -119,7 +119,7 @@
       "items": [
         "Paper, Writing & Correction Supplies",
         "Filing, Archiving & Binding Supplies",
-        "Desk Organizers & Fastening Accessories",
+        "Desk Organizers & Accessories",
         "Adhesives, Tapes & Mailing Supplies",
         "Marine Logbooks, Forms & Certificates",
         "Navigation & Chartroom Stationery",
@@ -137,7 +137,7 @@
         "Spirits & Liquors (Duty-Free)",
         "Beers, Wines & Ciders",
         "Tobacco & Smoking Accessories",
-        "Confectionery, Chocolates & Gourmet Snacks",
+        "Confectionery, Chocolates & Snacks",
         "Soft Drinks, Juices & Energy Drinks",
         "Perfumes, Cosmetics & Personal Care",
         "Crew Apparel, Footwear & Slop Chest",
@@ -151,14 +151,14 @@
       "icon": "drop",
       "description": "Specialized chemicals, industrial gases, and solutions for various applications",
       "items": [
-        "Boiler & Cooling Water Treatment Chemicals",
+        "Welding, Cutting & Purging Gases",
         "Fuel Oil & Lube Oil Additives",
         "Tank Cleaning & Cargo Hold Chemicals",
-        "Engine Room & Deck Maintenance Cleaners",
+        "Calibration, Span & Medical Gases",
         "Sewage, Potable Water & Accommodation Chemicals",
         "Refrigerant Gases (HVAC & Reefer Systems)",
-        "Welding, Cutting & Purging Gases",
-        "Calibration, Span & Specialty Medical Gases"
+        "Boiler & Cooling Water Treatment Chemicals",
+        "Engine Room & Deck Maintenance Cleaners"
       ]
     }
   ]

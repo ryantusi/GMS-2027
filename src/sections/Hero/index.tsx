@@ -1014,10 +1014,10 @@ export function Hero() {
                 {/* Part 2 */}
                 <div ref={contentPara2Ref} className="col-start-1 row-start-1 w-full space-y-4 sm:space-y-5 lg:space-y-[22px] opacity-0 pointer-events-none">
                   <p className="font-sans text-[11.5px] sm:text-[12.5px] lg:text-[13.5px] xl:text-[14.5px] text-slate-700 leading-snug lg:leading-relaxed">
-                    With our GMS offices and operational network at every major maritime hub, we are well-equipped to efficiently supply quality ship stores at every port, even at short notices.
+                    With our GMS offices and extensive operational network spanning every major maritime hub, we are well-equipped to efficiently supply quality ship stores at every port, even at short notice. Backed by streamlined and strong network, we ensure timely deliveries without delays that keep your vessels operating smoothly.
                   </p>
                   <p className="font-sans text-[11.5px] sm:text-[12.5px] lg:text-[13.5px] xl:text-[14.5px] text-slate-700 leading-snug lg:leading-relaxed">
-                    Our group comprises teams of highly skilled and professional workforce, with more than 30+ years of experience in the maritime supply industry.
+                    Our group comprises dedicated teams of highly skilled and professional staff, bringing more than 30+ years of experience in the maritime supply industry.
                   </p>
                 </div>
 

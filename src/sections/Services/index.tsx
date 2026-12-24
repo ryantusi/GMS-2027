@@ -1174,7 +1174,7 @@ export function Services() {
           </div>
           <p
             ref={descRef}
-            className="mt-3 mx-auto max-w-5xl font-sans text-[15px] md:text-base text-deep-hull/75 leading-relaxed"
+            className="mt-3 mx-auto max-w-3xl font-sans text-[15px] md:text-base text-deep-hull/75 leading-relaxed"
           >
             {servicesCopy?.description}
           </p>

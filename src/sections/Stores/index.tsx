@@ -588,7 +588,7 @@ export function Stores() {
                     <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-sonar-cyan">
                       Ship Store
                     </span>
-                    <p className="mt-0.5 font-display text-lg sm:text-xl md:text-[22px] font-normal text-sea-salt">
+                    <p className="mt-0.5 font-display text-lg sm:text-xl md:text-[22px] lg:text-lg font-normal text-sea-salt">
                       {activeStore.store_name}
                     </p>
                   </div>
