@@ -16,22 +16,16 @@ import {
 import { gsap, ScrollTrigger, useGSAP, MOTION } from '../../lib/scroll';
 import { useAppStore } from '../../lib/store';
 import {
+  ACCEPTED_ATTACHMENT_ACCEPT,
   formatFileSize,
-  isAcceptedAttachment,
-  isImageFile,
-  isWeb3FormsEndpoint,
-  prepareAttachmentFile,
-  resolveSubmitEndpoints,
-  submitTextEnquiry,
-  uploadEnquiryWithAttachment,
-  type PreparedAttachment,
-} from '../../lib/contactUpload';
+  submitContactEnquiry,
+  validateAttachmentFile,
+} from '../../lib/contactApi';
 import { Footer } from '../Footer';
 import siteData from '../../content/site.json';
 import heroData from '../../content/hero.json';
 
 type SubmitState = 'idle' | 'sending' | 'sent' | 'error';
-type AttachmentStage = 'idle' | 'preparing' | 'ready' | 'uploading' | 'error';
 
 interface FormValues {
   email: string;
@@ -111,7 +105,6 @@ export function Contact() {
 
   const emailInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const prepAbortRef = useRef<AbortController | null>(null);
 
   const prefilledStoreEnquiry = useAppStore((s) => s.prefilledStoreEnquiry);
   const setPrefilledStoreEnquiry = useAppStore((s) => s.setPrefilledStoreEnquiry);
@@ -125,15 +118,9 @@ export function Contact() {
   });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<FormErrors>({});
-  const [attachment, setAttachment] = useState<PreparedAttachment | null>(null);
-  const [pendingFileMeta, setPendingFileMeta] = useState<{
-    name: string;
-    isImage: boolean;
-  } | null>(null);
-  const [attachmentStage, setAttachmentStage] = useState<AttachmentStage>('idle');
+  const [attachment, setAttachment] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
-  const [isSlowRelay, setIsSlowRelay] = useState(false);
   const [submitErrorDetail, setSubmitErrorDetail] = useState<string | null>(null);
   const [isPressed, setIsPressed] = useState(false);
 
@@ -148,16 +135,6 @@ export function Contact() {
   const headOffice = officesInfo?.head_office;
   const opsEmail = emails[0] ?? 'info@globalmarinesupplies.com';
   const membershipLogos = heroData?.hero_section?.pill_logos ?? [];
-  const configuredEndpoint =
-    import.meta.env.VITE_CONTACT_ENDPOINT?.trim() ||
-    contactCopy?.form_endpoint?.trim() ||
-    'https://formsubmit.co/ajax/info@globalmarinesupplies.com';
-  const {
-    jsonEndpoint,
-    uploadEndpoint,
-    isFormSubmit,
-  } = resolveSubmitEndpoints(configuredEndpoint);
-  const web3FormsKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim() || '';
 
   // Entrance choreography & reduced-motion preference via gsap.matchMedia()
   useGSAP(
@@ -254,25 +231,11 @@ export function Contact() {
     { scope: sectionRef }
   );
 
-  // Abort any in-flight attachment preparation on unmount
+  // Reset pressed state if submit starts
   useEffect(() => {
-    return () => {
-      prepAbortRef.current?.abort();
-    };
-  }, []);
-
-  // Show calm waiting hint if external mail relay takes longer than 6 seconds
-  useEffect(() => {
-    if (submitState !== 'sending') {
-      setIsSlowRelay(false);
-      return;
+    if (submitState === 'sending') {
+      setIsPressed(false);
     }
-
-    const timer = window.setTimeout(() => {
-      setIsSlowRelay(true);
-    }, 6000);
-
-    return () => window.clearTimeout(timer);
   }, [submitState]);
 
   // Pre-fill subject and message and focus Email when visitor arrives from a Store's "Request" button
@@ -346,88 +309,35 @@ export function Contact() {
     }));
   };
 
-  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    prepAbortRef.current?.abort();
 
     if (submitState === 'error') {
       setSubmitState('idle');
       setSubmitErrorDetail(null);
     }
 
-    if (!isAcceptedAttachment(file)) {
-      setErrors((prev) => ({
-        ...prev,
-        attachment: fieldsCopy?.attachment_error_type,
-      }));
+    const validationError = validateAttachmentFile(file, {
+      typeError: fieldsCopy?.attachment_error_type,
+      sizeError: fieldsCopy?.attachment_error_size,
+    });
+
+    if (validationError) {
+      setErrors((prev) => ({ ...prev, attachment: validationError }));
       setAttachment(null);
-      setPendingFileMeta(null);
-      setAttachmentStage('error');
       setUploadProgress(0);
       e.target.value = '';
       return;
     }
 
-    const controller = new AbortController();
-    prepAbortRef.current = controller;
-
     setErrors((prev) => ({ ...prev, attachment: undefined }));
-    setAttachment(null);
-    setPendingFileMeta({
-      name: file.name,
-      isImage: isImageFile(file),
-    });
-    setAttachmentStage('preparing');
-    setUploadProgress(6);
-
-    try {
-      const prepared = await prepareAttachmentFile(
-        file,
-        (pct) => {
-          if (!controller.signal.aborted) {
-            setUploadProgress(pct);
-          }
-        },
-        controller.signal
-      );
-
-      if (controller.signal.aborted) return;
-
-      setAttachment(prepared);
-      setAttachmentStage('ready');
-      setUploadProgress(100);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        return;
-      }
-
-      const reason =
-        err instanceof Error && err.message
-          ? err.message
-          : fieldsCopy?.attachment_error_size;
-
-      setErrors((prev) => ({
-        ...prev,
-        attachment: reason,
-      }));
-      setAttachment(null);
-      setPendingFileMeta(null);
-      setAttachmentStage('error');
-      setUploadProgress(0);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    }
+    setAttachment(file);
+    setUploadProgress(0);
   };
 
   const handleRemoveAttachment = () => {
-    prepAbortRef.current?.abort();
-    prepAbortRef.current = null;
     setAttachment(null);
-    setPendingFileMeta(null);
-    setAttachmentStage('idle');
     setUploadProgress(0);
     setErrors((prev) => ({ ...prev, attachment: undefined }));
     if (fileInputRef.current) {
@@ -450,22 +360,23 @@ export function Contact() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (
-      submitState === 'sending' ||
-      submitState === 'sent' ||
-      attachmentStage === 'preparing'
-    ) {
+    if (submitState === 'sending' || submitState === 'sent') {
       return;
     }
 
-    // Honeypot check
+    // Honeypot check (silent ignore)
     if (values.honeypot) return;
 
     const newErrors: FormErrors = {
       email: validateField('email', values.email),
       subject: validateField('subject', values.subject),
       message: validateField('message', values.message),
-      attachment: errors.attachment,
+      attachment: attachment
+        ? (validateAttachmentFile(attachment, {
+            typeError: fieldsCopy?.attachment_error_type,
+            sizeError: fieldsCopy?.attachment_error_size,
+          }) ?? undefined)
+        : undefined,
     };
 
     setTouched({
@@ -475,8 +386,7 @@ export function Contact() {
     });
     setErrors(newErrors);
 
-    const hasValidationErrors = Object.values(newErrors).some(Boolean);
-    if (hasValidationErrors) {
+    if (Object.values(newErrors).some(Boolean)) {
       triggerErrorShake();
       return;
     }
@@ -492,55 +402,23 @@ export function Contact() {
 
     setSubmitErrorDetail(null);
     setSubmitState('sending');
+    setUploadProgress(attachment ? 5 : 0);
 
     try {
-      const cleanEmail = values.email.trim();
-      const cleanSubject = values.subject.trim();
-      const cleanMessage = values.message.trim();
+      await submitContactEnquiry(
+        {
+          email: values.email,
+          subject: values.subject,
+          message: values.message,
+          honeypot: values.honeypot,
+          attachment,
+        },
+        attachment ? (pct) => setUploadProgress(pct) : undefined
+      );
 
-      const formData = new FormData();
-      formData.append('email', cleanEmail);
-      formData.append('subject', cleanSubject);
-      formData.append('message', cleanMessage);
-
-      if (isWeb3FormsEndpoint(jsonEndpoint)) {
-        if (web3FormsKey) {
-          formData.append('access_key', web3FormsKey);
-        }
-        formData.append('replyto', cleanEmail);
-        formData.append('from_name', cleanEmail);
-      } else {
-        formData.append('_subject', `[GMS Website Enquiry] ${cleanSubject}`);
-        formData.append('_replyto', cleanEmail);
-        if (isFormSubmit) {
-          formData.append('_template', 'table');
-          formData.append('_captcha', 'false');
-          formData.append('_honey', values.honeypot);
-        }
-      }
-
-      if (attachment) {
-        formData.append('attachment', attachment.file, attachment.file.name);
-        setAttachmentStage('uploading');
-        setUploadProgress(4);
-
-        await uploadEnquiryWithAttachment(uploadEndpoint, formData, (pct) => {
-          setUploadProgress(pct);
-        });
-
-        setAttachmentStage('ready');
-        setUploadProgress(100);
-        setSubmitState('sent');
-        return;
-      }
-
-      await submitTextEnquiry(jsonEndpoint, formData);
       setSubmitState('sent');
     } catch (err) {
-      if (attachment) {
-        setAttachmentStage('ready');
-        setUploadProgress(100);
-      }
+      setUploadProgress(0);
       setSubmitErrorDetail(
         err instanceof Error && err.message ? err.message : null
       );
@@ -563,22 +441,8 @@ export function Contact() {
     setSubmitState('idle');
   };
 
-  const hasAttachmentBox = attachmentStage === 'preparing' || Boolean(attachment);
-  const isSendDisabled =
-    submitState === 'sending' ||
-    submitState === 'sent' ||
-    attachmentStage === 'preparing';
-
-  const attachmentStatusLabel =
-    attachmentStage === 'preparing'
-      ? pendingFileMeta?.isImage
-        ? 'Optimizing image...'
-        : 'Preparing attachment...'
-      : attachmentStage === 'uploading'
-        ? uploadProgress >= 95
-          ? 'Confirming delivery...'
-          : 'Uploading attachment...'
-        : 'Ready to send';
+  const isSendDisabled = submitState === 'sending' || submitState === 'sent';
+  const isUploadingAttachment = Boolean(attachment) && submitState === 'sending';
 
   const mailtoSubject = encodeURIComponent(
     values.subject.trim()
@@ -588,7 +452,7 @@ export function Contact() {
   const mailtoBodyLines = [
     values.message.trim(),
     values.email.trim() ? `\nReply to: ${values.email.trim()}` : '',
-    attachment ? `\nAttachment to include: ${attachment.file.name}` : '',
+    attachment ? `\nAttachment to include: ${attachment.name}` : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -870,7 +734,7 @@ export function Contact() {
                   <label htmlFor="gms-vessel-fax">Leave this field blank</label>
                   <input
                     id="gms-vessel-fax"
-                    name="_honey"
+                    name="_gotcha"
                     type="text"
                     tabIndex={-1}
                     autoComplete="off"
@@ -891,7 +755,7 @@ export function Contact() {
                     <input
                       ref={emailInputRef}
                       id="contact-email"
-                      name="email"
+                      name="fi-sender-email"
                       type="email"
                       required
                       value={values.email}
@@ -928,7 +792,7 @@ export function Contact() {
                     </label>
                     <input
                       id="contact-subject"
-                      name="subject"
+                      name="fi-text-subject"
                       type="text"
                       required
                       value={values.subject}
@@ -967,7 +831,7 @@ export function Contact() {
                   </label>
                   <textarea
                     id="contact-message"
-                    name="message"
+                    name="fi-text-message"
                     rows={4}
                     required
                     value={values.message}
@@ -995,20 +859,20 @@ export function Contact() {
                   )}
                 </div>
 
-              {/* Row 4: Optional Attach a File Control */}
+              {/* Row 4: Optional Attach a File Control (untouched original, up to 4 MB) */}
               <div>
                 <input
                   ref={fileInputRef}
                   id="contact-attachment"
-                  name="attachment"
+                  name="fi-file-attachment"
                   type="file"
-                  accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.jpg,.jpeg,.png,.webp"
+                  accept={ACCEPTED_ATTACHMENT_ACCEPT}
                   onChange={handleFileChange}
                   disabled={submitState === 'sending' || submitState === 'sent'}
                   className="sr-only"
                 />
 
-                {!hasAttachmentBox ? (
+                {!attachment ? (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-dashed border-deep-hull/20 bg-sea-salt/60 px-3 py-1">
                     <label
                       htmlFor="contact-attachment"
@@ -1025,17 +889,13 @@ export function Contact() {
                   <div className="rounded-[10px] border border-deep-teal/35 bg-sea-salt px-3 py-2 text-[12px] space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0 flex items-center gap-2">
+                        <Paperclip size={13} weight="regular" className="shrink-0 text-deep-teal" />
                         <span className="truncate font-medium text-deep-hull">
-                          {attachment?.file.name ?? pendingFileMeta?.name}
+                          {attachment.name}
                         </span>
-                        {attachment && (
-                          <span className="shrink-0 font-sans text-[11px] tabular-nums text-deep-hull/55">
-                            {formatFileSize(attachment.file.size)}
-                            {attachment.optimized
-                              ? ` (from ${formatFileSize(attachment.originalSize)})`
-                              : ''}
-                          </span>
-                        )}
+                        <span className="shrink-0 font-sans text-[11px] tabular-nums text-deep-hull/55">
+                          {formatFileSize(attachment.size)}
+                        </span>
                       </div>
                       <button
                         type="button"
@@ -1049,43 +909,35 @@ export function Contact() {
                       </button>
                     </div>
 
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-deep-hull/65">
-                        <span>{attachmentStatusLabel}</span>
-                        <span className="tabular-nums font-medium">
-                          {attachmentStage === 'ready'
-                            ? '100%'
-                            : `${uploadProgress}%`}
-                        </span>
-                      </div>
-                      <div
-                        role="progressbar"
-                        aria-label={attachmentStatusLabel}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={
-                          attachmentStage === 'ready' ? 100 : uploadProgress
-                        }
-                        className="h-[3px] w-full overflow-hidden rounded-full bg-harbour-mist/80"
-                      >
+                    {isUploadingAttachment && (
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-deep-hull/65">
+                          <span>
+                            {uploadProgress >= 95 ? 'Confirming delivery...' : 'Uploading attachment...'}
+                          </span>
+                          <span className="tabular-nums font-medium">
+                            {uploadProgress}%
+                          </span>
+                        </div>
                         <div
-                          className={`h-full w-full origin-left ${
-                            reduceMotion ? '' : 'transition-transform duration-150 ease-out'
-                          } ${
-                            attachmentStage === 'ready'
-                              ? 'bg-deep-teal'
-                              : 'bg-signal-blue'
-                          }`}
-                          style={{
-                            transform: `scaleX(${
-                              attachmentStage === 'ready'
-                                ? 1
-                                : Math.max(0, Math.min(100, uploadProgress)) / 100
-                            })`,
-                          }}
-                        />
+                          role="progressbar"
+                          aria-label="Uploading attachment"
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={uploadProgress}
+                          className="h-[3px] w-full overflow-hidden rounded-full bg-harbour-mist/80"
+                        >
+                          <div
+                            className={`h-full w-full origin-left bg-signal-blue ${
+                              reduceMotion ? '' : 'transition-transform duration-150 ease-out'
+                            }`}
+                            style={{
+                              transform: `scaleX(${Math.max(0, Math.min(100, uploadProgress)) / 100})`,
+                            }}
+                          />
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 )}
 
@@ -1102,9 +954,7 @@ export function Contact() {
                   ref={submitBtnRef}
                   type="submit"
                   disabled={isSendDisabled}
-                  aria-busy={
-                    submitState === 'sending' || attachmentStage === 'preparing'
-                  }
+                  aria-busy={submitState === 'sending'}
                   onMouseDown={() => {
                     if (!isSendDisabled) setIsPressed(true);
                   }}
@@ -1116,9 +966,7 @@ export function Contact() {
                   className={`relative flex h-12 md:h-[44px] items-center justify-center overflow-hidden bg-deep-hull text-sea-salt font-sans text-[13.5px] font-medium shadow-hull transition-all duration-300 disabled:cursor-not-allowed ${
                     submitState === 'sending'
                       ? 'w-12 md:w-[44px] rounded-full'
-                      : attachmentStage === 'preparing'
-                        ? 'w-full rounded-[10px] opacity-55'
-                        : 'w-full rounded-[10px] hover:bg-signal-blue disabled:hover:bg-deep-hull'
+                      : 'w-full rounded-[10px] hover:bg-signal-blue disabled:hover:bg-deep-hull'
                   }`}
                 >
                   {submitState === 'sending' ? (
@@ -1152,12 +1000,6 @@ export function Contact() {
                     <span>{submitCopy?.idle_label}</span>
                   )}
                 </button>
-
-                {submitState === 'sending' && isSlowRelay && (
-                  <p className="mt-2 font-sans text-[11.5px] text-deep-hull/65 text-center">
-                    Waiting for mail relay response...
-                  </p>
-                )}
               </div>
 
               {/* Screen-Reader Live Region for Sent / Error States */}

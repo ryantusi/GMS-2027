@@ -25,6 +25,7 @@ import siteData from '../../content/site.json';
 interface CertificateItem {
   name: string;
   logo?: string;
+  certificate_image?: string;
   standard?: string;
   issuer?: string;
   status?: string;
@@ -951,14 +952,25 @@ export function Memberships() {
                 className="group relative w-full overflow-hidden rounded-[var(--radius-md)] border border-deep-hull/15 shadow-md text-left focus-visible:outline-2 focus-visible:outline-sonar-cyan"
                 aria-label={`${activeCertificate.name} — ${viewerLabels?.zoom_hint ?? 'Zoom'}`}
               >
-                <MediaPlaceholder
-                  label={activeCertificate.name}
-                  sublabel={activeCertificate.standard ?? companyName}
-                  icon="certificate"
-                  aspectRatio="1 / 1.414"
-                  theme="light"
-                  className="w-full transition-transform duration-300 group-hover:scale-[1.02]"
-                />
+                {activeCertificate.certificate_image ? (
+                  <div className="relative w-full aspect-[1/1.414] bg-white flex items-center justify-center overflow-hidden">
+                    <img
+                      src={activeCertificate.certificate_image}
+                      alt={`${activeCertificate.name} certificate`}
+                      draggable={false}
+                      className="w-full h-full object-contain select-none transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  </div>
+                ) : (
+                  <MediaPlaceholder
+                    label={activeCertificate.name}
+                    sublabel={activeCertificate.standard ?? companyName}
+                    icon="certificate"
+                    aspectRatio="1 / 1.414"
+                    theme="light"
+                    className="w-full transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                )}
                 <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-deep-hull/85 px-3 py-1.5 font-sans text-xs font-medium text-sea-salt backdrop-blur-sm">
                   <MagnifyingGlassPlus size={14} weight="bold" />
                   <span>Zoom</span>
@@ -1053,14 +1065,23 @@ export function Memberships() {
                   }}
                   className="w-full max-w-[460px] transition-transform duration-75 ease-out will-change-transform"
                 >
-                  <MediaPlaceholder
-                    label={activeCertificate.name}
-                    sublabel={activeCertificate.standard ?? companyName}
-                    icon="certificate"
-                    aspectRatio="1 / 1.414"
-                    theme="light"
-                    className="w-full shadow-xl"
-                  />
+                  {activeCertificate.certificate_image ? (
+                    <img
+                      src={activeCertificate.certificate_image}
+                      alt={`${activeCertificate.name} certificate`}
+                      draggable={false}
+                      className="w-full max-h-[80vh] object-contain bg-white rounded-[var(--radius-md)] shadow-xl select-none"
+                    />
+                  ) : (
+                    <MediaPlaceholder
+                      label={activeCertificate.name}
+                      sublabel={activeCertificate.standard ?? companyName}
+                      icon="certificate"
+                      aspectRatio="1 / 1.414"
+                      theme="light"
+                      className="w-full shadow-xl"
+                    />
+                  )}
                 </div>
               </div>
             )}

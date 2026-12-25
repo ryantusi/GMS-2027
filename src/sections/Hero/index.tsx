@@ -862,7 +862,7 @@ export function Hero() {
           >
             {/* Image 1 (Base): Provisions & Ship Stores */}
             <img
-              src="/hero/chandlery_provisions.jpg"
+              src="/hero/About-1.jpg"
               alt="Ship provisions and vessel stores loading"
               className="absolute inset-0 w-full h-full object-cover select-none"
             />
@@ -873,7 +873,7 @@ export function Hero() {
               className="absolute inset-0 w-full h-full overflow-hidden opacity-0"
             >
               <img
-                src="/hero/chandlery_technical.jpg"
+                src="/hero/About-2.jpg"
                 alt="Technical ship chandlery and deck equipment"
                 className="w-full h-full object-cover select-none"
               />
@@ -885,7 +885,7 @@ export function Hero() {
               className="absolute inset-0 w-full h-full overflow-hidden opacity-0"
             >
               <img
-                src="/hero/chandlery_warehouse.jpg"
+                src="/hero/About-3.jpg"
                 alt="Global port warehouse maritime logistics"
                 className="w-full h-full object-cover select-none"
               />
@@ -1007,17 +1007,21 @@ export function Hero() {
                     <strong className="font-semibold text-deep-hull">globally</strong>.
                   </p>
                   <p className="font-sans text-[11.5px] sm:text-[12.5px] lg:text-[13.5px] xl:text-[14.5px] text-slate-700 leading-snug lg:leading-relaxed">
-                    With extensive technical expertise and marine industry knowledge, we are capable of fulfilling all types of vessel requirements, while adhering to IMPA and ISSA standards. We are an ISO-certified and verified company, ensuring consistent quality and professional service.
+                    With extensive technical expertise and marine industry knowledge, we are capable of fulfilling all types of vessel requirements, while adhering to{' '}
+                    <strong className="font-semibold text-deep-hull">IMPA and ISSA standards</strong>. We are an{' '}
+                    <strong className="font-semibold text-deep-hull">ISO-certified</strong> and verified company, ensuring consistent quality and professional service.
                   </p>
                 </div>
 
                 {/* Part 2 */}
                 <div ref={contentPara2Ref} className="col-start-1 row-start-1 w-full space-y-4 sm:space-y-5 lg:space-y-[22px] opacity-0 pointer-events-none">
                   <p className="font-sans text-[11.5px] sm:text-[12.5px] lg:text-[13.5px] xl:text-[14.5px] text-slate-700 leading-snug lg:leading-relaxed">
-                    With our GMS offices and extensive operational network spanning every major maritime hub, we are well-equipped to efficiently supply quality ship stores at every port, even at short notice. Backed by streamlined and strong network, we ensure timely deliveries without delays that keep your vessels operating smoothly.
+                    With our GMS offices and extensive operational network spanning{' '}
+                    <strong className="font-semibold text-deep-hull">every major maritime hub</strong>, we are well-equipped to efficiently supply quality ship stores at every port, even at short notice. Backed by streamlined and strong network, we ensure timely deliveries without delays that keep your vessels operating smoothly.
                   </p>
                   <p className="font-sans text-[11.5px] sm:text-[12.5px] lg:text-[13.5px] xl:text-[14.5px] text-slate-700 leading-snug lg:leading-relaxed">
-                    Our group comprises dedicated teams of highly skilled and professional staff, bringing more than 30+ years of experience in the maritime supply industry.
+                    Our group comprises dedicated teams of highly skilled and professional staff, bringing more than{' '}
+                    <strong className="font-semibold text-deep-hull">30+ years of experience</strong> in the maritime supply industry.
                   </p>
                 </div>
 

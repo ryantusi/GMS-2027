@@ -26,12 +26,14 @@
     "ISO 22000",
     "ISO 9001",
     "Shipserve",
-    "Procureship"
+    "Procureship",
+    "MESPAS"
   ],
   "items": [
     {
       "name": "IMPA",
       "logo": "/logos/impa.png",
+      "certificate_image": "/certs/IMPA-Cert.png",
       "standard": "International Marine Purchasing Association — Supplier Member",
       "issuer": "International Marine Purchasing Association (IMPA)",
       "status": "Verified Supplier Member",
@@ -41,6 +43,7 @@
     {
       "name": "ISSA",
       "logo": "/logos/ISSA.png",
+      "certificate_image": "/certs/ISSA-Cert.png",
       "standard": "International Shipsuppliers & Services Association",
       "issuer": "International Shipsuppliers & Services Association (ISSA)",
       "status": "Verified Member",
@@ -50,6 +53,7 @@
     {
       "name": "ISO 22000",
       "logo": "/logos/ISO22000.png",
+      "certificate_image": "/certs/ISO22000-Cert.jpg",
       "standard": "ISO 22000:2018 Food Safety Management Systems",
       "issuer": "International Organization for Standardization",
       "status": "Certified & Active",
@@ -59,6 +63,7 @@
     {
       "name": "ISO 9001",
       "logo": "/logos/ISO9001.png",
+      "certificate_image": "/certs/ISO9001-Cert.jpg",
       "standard": "ISO 9001:2015 Quality Management Systems",
       "issuer": "International Organization for Standardization",
       "status": "Certified & Active",
@@ -68,6 +73,7 @@
     {
       "name": "Shipserve",
       "logo": "/logos/Ship-Serve.png",
+      "certificate_image": "/certs/ShipServe-Cert.png",
       "standard": "ShipServ TradeNet Maritime E-Procurement Network",
       "issuer": "ShipServ",
       "status": "Verified Trading Partner",
@@ -77,11 +83,22 @@
     {
       "name": "Procureship",
       "logo": "/logos/procureship.png",
+      "certificate_image": "/certs/Procureship-Cert.png",
       "standard": "Procureship E-Procurement Marketplace",
       "issuer": "Procureship",
       "status": "Approved Marine Supplier",
       "description": "Seamless digital requisitioning and automated catalogue matching for fleet purchasing departments worldwide.",
       "verify_url": "https://www.procureship.com/"
+    },
+    {
+      "name": "MESPAS",
+      "logo": "/logos/MESPAS.png",
+      "certificate_image": "/certs/MESPAS-Cert.png",
+      "standard": "MESPAS Maritime Digital Procurement Platform",
+      "issuer": "MESPAS",
+      "status": "Registered Marine Supplier",
+      "description": "Connected on the MESPAS maritime procurement network for streamlined vessel RFQs, order processing, and transparent supply fulfillment worldwide.",
+      "verify_url": "https://www.mespas.com/"
     }
   ]
 }

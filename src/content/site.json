@@ -54,7 +54,6 @@
     "head_office_city": "Dubai",
     "head_office_longitude": 55.2708,
     "form_title": "How Can We Help You?",
-    "form_endpoint": "https://formsubmit.co/ajax/info@globalmarinesupplies.com",
     "fields": {
       "email_label": "Email",
       "email_placeholder": "name@company.com",
