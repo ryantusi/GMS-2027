@@ -266,6 +266,7 @@ export function Sectors() {
   const [tabletActiveIdx, setTabletActiveIdx] = useState<number | null>(null);
   const [viewportMode, setViewportMode] = useState<'mobile' | 'tablet' | 'desktop'>('desktop');
 
+  const canStartHeavyPreload = useAppStore((s) => s.canStartHeavyPreload);
   const sectionCopy = sectorsData?.section;
   const videoSrc = sectionCopy?.background_video ?? '/sectors/Sectors1.mp4';
 
@@ -332,7 +333,14 @@ export function Sectors() {
     let inView = false;
 
     const tryPlay = () => {
-      if (prefersReducedMotion || !inView || document.visibilityState !== 'visible') return;
+      if (
+        prefersReducedMotion ||
+        !canStartHeavyPreload ||
+        !inView ||
+        document.visibilityState !== 'visible'
+      ) {
+        return;
+      }
       const p = video.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
@@ -343,7 +351,7 @@ export function Sectors() {
     };
 
     const syncPlayback = () => {
-      if (prefersReducedMotion) {
+      if (prefersReducedMotion || !canStartHeavyPreload) {
         video.pause();
         return;
       }
@@ -372,7 +380,7 @@ export function Sectors() {
       window.removeEventListener('touchstart', tryPlay);
       window.removeEventListener('pointerdown', tryPlay);
     };
-  }, []);
+  }, [canStartHeavyPreload]);
 
   // Track active card on mobile horizontal scroll snap (by closest card center)
   const handleMobileScroll = () => {
@@ -663,13 +671,13 @@ export function Sectors() {
       >
         <video
           ref={videoRef}
-          src={videoSrc}
-          autoPlay
+          src={canStartHeavyPreload ? videoSrc : undefined}
+          autoPlay={canStartHeavyPreload}
           muted
           loop
           playsInline
           disablePictureInPicture
-          preload="auto"
+          preload={canStartHeavyPreload ? 'auto' : 'none'}
           aria-hidden="true"
           className={`bg-ambient-video h-full w-full object-cover transition-[object-position] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${videoPositionClass}`}
         />

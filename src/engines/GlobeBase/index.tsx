@@ -12,6 +12,7 @@ import {
   getLocalTimeAtLongitude,
   type LocationNode,
 } from '../../lib/locations';
+import { fetchWorldGeoJson } from '../../lib/worldGeo';
 import siteData from '../../content/site.json';
 
 export interface GlobeRing {
@@ -243,11 +244,11 @@ export function GlobeBase({
   // Load `/geo/world.geojson` for the micro-dot land layer and selected country outline
   useEffect(() => {
     let active = true;
-    fetch('/geo/world.geojson')
-      .then((res) => res.json())
+    fetchWorldGeoJson()
       .then((data) => {
-        if (active && Array.isArray(data?.features)) {
-          const sanitized = data.features
+        const geo = data as { features?: GeoFeature[] } | null;
+        if (active && Array.isArray(geo?.features)) {
+          const sanitized = geo.features
             .map((f: GeoFeature) => sanitizeGeoFeature(f))
             .filter((f: GeoFeature | null): f is GeoFeature => Boolean(f));
           setCountriesGeo(sanitized);

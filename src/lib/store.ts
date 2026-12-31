@@ -12,6 +12,7 @@ export type DialogType =
 export interface AppState {
   /* Preloader & Readiness */
   isPreloaded: boolean;
+  canStartHeavyPreload: boolean;
   loadProgress: number;
   skipPreloader: boolean;
   debugMode: boolean;
@@ -39,6 +40,7 @@ export interface AppState {
 
   /* Actions */
   setPreloaded: (ready: boolean) => void;
+  setCanStartHeavyPreload: (allowed: boolean) => void;
   setLoadProgress: (progress: number) => void;
   setNavTheme: (theme: NavTheme) => void;
   setBottomTheme: (theme: NavTheme) => void;
@@ -66,6 +68,7 @@ const initialDebug = isDebugMode();
 
 export const useAppStore = create<AppState>((set) => ({
   isPreloaded: initialSkip,
+  canStartHeavyPreload: initialSkip,
   loadProgress: initialSkip ? 100 : 0,
   skipPreloader: initialSkip,
   debugMode: initialDebug,
@@ -89,6 +92,7 @@ export const useAppStore = create<AppState>((set) => ({
   dialogTriggerEl: null,
 
   setPreloaded: (ready) => set({ isPreloaded: ready }),
+  setCanStartHeavyPreload: (allowed) => set({ canStartHeavyPreload: allowed }),
   setLoadProgress: (progress) => set({ loadProgress: progress }),
   setNavTheme: (theme) => set({ navTheme: theme }),
   setBottomTheme: (theme) => set({ bottomTheme: theme }),

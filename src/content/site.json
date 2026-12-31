@@ -29,8 +29,12 @@
   "preloader": {
     "loading_prefix": "Loading",
     "logo": "/logos/logo-trans.png",
-    "min_duration_ms": 1200,
-    "max_timeout_ms": 8000
+    "desktop_video": "/preloader/desktop/preloader.mp4",
+    "desktop_poster": "/preloader/desktop/preloader.webp",
+    "mobile_video": "/preloader/mobile/preloader.mp4",
+    "mobile_poster": "/preloader/mobile/preloader.webp",
+    "min_duration_ms": 1500,
+    "max_timeout_ms": 22000
   },
   "network_section": {
     "eyebrow": "Our Global Presence",

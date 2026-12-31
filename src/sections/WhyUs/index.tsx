@@ -16,6 +16,7 @@ import {
 } from '@phosphor-icons/react';
 import { gsap, useGSAP, MOTION } from '../../lib/scroll';
 import { scrollToTarget } from '../../lib/lenis';
+import { useAppStore } from '../../lib/store';
 import whyData from '../../content/why.json';
 
 type CardVariant = 'light' | 'dark' | 'blue';
@@ -88,6 +89,7 @@ function WhyFlipTiltCard({
   onFlipToFrontRef.current = onFlipToFront;
 
   const [isInViewport, setIsInViewport] = useState(false);
+  const canStartHeavyPreload = useAppStore((s) => s.canStartHeavyPreload);
 
   const isDarkVariant = item.variant === 'dark' || item.variant === 'blue';
 
@@ -135,13 +137,13 @@ function WhyFlipTiltCard({
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (prefersReducedMotion || !isInViewport || isFlipped) {
+    if (prefersReducedMotion || !canStartHeavyPreload || !isInViewport || isFlipped) {
       video.pause();
       return;
     }
 
     const tryPlay = () => {
-      if (!isInViewport || isFlipped) return;
+      if (!canStartHeavyPreload || !isInViewport || isFlipped) return;
       video.playbackRate = 1.0;
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === 'function') {
@@ -158,7 +160,7 @@ function WhyFlipTiltCard({
       window.removeEventListener('touchstart', tryPlay);
       window.removeEventListener('pointerdown', tryPlay);
     };
-  }, [isInViewport, isFlipped]);
+  }, [isInViewport, isFlipped, canStartHeavyPreload]);
 
   // Smooth 3D flip animation driven strictly by `rotateY` inside outer `perspective: 1200px`
   useGSAP(
@@ -370,12 +372,12 @@ function WhyFlipTiltCard({
             >
               <video
                 ref={videoRef}
-                src={item.video}
-                autoPlay
+                src={canStartHeavyPreload ? item.video : undefined}
+                autoPlay={canStartHeavyPreload}
                 loop
                 muted
                 playsInline
-                preload="auto"
+                preload={canStartHeavyPreload ? 'auto' : 'none'}
                 disablePictureInPicture
                 aria-hidden="true"
                 className="bg-ambient-video pointer-events-none h-full w-full rounded-3xl object-cover scale-[1.01] transition-transform duration-500 ease-out group-hover:scale-[1.04]"

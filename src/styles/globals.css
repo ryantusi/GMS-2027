@@ -205,3 +205,24 @@ video.bg-ambient-video::-webkit-media-controls-start-playback-button {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+@keyframes preloaderShimmer {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+  }
+  100% {
+    transform: translate3d(240%, 0, 0);
+  }
+}
+
+.preloader-shimmer {
+  animation: preloaderShimmer 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader-shimmer {
+    animation: none;
+    opacity: 0;
+  }
+}
+

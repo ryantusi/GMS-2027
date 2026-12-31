@@ -12,9 +12,11 @@ import { useAppStore } from '../../lib/store';
 export function AmbientAudio() {
   const isAudioEnabled = useAppStore((s) => s.isAudioEnabled);
   const activeSection = useAppStore((s) => s.activeSection);
+  const canStartHeavyPreload = useAppStore((s) => s.canStartHeavyPreload);
   const engineRef = useRef<AmbientAudioEngine | null>(null);
 
   useEffect(() => {
+    if (!canStartHeavyPreload) return;
     const initialState = useAppStore.getState();
     const engine = new AmbientAudioEngine(
       initialState.isAudioEnabled,
@@ -81,7 +83,7 @@ export function AmbientAudio() {
       engine.destroy();
       engineRef.current = null;
     };
-  }, []);
+  }, [canStartHeavyPreload]);
 
   useEffect(() => {
     engineRef.current?.setEnabled(isAudioEnabled);

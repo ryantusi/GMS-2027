@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { gsap, useGSAP } from '../../lib/scroll';
 import { loadHeroSequence, type FrameSequenceBank } from '../../lib/loader';
+import { useAppStore } from '../../lib/store';
 
 export interface FrameSequenceHandle {
   setProgress: (progress0to1: number) => void;
@@ -57,6 +58,7 @@ export const FrameSequence = forwardRef<FrameSequenceHandle, FrameSequenceProps>
     const lastDrawnIndexRef = useRef<number>(-1);
     const rafIdRef = useRef<number | null>(null);
     const [reduceMotion, setReduceMotion] = useState(false);
+    const canStartHeavyPreload = useAppStore((s) => s.canStartHeavyPreload);
 
     // Update canvas buffer resolution to match container rect * DPR (capped at 2)
     const updateCanvasDimensions = useCallback(() => {
@@ -174,6 +176,11 @@ export const FrameSequence = forwardRef<FrameSequenceHandle, FrameSequenceProps>
             const { isPortrait, reduceMotion: rm } = context.conditions ?? {};
             setReduceMotion(Boolean(rm));
 
+            if (!canStartHeavyPreload) {
+              updateCanvasDimensions();
+              return;
+            }
+
             const activeDir = isPortrait ? mobileDir : desktopDir;
             bankRef.current = loadHeroSequence(
               {
@@ -199,6 +206,7 @@ export const FrameSequence = forwardRef<FrameSequenceHandle, FrameSequenceProps>
       {
         scope: containerRef,
         dependencies: [
+          canStartHeavyPreload,
           desktopDir,
           mobileDir,
           frameCount,
@@ -250,6 +258,7 @@ export const FrameSequence = forwardRef<FrameSequenceHandle, FrameSequenceProps>
         const video = videoRef.current;
         if (
           !video ||
+          !canStartHeavyPreload ||
           !isInViewRef.current ||
           document.hidden ||
           reduceMotion ||
@@ -267,7 +276,8 @@ export const FrameSequence = forwardRef<FrameSequenceHandle, FrameSequenceProps>
       };
 
       const syncPlayback = () => {
-        const active = isInViewRef.current && !document.hidden && !reduceMotion;
+        const active =
+          canStartHeavyPreload && isInViewRef.current && !document.hidden && !reduceMotion;
         const video = videoRef.current;
         if (video) {
           if (active && isIdleVisibleRef.current) {
@@ -295,7 +305,7 @@ export const FrameSequence = forwardRef<FrameSequenceHandle, FrameSequenceProps>
         window.removeEventListener('touchstart', tryPlay);
         window.removeEventListener('pointerdown', tryPlay);
       };
-    }, [reduceMotion]);
+    }, [reduceMotion, canStartHeavyPreload]);
 
     return (
       <div
@@ -313,12 +323,13 @@ export const FrameSequence = forwardRef<FrameSequenceHandle, FrameSequenceProps>
         {!reduceMotion && idleVideoUrl && (
           <video
             ref={videoRef}
-            src={idleVideoUrl}
-            poster={posterUrl}
+            src={canStartHeavyPreload ? idleVideoUrl : undefined}
+            poster={canStartHeavyPreload ? posterUrl : undefined}
             muted
             loop
             playsInline
-            autoPlay
+            autoPlay={canStartHeavyPreload}
+            preload={canStartHeavyPreload ? 'auto' : 'none'}
             disablePictureInPicture
             aria-hidden="true"
             className="bg-ambient-video pointer-events-none absolute inset-0 block h-full w-full object-cover border-0 outline-none"
